@@ -4,13 +4,13 @@ This is work to do, not something already done. Each item is created in Phase 0 
 
 ## State on December 26, 2026
 
-The repository is public. Before planning it was empty. Secret scanning and push protection are on. There is no licence, no description, no protection of the default branch, and no workflow.
+The repository is public. Before planning it was empty. Secret scanning and push protection are on. The licence, MPL-2.0, was added with this plan. There is no description, no protection of the default branch, and no workflow.
 
 ## Files
 
 | File | Content |
 |---|---|
-| `LICENSE`, `NOTICE` | Chosen licence, and the notices of reused projects |
+| `LICENSE`, `NOTICE` | MPL-2.0, and the notices of reused projects |
 | `README.md` | What Orb is, a picture, download, build instructions, links. Extended with each phase |
 | `CONTRIBUTING.md` | Real commands, how the code fits together, a walkthrough for a first change to the core, the interface and a theme |
 | `CODE_OF_CONDUCT.md` | Contributor Covenant 2.1, with a private contact that exists |

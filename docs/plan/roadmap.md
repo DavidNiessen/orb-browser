@@ -36,17 +36,17 @@ Small experiments, thrown away afterwards. Together they answer whether Orb shou
 
 **Decision at the end.** If 0.1 or 0.8 fails, the engine choice is reopened. If 0.4 or 0.5 fails, the interface technology is reconsidered. The result is written down and published.
 
-In parallel: licence and basic GitHub files, applications for signing and protected video, checks of name and video patents, and the final look.
+In parallel: basic GitHub files, applications for signing and protected video, checks of name and video patents, and the final look.
 
 ## Phase 1: Foundation
 
 | # | Work package | Depends on |
 |---|---|---|
-| 1.1 | GitHub setup: files, rules, checks, labels, milestones ([list](github-setup.md)) | O1 |
+| 1.1 | GitHub setup: files, rules, checks, labels, milestones ([list](github-setup.md)) | None |
 | 1.2 | Tool that fetches, patches, builds and tests with one command each | 0.1 |
 | 1.3 | Core workspace with `orb-model`, `orb-store`, `orb-settings`, `orb-actions`, `orb-look`, compiled for desktop and phones | 0.6, 0.7 |
 | 1.4 | Bridge to Chromium with typed messages | 1.3 |
-| 1.5 | Window, layout tree, motion system, protected security displays | 1.4, O4, O6 |
+| 1.5 | Window, layout tree, motion system, protected security displays | 1.4, O4 |
 | 1.6 | Removal of Google and analytics, allowlist, network test | 0.2 |
 | 1.7 | Update server, updater on Windows and macOS, package repositories for Linux | 1.2 |
 | 1.8 | release-please, release build, signing, three channels | 1.1, 1.7, O3 |
@@ -84,7 +84,7 @@ For enthusiasts and former Arc users. Complete in its basics, not yet in its com
 - Arc import works with real data from macOS and Windows.
 - Session data has never been lost in tests, including pulled plugs.
 - The last three security updates arrived within the [response times](security-and-updates.md#response-times).
-- The name and video formats are cleared.
+- The name and trademark check is done, and the video formats are cleared. Nothing public is released before that.
 
 ## Phase 3: Beta
 
@@ -118,7 +118,7 @@ For people who want to leave another browser completely.
 | # | Work package | Depends on |
 |---|---|---|
 | 4.1 | Encrypted sync, own server or hosted, and sending tabs between devices | 1.3, 3.4 |
-| 4.2 | Mods with a stable interface, gallery for themes, layouts, tweaks and mods | 3.8, O6 |
+| 4.2 | Mods with a stable interface, gallery for themes, layouts, tweaks and mods | 3.8 |
 | 4.3 | Protected video | Approval by Google |
 | 4.4 | Tab tree, stacks, locked spaces, live folders | 3.6 |
 | 4.5 | Automations | 3.8 |

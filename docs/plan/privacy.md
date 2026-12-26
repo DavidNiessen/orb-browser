@@ -44,7 +44,7 @@ Google's AI features are removed. Orb's own are part of 1.0 and switched off unt
 - While they are off, no AI code or model is loaded and nothing connects to an AI service. The network test covers this.
 - The user chooses the provider or a model on the computer. Orb sends requests directly to the chosen provider and never through Orb's servers.
 - Before the first use, Orb shows what leaves the computer. Page contents are sent only when the user asks for something about that page.
-- Private windows, passwords and form contents are never included.
+- Private windows, locked spaces and password fields are never included. AI can be turned off per space and per site.
 
 ### Dangerous-site warnings
 
@@ -76,7 +76,7 @@ Switching off browser updates or security data shows a clear warning.
 | Source | Licence | Use |
 |---|---|---|
 | [ungoogled-chromium](https://github.com/ungoogled-software/ungoogled-chromium) | BSD-3-Clause for the project | Main source of patches. Some patches come from other projects, so each one's origin and licence is checked before it is taken |
-| [Brave](https://github.com/brave/brave-core/blob/master/LICENSE) | MPL-2.0 | Reusable with its notices if Orb chooses MPL-2.0 |
+| [Brave](https://github.com/brave/brave-core/blob/master/LICENSE) | MPL-2.0 | Reusable with its notices, because Orb uses the same licence |
 | [Helium](https://github.com/imputnet/helium#license) | GPL-3.0 | Learn from it, do not copy |
 
 Orb does not take over ungoogled-chromium as a whole. That project replaces Google's addresses throughout the source with invalid ones. This would also break the Web Store that Orb keeps, and it hides new connections instead of removing them. Orb uses build settings and targeted patches to remove functions, and an allowlist in the network layer as a second barrier.

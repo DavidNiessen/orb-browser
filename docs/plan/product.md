@@ -1,6 +1,6 @@
 # Product and design
 
-> Status: written on December 26, 2026 and not yet reviewed by David. The look, the limits for shared themes and the name are [open choices](decisions.md#open).
+> Status: written on December 26, 2026 and not yet reviewed as a whole by David. David has decided on optional AI, the limits for shared themes and keeping the name for now. The list and rules under "Optional AI" are proposals, and the look is [still open](decisions.md#open).
 
 Orb is a complete, open source desktop browser for macOS, Windows and Linux. It aims for the smoothness of Arc and goes further on customization, while a new user sees only tabs and a page.
 
@@ -101,7 +101,6 @@ Orb is planned as a finished product in three releases, Alpha, Beta and 1.0, fol
 | Protected video (DRM) | Needed for major streaming services, needs a licence | 1.0, engine |
 | Page translation on the device | Private translation without a server | 1.0 |
 | Install sites as apps | Own window, icon and notifications | 1.0, engine |
-| Optional AI | Off until switched on. Works with a provider or a local model the user chooses. Proposed first functions: summarize a page, ask about a page, tidy tabs | 1.0 |
 | Notes and boards | Collect clips, links and drawings in a tab | After 1.0 |
 
 ### Extensions
@@ -126,6 +125,22 @@ Alpha already has to run one content blocker and one password manager. Without t
 | Dangerous site warnings | Checked on the device against downloaded lists | Beta |
 | Cookie banner handling | Declines where possible | 1.0 |
 | Fingerprinting protection | With a per-site switch when a site breaks | 1.0, engine |
+
+### Optional AI
+
+AI is part of 1.0 and switched off until someone turns it on. While it is off, nothing of it is loaded, shown or advertised, and setup does not ask about it.
+
+| Feature | What it does | Ships in |
+|---|---|---|
+| Your choice of model | A model on this computer, or a provider with your own key. Orb runs no AI service of its own | 1.0 |
+| Ask about this page | Questions and summaries for the open page, a selection or a split view | 1.0 |
+| Ask across tabs | Only the tabs you pick for that question | 1.0 |
+| Tidy tabs | Suggests folders and names, and changes nothing until you agree | 1.0 |
+| Writing help | Rewrite, shorten or translate text in a field | 1.0 |
+| Describe a change | “Make the sidebar narrower and darker” becomes a setting or site tweak you can preview and undo | 1.0 |
+| Actions on websites | Carry out steps on a page, with approval | After 1.0 |
+
+Four rules apply. Before the first use, Orb shows which provider receives the text. Private windows, locked spaces and password fields are never included. AI can be turned off per space and per site. Text on a website is treated as content, not as instructions, and because no known method guarantees that, AI cannot change or start anything without approval.
 
 ### Moving in, sync and developer tools
 
