@@ -1,6 +1,6 @@
 # Roadmap
 
-Orb is built in six phases. Each ends with conditions that can be checked, and the next begins only when they are met. There are no dates yet: Phase 0 measures how long builds and Chromium updates take, and dates based on anything else would be invented.
+Orb is built in six phases. Each ends with conditions that can be checked, and the next begins only when they are met. Only a few parts of Phase 1 [start earlier](#order-of-the-systems). There are no dates yet: Phase 0 measures how long builds and Chromium updates take, and dates based on anything else would be invented.
 
 ```mermaid
 flowchart LR
@@ -25,7 +25,7 @@ Small experiments, thrown away afterwards. Together they answer whether Orb shou
 
 | # | Experiment | Passed when | Needs |
 |---|---|---|---|
-| 0.1 | **Build.** Compile unchanged Chromium for all three systems | All start. Build times are recorded on David's computers, and the machines for later are chosen (O2) | Details of the computers |
+| 0.1 | **Build.** Compile unchanged Chromium, on Windows first | It starts on each system. Build times are recorded, and the machines for later are chosen (O2) | None |
 | 0.2 | **Silence.** Remove Google's services and record all traffic for an hour | No connection to Google, and the Web Store still installs an extension | 0.1 |
 | 0.3 | **Extensions.** uBlock Origin on manifest v2 and ten popular v3 extensions | All eleven do their main job | 0.1 |
 | 0.4 | **Feel.** Sidebar with rounded, animated page area as a web interface | Full frame rate on one mid-range laptop per system | 0.1 |
@@ -34,6 +34,16 @@ Small experiments, thrown away afterwards. Together they answer whether Orb shou
 | 0.7 | **Second engine.** The same core and the same sidebar run in a WebKit window on macOS | No Chromium code needed, and nothing in the core or sidebar changed for it. The first version of the [engine interface](engine-independence.md#the-boundary) is written down | 0.6 |
 | 0.8 | **Upkeep.** Move everything to the next Chromium version | Hours recorded, limit for the project set | 0.2 to 0.6 |
 | 0.9 | **Firefox's engine.** The same core and sidebar with one Gecko page on one system, within a fixed number of days | Always counts as done when the time is up. The result is a list of what the interface lacks, and a first estimate of a switch | 0.7 |
+
+### Order of the systems
+
+| Round | System | Experiments | What it allows |
+|---|---|---|---|
+| 1 | Windows, on David's computer | All. 0.7 needs macOS but not Chromium, so it runs on GitHub's free Mac machines. They show that it works, not how fast it is | The decision below for Windows, and the parts of Phase 1 that belong to no system: 1.1 to 1.3 |
+| 2 | Linux, first in a virtual machine on the same computer | 0.1 to 0.3 there. 0.4 and 0.5 on a real Linux computer, because a virtual one says nothing about speed | The same for Linux |
+| 3 | macOS, on David's Mac | 0.1 to 0.5 | The same for macOS |
+
+Rounds 2 and 3 can change places. Phase 0 is finished, and the window (1.5) begins, only when all three systems have passed. Otherwise a weakness of one system would be found after the window has been built around the others.
 
 **Decision at the end.** If 0.1 or 0.8 fails, the engine choice is reopened. If 0.4 or 0.5 fails, the interface technology is reconsidered. If 0.7 fails, the boundary is redesigned before Phase 1, because it is hard to add later. The result is written down and published.
 
