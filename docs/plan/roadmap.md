@@ -47,7 +47,7 @@ In parallel: basic GitHub files, application for protected video, checks of name
 | 1.3 | Core workspace with `orb-model`, `orb-store`, `orb-settings`, `orb-actions`, `orb-look`, compiled for desktop and phones | 0.6, 0.7 |
 | 1.4 | Bridge to Chromium with typed messages | 1.3 |
 | 1.5 | Window, layout tree, motion system, protected security displays | 1.4, O4 |
-| 1.6 | Removal of Google and analytics, allowlist, network test | 0.2 |
+| 1.6 | Removal of Google and analytics, allowlist, one list of all connections, network and identifier tests | 0.2 |
 | 1.7 | Update server, updater on Windows and macOS (there without Apple's signature), package repositories for Linux | 1.2 |
 | 1.8 | release-please, release build, three channels, signing step with test certificates | 1.1, 1.7 |
 | 1.9 | Automatic Chromium updates | 1.2, 0.8 |
@@ -76,7 +76,7 @@ For enthusiasts and former Arc users. Complete in its basics, not yet in its com
 | 2.6 | First launch: live-drawn opening, setup with its first four choices, simpler version for slow computers. Everyday startup animation | 2.2, 2.7 |
 | 2.7 | Import from Arc, basic import from other browsers | 2.1 |
 | 2.8 | Basic extension support: Web Store, one blocker and one password manager fully, ten tested extensions | 0.3, 1.6 |
-| 2.9 | Private windows, HTTPS first, encrypted DNS | 1.6 |
+| 2.9 | [Private defaults](privacy.md#private-by-default): tracker and ad blocking, no cookies from other sites, clean links, HTTPS first, encrypted DNS, private windows, exceptions per site, connection overview | 1.6 |
 | 2.10 | Installers, bug forms, local crash reports | 1.8, 2.11 |
 | 2.11 | Windows signing account and first signed release, begun at the start of the phase. macOS versions stay without Apple's signature, with clear instructions ([consequences](builds-and-releases.md#macos-without-apples-signature)) | O3, 1.8 |
 | 2.12 | [Landing page](website.md#landing-page) and [download page](website.md#download-page), with instructions for the first start on each system | 1.13, 2.10, 2.11 |
@@ -85,6 +85,7 @@ For enthusiasts and former Arc users. Complete in its basics, not yet in its com
 **Finished when**
 
 - Five people, not only David, have used it as their main browser for two weeks.
+- The privacy tests pass: no connection outside the list, none at all with every switch off, and no identifier.
 - Arc import works with real data from macOS and Windows.
 - Session data has never been lost in tests, including pulled plugs.
 - The last three security updates arrived within the [response times](security-and-updates.md#response-times).
@@ -97,7 +98,7 @@ For people who want to leave another browser completely.
 | # | Work package | Depends on |
 |---|---|---|
 | 3.1 | Extensions v3 and v2 complete, Orb's catalogue for v2, fifty tested extensions | 2.8 |
-| 3.2 | Built-in ad and tracker blocking with control per site | 1.6 |
+| 3.2 | Detailed blocking control, own lists, protection against fingerprinting | 2.9 |
 | 3.3 | Dangerous-site warnings, measured against Chrome | 1.6 |
 | 3.4 | Passwords, passkeys, autofill, and outside password managers | 1.11 |
 | 3.5 | Profiles and containers | 2.1 |
@@ -130,8 +131,8 @@ For people who want to leave another browser completely.
 | 4.6 | Full-text history, translation on the device | 2.3 |
 | 4.7 | Sites as apps | 3.5 |
 | 4.8 | Extension control per site and space, one hundred tested extensions | 3.1 |
-| 4.9 | Protection against fingerprinting, cookie banners | 3.2 |
-| 4.10 | Outside review of security, sync and AI functions, repairs | 3.4, 4.1, 4.2, 4.13 |
+| 4.9 | Decline cookie banners, Oblivious HTTP with a partner for extension updates | 3.2 |
+| 4.10 | Outside review of security, privacy, sync and AI functions, repairs | 3.4, 4.1, 4.2, 4.13 |
 | 4.11 | Decision on regular stable Chromium | 1.9 |
 | 4.12 | Complete [documentation](website.md#documentation) for users, theme and mod authors, and contributors. Final landing page | All |
 | 4.13 | Optional AI: offer in setup, local model by default, providers by choice, model comparison ([technology](architecture.md#local-ai), [rules](privacy.md#optional-ai)) | 1.11, 2.3, 2.6 |
@@ -172,4 +173,4 @@ These are never finished and take priority over new features:
 
 ## If there is less capacity than planned
 
-Cut in this order: number of features, then number of package formats, then release rhythm. Security updates, privacy, speed and the feel of the window are never cut. If security updates can no longer be guaranteed, users are told early and shown how to export everything.
+Cut in this order: number of features, then number of package formats, then release rhythm. Security updates, privacy defaults, speed and the feel of the window are never cut. If security updates can no longer be guaranteed, users are told early and shown how to export everything.

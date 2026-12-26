@@ -22,8 +22,9 @@ Orb therefore has to be excellent with one space and three tabs. Everything else
 
 ## Principles and identity
 
-- **Calm first.** A new window shows tabs and a page. A feature that is off takes no space on screen.
-- **Fast, stable and smooth, in that order.** Opening Orb, opening a tab and loading a site feel instant. Every movement can be interrupted and never makes anyone wait.
+- **Privacy leads.** Protection is on from the first start, and every feature is designed to reveal as little as possible. If privacy and another goal conflict, [this order](privacy.md#when-goals-conflict) applies.
+- **Calm.** A new window shows tabs and a page. A feature that is off takes no space on screen.
+- **Fast, stable and smooth.** Opening Orb, opening a tab and loading a site feel instant. Every movement can be interrupted and never makes anyone wait.
 - **Plain names.** Spaces, folders, split view, link rules. No invented vocabulary to learn.
 - **One system for customization.** The same value can be changed by dragging, in a panel, from the command bar or in a text file.
 - **Your data is yours.** No account needed, no analytics of any kind, no Google services apart from the [listed exceptions](privacy.md), and everything can be exported.
@@ -119,12 +120,14 @@ Alpha already has to run one content blocker and one password manager. Without t
 | Feature | What it does | Ships in |
 |---|---|---|
 | Private windows, HTTPS first, encrypted DNS | Safe defaults | Alpha, engine |
+| Tracker and ad blocking, no cookies from other sites, clean links | On from the first start, with an exception per site ([all defaults](privacy.md#private-by-default)) | Alpha, engine |
+| Connection overview | Every connection Orb makes by itself, with reason, last use and switch | Alpha |
 | Fast security updates | Engine fixes shipped quickly through signed updates | Alpha, engine |
-| Tracker and ad blocking | Built in, adjustable per site | Beta |
+| Detailed blocking control | Own lists and rules, what was blocked on each page | Beta |
 | Passwords, passkeys and autofill | Built-in vault, and works with outside managers | Beta, engine |
 | Dangerous site warnings | Checked on the device against downloaded lists | Beta |
 | Cookie banner handling | Declines where possible | 1.0 |
-| Fingerprinting protection | With a per-site switch when a site breaks | 1.0, engine |
+| Fingerprinting protection | On by default, with a per-site switch when a site breaks | Beta, engine |
 
 ### Optional AI
 

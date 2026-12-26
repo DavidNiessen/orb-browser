@@ -1,13 +1,13 @@
 # The plan for Orb
 
-Orb will be an open source desktop browser for Windows, macOS and Linux that continues what Arc started: calm, smooth, and changeable in every detail without overwhelming anyone. It uses Chromium's engine without Google's services, a Rust core and an interface of its own.
+Orb will be an open source desktop browser for Windows, macOS and Linux that continues what Arc started: calm, smooth, and changeable in every detail without overwhelming anyone. It puts privacy first and uses Chromium's engine without Google's services, a Rust core and an interface of its own.
 
 This is the plan for the complete product. Nothing is built yet.
 
 ## In short
 
-- **Fast and stable first.** Orb is measured against Chrome every night, and changes that slow it down are not merged.
-- **Private without exceptions in the small print.** No analytics at all. The Chrome Web Store stays, and every connection Orb makes by itself is listed and tested.
+- **Privacy first.** The protective setting is the default. There are no analytics, trackers are blocked from the first Alpha, and every connection Orb makes by itself is listed with its reason and an off switch, and tested on each build. The Chrome Web Store stays as a stated exception.
+- **Fast and stable.** Orb is measured against Chrome every night, and changes that slow it down are not merged.
 - **Everything can be changed.** Three depths, from a panel with three controls to text files, always change the same values.
 - **Chrome extensions, v2 and v3.** Firefox extensions follow after 1.0.
 - **Updates before features.** Nothing is published until engine updates reach users by themselves.
@@ -30,7 +30,7 @@ This is the plan for the complete product. Nothing is built yet.
 | [Architecture](architecture.md) | How is it built, and where does each part live? |
 | [Speed and stability](performance.md) | How fast must it be, and how is that ensured? |
 | [Extensions](extensions.md) | How do Chrome and Firefox extensions work? |
-| [Removing Google and analytics](privacy.md) | What is removed, what replaces it, what is lost? |
+| [Privacy first](privacy.md) | How are users protected, what does Orb send, what replaces Google, what does it cost? |
 | [Security and updates](security-and-updates.md) | How do users stay safe? |
 | [Builds and releases](builds-and-releases.md) | Which machines, which channels, how does release-please fit in? |
 | [Phones](mobile.md) | What must be right now so that iOS and Android can follow? |

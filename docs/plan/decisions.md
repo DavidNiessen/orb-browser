@@ -8,6 +8,7 @@ This is the single list of what is decided, what is assumed until David says oth
 |---|---|---|
 | Orb is a Chromium fork with a Rust core | David | 2026-12-26 |
 | Desktop first (Windows, macOS, Linux), built so that iOS and Android apps can follow | David | 2026-12-26 |
+| Privacy is the leading principle. It comes before speed, compatibility and comfort when they conflict ([order](privacy.md#when-goals-conflict), proposed) | David | 2026-12-26 |
 | Google services and all analytics are removed. Chrome Web Store support stays | David | 2026-12-26 |
 | Chrome extensions with manifest v2 and v3. Firefox extensions later | David | 2026-12-26 |
 | Vertical tabs by default, horizontal tabs as a full alternative | David | 2026-12-26 |
@@ -39,6 +40,8 @@ Reasonable defaults that are easy to change. They stand unless David objects.
 | Default | Reason |
 |---|---|
 | Dangerous-site warnings use lists stored on the device, not Google Safe Browsing | Fits the instruction to remove Google. It protects less than Google's service, see [privacy.md](privacy.md#dangerous-site-warnings) |
+| Skipping setup selects DuckDuckGo as the search engine. Setup itself asks and preselects nothing | A default is needed, and it should not be Google |
+| Orb does not connect to pages in advance | Privacy before speed, see [trade-offs](privacy.md#trade-offs) |
 | Website push while a site is closed is off until Orb runs its own push service | The alternative is a permanent connection to Google |
 | Protected video is downloaded only after the user agrees | The component is Google's and closed source |
 | Contributors sign off commits (DCO) and sign no contributor agreement | Lower barrier. It also means the licence cannot easily be changed later |

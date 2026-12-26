@@ -59,7 +59,7 @@ The update server is a small Rust service that answers with version information.
 - Mods, themes and setups are treated as hostile input.
 - Text on a website can try to give instructions to an AI function. Its answers are therefore treated as untrusted text, and it cannot start an action without the user confirming it.
 - The password vault is encrypted with a key held by the operating system.
-- Sync is encrypted on the device before sending. Its design is written down and reviewed by an outside expert before 1.0.
+- Sync is encrypted on the device before sending, and [needs no name or email address](privacy.md#sync). Its design is written down and reviewed by an outside expert before 1.0.
 
 ## Protecting the project
 

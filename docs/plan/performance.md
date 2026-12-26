@@ -1,6 +1,6 @@
 # Speed and stability
 
-Speed and stability are core requirements, ahead of visual effects. This document is the only place for the numbers. All of them are proposals until the first builds have been measured on real machines in Phase 0.
+Speed and stability are core requirements, ahead of visual effects. Only security and [privacy](privacy.md#when-goals-conflict) come before them. This document is the only place for the numbers. All of them are proposals until the first builds have been measured on real machines in Phase 0.
 
 ## Targets for 1.0
 
@@ -13,7 +13,7 @@ Compared with current Google Chrome on the same machine, with the same pages and
 | New tab ready for typing | Within 50 ms | Not slower |
 | Switching to a loaded tab | Within 50 ms | Not slower |
 | Command bar opens | Within 50 ms of the key press | No equivalent |
-| Loading websites, blocking off | As fast as Chrome, within 2% measurement noise | Equal |
+| Loading websites, blocking off, Chrome without prediction | As fast as Chrome, within 2% measurement noise | Equal |
 | Loading websites, blocking on | Faster on a fixed set of pages with ads | Faster |
 | Speedometer | Within 2% | Equal |
 | Movement | No dropped frames at the display's rate, up to 120 Hz | No equivalent |
@@ -43,7 +43,7 @@ Compared with current Google Chrome on the same machine, with the same pages and
 **Page loading**
 
 - Release builds use Chromium's official build settings and its profile-guided optimization. Without these a Chromium fork is noticeably slower than Chrome.
-- Encrypted DNS, connection reuse and caching stay on. Early connections are predicted on the device from the user's own history, with a switch.
+- Encrypted DNS, connection reuse and caching stay on. Orb does not connect to pages in advance, because that would reveal guesses to websites. A connection starts when a link is pressed, not only when it is released. Chrome can be faster on pages it predicted correctly, so the comparison is measured with and without prediction.
 - The blocker decides in microseconds and never waits for a disk or network.
 
 **Memory**
