@@ -1,0 +1,63 @@
+name: Runner probe
+
+on:
+  pull_request:
+    paths: [.github/workflows/runner-probe.yml]
+
+permissions: {}
+
+concurrency:
+  group: runner-probe-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  unix:
+    name: Probe ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - name: Machine
+        run: |
+          uname -a
+          if [[ "$RUNNER_OS" == macOS ]]; then sysctl -n hw.ncpu hw.memsize machdep.cpu.brand_string; else nproc; free -g; lscpu | grep 'Model name'; lsblk; fi
+          df -h
+      - name: Free space after cleanup
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            du -sh /Applications/Xcode*.app 2>/dev/null || true
+            keep=$(readlink -f "$(xcode-select -p)/../..")
+            for x in /Applications/Xcode*.app; do [[ "$(readlink -f "$x")" == "$keep" ]] || sudo rm -rf "$x"; done
+            sudo rm -rf ~/Library/Android /Library/Developer/CoreSimulator /usr/local/share/dotnet
+          else
+            sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache /usr/share/swift /opt/microsoft /opt/google /usr/local/share/powershell /usr/lib/jvm
+            sudo docker image prune -af >/dev/null || true
+          fi
+          df -h
+      - name: Chromium source
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          sudo mkdir -p /work && sudo chown "$USER" /work && cd /work
+          time curl -fsSL -o c.tar.xz https://commondatastorage.googleapis.com/chromium-browser-official/chromium-156.0.8078.159.tar.xz
+          ls -lh c.tar.xz
+          time tar -xJf c.tar.xz
+          rm c.tar.xz
+          du -sh /work/*
+          du -sh /work/*/* | sort -rh | head -12
+          df -h /work
+          time tar -C /work -cf - . | zstd -T0 -3 | wc -c
+  windows:
+    name: Probe windows-2025
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - shell: pwsh
+        run: |
+          Get-CimInstance Win32_Processor | Select-Object Name, NumberOfLogicalProcessors
+          (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB
+          Get-PSDrive -PSProvider FileSystem
+          Remove-Item -Recurse -Force -ErrorAction SilentlyContinue C:\Android, "C:\Program Files\dotnet", C:\hostedtoolcache, C:\ghcup, C:\tools, C:\msys64, C:\Miniconda, C:\SeleniumWebDrivers
+          Get-PSDrive -PSProvider FileSystem
