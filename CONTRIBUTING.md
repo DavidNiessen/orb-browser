@@ -6,7 +6,7 @@ Thanks for wanting to help. Orb is in its planning phase, so there is no browser
 
 - **Read [the plan](docs/plan/README.md) and question it.** Wrong facts, missing risks and better options are all useful. Open an [idea](https://github.com/DavidNiessen/orb-browser/issues/new?template=feature.yml) or start a [discussion](https://github.com/DavidNiessen/orb-browser/discussions).
 - **Correct the documents.** Small corrections can go straight into a pull request.
-- **Share experience** with Chromium forks, browser extensions, Arc, or packaging on Windows, macOS and Linux.
+- **Share experience** with Chromium forks, browser extensions, or packaging on Windows, macOS and Linux.
 
 Open an issue before you start on anything larger than a correction, so that nobody works on something that is already decided or planned differently. [decisions.md](docs/plan/decisions.md) lists what is decided and what is still open.
 
