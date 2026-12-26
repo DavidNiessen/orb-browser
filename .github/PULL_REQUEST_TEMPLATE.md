@@ -14,8 +14,8 @@
 
 <!-- One line each, or "none". -->
 
+- Privacy, and any new connection:
 - Speed:
-- Privacy and new connections:
 - Accessibility:
 
 ## Before review

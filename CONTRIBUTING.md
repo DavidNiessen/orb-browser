@@ -24,6 +24,16 @@ Do not report security problems in an issue. [SECURITY.md](SECURITY.md) describe
 
 [architecture.md](docs/plan/architecture.md) describes where the browser's code will go.
 
+## Privacy comes first
+
+Orb is built around the privacy of the people who use it, and every change is reviewed for it before anything else. A change is not merged if it:
+
+- collects usage data, even anonymously or only when someone agrees,
+- opens a connection that is not listed and explained, or
+- sends more than the feature needs, or keeps it longer than needed.
+
+If a feature cannot work without a new connection, describe in the issue what is sent, to whom, and what happens when the user says no. [privacy.md](docs/plan/privacy.md) has the details.
+
 ## Checks
 
 Every pull request runs [these checks](.github/workflows/ci.yml). You can run them yourself first.
@@ -34,7 +44,7 @@ Links between documents, with [lychee](https://lychee.cli.rs/):
 lychee --offline --include-fragments --no-progress .
 ```
 
-Workflow files, with Python 3.10 or newer:
+Workflow files, with Python 3.11 or newer:
 
 ```bash
 python -m pip install --require-hashes -r .github/lint/requirements.txt
