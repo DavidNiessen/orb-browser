@@ -25,7 +25,7 @@ Small experiments, thrown away afterwards. Together they answer whether Orb shou
 
 | # | Experiment | Passed when | Needs |
 |---|---|---|---|
-| 0.1 | **Build.** Compile unchanged Chromium for all three systems | All start. Time and cost per build are recorded, the machine option is chosen | O2 |
+| 0.1 | **Build.** Compile unchanged Chromium for all three systems | All start. Build times are recorded on David's computers, and the machines for later are chosen (O2) | Details of the computers |
 | 0.2 | **Silence.** Remove Google's services and record all traffic for an hour | No connection to Google, and the Web Store still installs an extension | 0.1 |
 | 0.3 | **Extensions.** uBlock Origin on manifest v2 and ten popular v3 extensions | All eleven do their main job | 0.1 |
 | 0.4 | **Feel.** Sidebar with rounded, animated page area as a web interface | Full frame rate on one mid-range laptop per system | 0.1 |

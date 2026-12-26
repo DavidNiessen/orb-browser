@@ -23,7 +23,18 @@ GitHub's free runners have [14 GB of storage](https://docs.github.com/en/actions
 | **C. GitHub's larger runners** | [64-core Linux and Windows, 12-core Mac](https://docs.github.com/en/billing/reference/actions-runner-pricing) | $9.72, $19.32 and $4.62 an hour, also for public repositories | Least work. Needs [an organization on a paid plan](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), and costs grow with every build |
 | **D. Own computers** | What David has | Electricity | Cheapest, but releases depend on one home |
 
-**Recommendation:** A for the proof phase, because it answers how long a build takes for little money. Then B, unless the measured hours make C cheaper.
+**Decided for the proof phase:** D, David's own computers. The measured build times then decide between A, B and C for regular builds and releases.
+
+**What the proof phase needs from them**
+
+| Need | Amount |
+|---|---|
+| Free storage | At least 100 GB for each Chromium copy, better 200 GB |
+| Memory | 16 GB at least, more makes builds clearly faster |
+| Systems | One Mac, because macOS versions are built on macOS. Windows and Linux versions can come from one Windows or Linux computer, with a second system in a virtual machine |
+| Preparation | One script installs the tools, checks storage and memory, and records build times |
+
+A build can occupy a computer for hours, so it is started by hand and can be paused. The computers are not connected to the public repository as build machines, because code from strangers could then reach them. If one system is missing at home, only that one is rented by the hour.
 
 **Windows.** Chromium can be [built for Windows on Linux](https://chromium.googlesource.com/chromium/src/+/main/docs/win_cross.md), which saves a machine for test builds. According to that page crash reports do not work in such builds, so releases are built on Windows itself unless Phase 0 shows otherwise.
 
