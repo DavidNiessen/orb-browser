@@ -1,0 +1,167 @@
+# Roadmap
+
+Orb is built in six phases. Each ends with conditions that can be checked, and the next begins only when they are met. There are no dates yet: Phase 0 measures how long builds and Chromium updates take, and dates based on anything else would be invented.
+
+```mermaid
+flowchart LR
+  P0["0 Proof"] --> P1["1 Foundation"] --> P2["2 Alpha"] --> P3["3 Beta"] --> P4["4 Version 1.0"] --> P5["5 After 1.0"]
+  P4 --> M["Phones"]
+```
+
+| Phase | Result | Public |
+|---|---|---|
+| 0 Proof | Evidence that the riskiest assumptions hold | No |
+| 1 Foundation | An empty but real browser that builds, updates and stays private by itself | Source and nightly builds for contributors |
+| 2 Alpha | A browser that enthusiasts can use daily, with Arc import | Yes |
+| 3 Beta | Everything needed to leave another browser | Yes |
+| 4 Version 1.0 | Finished for everyone, reviewed from outside | Yes |
+| 5 After 1.0 | Phones, Firefox extensions, shared folders, organizations | Yes |
+
+Features per release are listed in [product.md](product.md#features-by-release). This document gives the order of the work and what each part depends on.
+
+## Phase 0: Proof
+
+Small experiments, thrown away afterwards. Together they answer whether Orb should be built as planned.
+
+| # | Experiment | Passed when | Needs |
+|---|---|---|---|
+| 0.1 | **Build.** Compile unchanged Chromium for all three systems | All start. Time and cost per build are recorded, the machine option is chosen | O2 |
+| 0.2 | **Silence.** Remove Google's services and record all traffic for an hour | No connection to Google, and the Web Store still installs an extension | 0.1 |
+| 0.3 | **Extensions.** uBlock Origin on manifest v2 and ten popular v3 extensions | All eleven do their main job | 0.1 |
+| 0.4 | **Feel.** Sidebar with rounded, animated page area as a web interface | Full frame rate on one mid-range laptop per system | 0.1 |
+| 0.5 | **Start.** The same window from click to typing, compared with Chrome | Under 0.5 seconds, or a clear way to get there | 0.4 |
+| 0.6 | **Rust.** A small core controls that sidebar | State lives in Rust only | 0.4 |
+| 0.7 | **Second engine.** The same core controls a WebKit window | No Chromium code needed | 0.6 |
+| 0.8 | **Upkeep.** Move everything to the next Chromium version | Hours recorded, limit for the project set | 0.2 to 0.6 |
+
+**Decision at the end.** If 0.1 or 0.8 fails, the engine choice is reopened. If 0.4 or 0.5 fails, the interface technology is reconsidered. The result is written down and published.
+
+In parallel: licence and basic GitHub files, applications for signing and protected video, checks of name and video patents, and the final look.
+
+## Phase 1: Foundation
+
+| # | Work package | Depends on |
+|---|---|---|
+| 1.1 | GitHub setup: files, rules, checks, labels, milestones ([list](github-setup.md)) | O1 |
+| 1.2 | Tool that fetches, patches, builds and tests with one command each | 0.1 |
+| 1.3 | Core workspace with `orb-model`, `orb-store`, `orb-settings`, `orb-actions`, `orb-look`, compiled for desktop and phones | 0.6, 0.7 |
+| 1.4 | Bridge to Chromium with typed messages | 1.3 |
+| 1.5 | Window, layout tree, motion system, protected security displays | 1.4, O4, O6 |
+| 1.6 | Removal of Google and analytics, allowlist, network test | 0.2 |
+| 1.7 | Update server, updater on Windows and macOS, package repositories for Linux | 1.2 |
+| 1.8 | release-please, release build, signing, three channels | 1.1, 1.7, O3 |
+| 1.9 | Automatic Chromium updates | 1.2, 0.8 |
+| 1.10 | Speed laboratory: three fixed computers, comparison with Chrome, graphs | 1.2 |
+| 1.11 | Threat model, privacy policy, recorded decisions | 1.4 |
+| 1.12 | Translation system, accessibility checks | 1.5 |
+
+**Finished when**
+
+- A new Chromium security version reaches an installed test browser on all three systems without anyone writing code.
+- The network test and all speed targets for start, tabs and frames pass every night for two weeks.
+- A new contributor can change the core or the interface by following the guide, without building Chromium.
+
+## Phase 2: Alpha
+
+For enthusiasts and former Arc users. Complete in its basics, not yet in its comfort.
+
+| # | Work package | Depends on |
+|---|---|---|
+| 2.1 | Tabs, spaces, pinned sites, nested folders, split view, session restore | 1.5 |
+| 2.2 | Vertical and horizontal layout, collapsed and automatic hiding | 1.5 |
+| 2.3 | Command bar with local search, search shortcuts and all actions | 1.3, 2.1 |
+| 2.4 | Bookmarks, history, downloads, find in page, printing, PDF, permissions, certificates | 1.5 |
+| 2.5 | Quick panel, fine-tuning, settings files with live reload, shortcuts | 1.3, 1.5 |
+| 2.6 | First run and startup animation | 2.2, 2.7 |
+| 2.7 | Import from Arc, basic import from other browsers | 2.1 |
+| 2.8 | Basic extension support: Web Store, one blocker and one password manager fully, ten tested extensions | 0.3, 1.6 |
+| 2.9 | Private windows, HTTPS first, encrypted DNS | 1.6 |
+| 2.10 | Installers, website, user guide, bug forms, local crash reports | 1.8 |
+
+**Finished when**
+
+- Five people, not only David, have used it as their main browser for two weeks.
+- Arc import works with real data from macOS and Windows.
+- Session data has never been lost in tests, including pulled plugs.
+- The last three security updates arrived within the [response times](security-and-updates.md#response-times).
+- The name and video formats are cleared.
+
+## Phase 3: Beta
+
+For people who want to leave another browser completely.
+
+| # | Work package | Depends on |
+|---|---|---|
+| 3.1 | Extensions v3 and v2 complete, Orb's catalogue for v2, fifty tested extensions | 2.8 |
+| 3.2 | Built-in ad and tracker blocking with control per site | 1.6 |
+| 3.3 | Dangerous-site warnings, measured against Chrome | 1.6 |
+| 3.4 | Passwords, passkeys, autofill, and outside password managers | 1.11 |
+| 3.5 | Profiles and containers | 2.1 |
+| 3.6 | Quick window, link preview, link rules, tab clean-up | 2.1 |
+| 3.7 | Sleeping tabs | 1.10, 2.1 |
+| 3.8 | Edit mode: move every part of the window. Sequences and gestures | 2.5 |
+| 3.9 | Site tweaks, reader, dark mode for sites, screenshots, media controls | 2.4 |
+| 3.10 | Bar for local development | 2.4 |
+| 3.11 | Import from all browsers, export and backup | 2.7 |
+| 3.12 | Orb's push service | 1.6, 1.7 |
+| 3.13 | English and German complete, screen readers checked, ARM64 versions, more package sources | 1.12 |
+
+**Finished when**
+
+- Every function in Alpha and Beta passes on all three systems, without known data loss or security problems.
+- The 72-hour endurance run passes for four releases in a row.
+- Fifty extensions and the 200 most used sites work, with published exceptions.
+- Two people can make a release.
+
+## Phase 4: Version 1.0
+
+| # | Work package | Depends on |
+|---|---|---|
+| 4.1 | Encrypted sync, own server or hosted, and sending tabs between devices | 1.3, 3.4 |
+| 4.2 | Mods with a stable interface, gallery for themes, layouts, tweaks and mods | 3.8, O6 |
+| 4.3 | Protected video | Approval by Google |
+| 4.4 | Tab tree, stacks, locked spaces, live folders | 3.6 |
+| 4.5 | Automations | 3.8 |
+| 4.6 | Full-text history, translation on the device | 2.3 |
+| 4.7 | Sites as apps | 3.5 |
+| 4.8 | Extension control per site and space, one hundred tested extensions | 3.1 |
+| 4.9 | Protection against fingerprinting, cookie banners | 3.2 |
+| 4.10 | Outside review of security and sync, repairs | 3.4, 4.1, 4.2 |
+| 4.11 | Decision on regular stable Chromium | 1.9 |
+| 4.12 | Complete documentation for users, theme authors and contributors | All |
+
+**Finished when**
+
+- All [targets for speed and stability](performance.md#targets-for-10) pass, compared with Chrome.
+- The outside review has no open serious findings.
+- Setups and mods have a stable, documented format with a promise of compatibility.
+- Security updates were on time for three months.
+- Nothing in the window breaks the rule that every value, part and action can be changed.
+
+Protected video depends on Google. If approval is missing, 1.0 ships without it and says so.
+
+## Phase 5: After 1.0
+
+In this order, unless users clearly need something else:
+
+1. Phones ([plan](mobile.md)).
+2. Firefox extensions, starting with a tested list ([plan](extensions.md#firefox-extensions-after-10)).
+3. Shared folders.
+4. Command line and scripting.
+5. Notes and boards.
+6. Managed settings for schools and companies.
+7. An optional AI add-on, depending on O5.
+
+## Always running
+
+These are never finished and take priority over new features:
+
+- Chromium and security updates.
+- Speed, stability and network tests.
+- Answering reports and reviewing contributions.
+- Compatibility of sites and extensions.
+- Keeping the number of patches small.
+
+## If there is less capacity than planned
+
+Cut in this order: number of features, then number of package formats, then release rhythm. Security updates, privacy, speed and the feel of the window are never cut. If security updates can no longer be guaranteed, users are told early and shown how to export everything.
