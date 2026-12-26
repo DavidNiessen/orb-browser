@@ -1,6 +1,6 @@
 # Builds and releases
 
-Everyday changes are checked on GitHub's free machines. Chromium itself needs larger ones. Releases are prepared by release-please, built and signed automatically, and published after one approval.
+Everything is checked and built on GitHub's free runners. Releases are prepared by release-please, built and signed automatically, and published after one approval.
 
 ## What is built
 
@@ -14,33 +14,11 @@ Alpha starts with Windows x64, macOS and Linux x64. ARM64 for Windows and Linux 
 
 ## Build machines
 
-GitHub's free runners have [14 GB of storage](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). Chromium needs [at least 100 GB](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/linux/build_instructions.md). Prices were read on December 26, 2026 and exclude tax.
+**Decided on December 26, 2026:** every build after the proof phase runs in GitHub Actions on the free runners. No private computer, rented server or paid runner builds Orb. Chromium is too large for one such machine, so its build is divided into many jobs. [Builds on GitHub's free runners](builds-in-ci.md) describes how, how long it takes, and what does not fit.
 
-| Option | Example | Cost | For and against |
-|---|---|---|---|
-| **A. Rent by the hour** | [Hetzner CCX63](https://cloudtally.eu/hetzner-cloud-prices), 48 processors, 192 GB, plus [Scaleway Mac mini M4 Pro](https://scaleway.com/en/pricing/apple-silicon) | €1.37 and €0.49 an hour, about €135 for both for three days | No commitment. Machines have to be set up by script each time |
-| **B. Rent by the month** | [Hetzner AX102](https://hetzner.com/dedicated-rootserver/ax102), 16 cores, 128 GB, plus the same Mac | €259 and €335 a month, and €129 once | Always ready and keeps earlier results, so builds are faster. Orb has to look after them |
-| **C. GitHub's larger runners** | [64-core Linux and Windows, 12-core Mac](https://docs.github.com/en/billing/reference/actions-runner-pricing) | $9.72, $19.32 and $4.62 an hour, also for public repositories | Least work. Needs [an organization on a paid plan](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), and costs grow with every build |
-| **D. Own computers** | What David has | Electricity | Cheapest, but releases depend on one home |
+**The proof phase** begins on David's own computers ([order](roadmap.md#order-of-the-systems)), because experiments need many builds in a short time. A Chromium copy needs at least 100 GB of storage and 16 GB of memory, better more of both. These computers are never connected to the public repository, because code from strangers could then reach them.
 
-**Decided for the proof phase:** D, David's own computers, beginning with Windows ([order](roadmap.md#order-of-the-systems)). The measured build times then decide between A, B and C for regular builds and releases.
-
-**What the proof phase needs from them**
-
-| Need | Amount |
-|---|---|
-| Free storage | At least 100 GB for each Chromium copy, better 200 GB |
-| Memory | 16 GB at least, more makes builds clearly faster |
-| Systems | First a Windows computer, which can also build for Linux in a virtual machine. Later a Mac, because macOS versions are built on macOS |
-| Preparation | One script installs the tools, checks storage and memory, and records build times |
-
-A build can occupy a computer for hours, so it is started by hand and can be paused. The computers are not connected to the public repository as build machines, because code from strangers could then reach them. If one system is missing at home, only that one is rented by the hour.
-
-**Windows.** Chromium can be [built for Windows on Linux](https://chromium.googlesource.com/chromium/src/+/main/docs/win_cross.md), which saves a machine for test builds. According to that page crash reports do not work in such builds, so releases are built on Windows itself unless Phase 0 shows otherwise.
-
-**Faster builds.** Chromium's build tool can use [a build service that is not Google's](https://docs.engflow.com/re/chromium/migrating-from-reclient-to-siso.html). A shared cache is added in Phase 1, once there is more than one machine.
-
-**Safety.** Orb's own machines never run code from outside pull requests. They build only after a maintainer has reviewed and started it, in a fresh virtual machine each time. The signing step runs separately and has no access for build scripts.
+**Safety.** Every job gets a fresh machine that is deleted afterwards. Pull requests from outside get no secrets and cannot write anything that a release uses. Signing runs separately, and build scripts have no access to it.
 
 ## Channels
 
@@ -118,7 +96,7 @@ If release-please or GitHub is unavailable, a documented manual path produces th
 | Windows, third choice | A certificate from a commercial provider | Varies | Possible for individuals. The key sits in the provider's or a private hardware module |
 | Linux | Orb's own key | Free | Published on the website and in the repository |
 
-**Decided on December 26, 2026:** the holder of the Windows account is chosen before the first Alpha, and there is no Apple signing for now. Until the Windows choice is made, Windows builds use test certificates and stay on the team's own computers.
+**Decided on December 26, 2026:** the holder of the Windows account is chosen before the first Alpha, and there is no Apple signing for now. Until the Windows choice is made, Windows builds use test certificates and are not offered to the public.
 
 **Recommendation for Windows:** David's own account first. It is quick, and the current [EU guidance](https://eur-lex.europa.eu/eli/C/2026/6013) is easier on individuals than on organizations. SignPath is asked first. If it declines, a certificate from a commercial provider remains for an individual outside the US and Canada. An organization becomes worthwhile when several people carry the project or money comes in. The choice should be made at the start of Phase 2, because approvals can take time.
 

@@ -20,6 +20,7 @@ This is the single list of what is decided, what is assumed until David says oth
 | Orb's own code is licensed under MPL-2.0. Changes to Orb's files stay open, and Brave's code can be reused | David | 2026-12-26 |
 | Orb keeps its name for now. A full name and trademark check happens before the first public release. At least [one Windows browser](https://www.softpedia.com/get/Internet/Browsers/Orb-Browser.shtml) is already called Orb Browser | David | 2026-12-26 |
 | The proof phase is built on David's own computers. It starts on a Windows computer, a Mac follows later ([order](roadmap.md#order-of-the-systems)) | David | 2026-12-26 |
+| Every build after the proof phase runs in CI, on GitHub's free runners only. No private computers, rented servers or paid runners ([how](builds-in-ci.md)) | David | 2026-12-26 |
 | No Apple signing for now, without a date ([consequences](builds-and-releases.md#macos-without-apples-signature)) | David | 2026-12-26 |
 | The website with landing, download, documentation and marketplace pages runs on GitHub Pages at `orb.niessen.dev` | David | 2026-12-26 |
 | The look of the design concept: one light source, round orb, calm window. It is refined until the interface is as good as it can be ([list for every screen](product.md#every-screen-has-to-pass-this-list), numbers proposed) | David | 2026-12-26 |
@@ -32,7 +33,6 @@ These need David. Work that does not depend on them continues with the recommend
 
 | # | Question | Recommendation | Needed before |
 |---|---|---|---|
-| O2 | Which build machines after the proof phase? | Decide with the measured build times. Releases should not depend on one home ([options](builds-and-releases.md#build-machines)) | End of Phase 0 |
 | O3 | Who holds the Windows signing account? | David decided on 2026-12-26 to choose this before the first Alpha. Recommended then: David's own account first, an organization later if needed ([details](builds-and-releases.md#signing)) | Start of Phase 2, because approvals take time |
 
 ## Assumed
@@ -44,6 +44,7 @@ Reasonable defaults that are easy to change. They stand unless David objects.
 | Dangerous-site warnings use lists stored on the device, not Google Safe Browsing | Fits the instruction to remove Google. It protects less than Google's service, see [privacy.md](privacy.md#dangerous-site-warnings) |
 | DuckDuckGo is the search engine that setup preselects, and the one used when setup is skipped. David decided that setup offers the choice, but has not confirmed the preselection | The private option is the default everywhere, and setup needs one decision less |
 | Every interface change passes twelve points, and five new users test each version with a changed interface | Turns "as perfect as possible" into something that can be checked. The numbers are proposals |
+| Absolute speed is measured by hand on real computers before Alpha, Beta and 1.0. Free runners compare Orb with Chrome only relatively | They have no real screen and vary too much ([details](builds-in-ci.md#what-does-not-fit)) |
 | Linux versions are first built and tried in a virtual Linux on the Windows computer | No separate Linux computer is planned yet. Speed on Linux is measured on a real one later |
 | WebKit on macOS is the permanent test engine, and Gecko gets one limited trial in Phase 0 | WebKit is the cheapest second engine and is needed for iPhones. Gecko is the most likely alternative |
 | Orb does not connect to pages in advance | Privacy before speed, see [trade-offs](privacy.md#trade-offs) |

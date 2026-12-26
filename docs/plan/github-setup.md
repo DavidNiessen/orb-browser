@@ -31,8 +31,9 @@ The repository is public, under MPL-2.0, with `main` as its default branch. Comm
 | `ci` | Every pull request, free runners | Format, lint, tests for core, interface and tools on all three systems. Core benchmarks. [Checks of the engine boundary](engine-independence.md#kept-by-checks-not-by-good-intentions) |
 | `patches` | Changes in `engines/chromium/` | Every patch applies, has its header, and the count is reported |
 | `pull-request` | Every pull request | Conventional title, sign-off. The owner and bots are exempt from the sign-off |
-| `browser-build` | Started by a maintainer, or for `main` | Full build on Orb's machines, end-to-end and network tests |
-| `nightly` | Daily | Build, all speed targets, nightly channel |
+| `engine-build` | A changed engine, patch or adapter, after a maintainer has agreed | Builds and tests the engine package in [many jobs](builds-in-ci.md) |
+| `browser-build` | Every pull request that changes core or interface, and `main` | Adds Orb's part to the engine package, end-to-end and network tests |
+| `nightly` | Daily, if something changed | Orb's part with the newest engine package, comparison with Chrome, nightly channel |
 | `chromium-update` | Several times a day | Notices new Chromium versions, opens the pull request |
 | `release-please` | `main` and `release/*` | Release pull requests, tags and draft releases |
 | `release-build` | New release tag | Build, test, sign, list of components, proof of origin, waits for approval |

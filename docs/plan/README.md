@@ -34,7 +34,8 @@ This is the plan for the complete product. Nothing is built yet.
 | [Extensions](extensions.md) | How do Chrome and Firefox extensions work? |
 | [Privacy first](privacy.md) | How are users protected, what does Orb send, what replaces Google, what does it cost? |
 | [Security and updates](security-and-updates.md) | How do users stay safe? |
-| [Builds and releases](builds-and-releases.md) | Which machines, which channels, how does release-please fit in? |
+| [Builds and releases](builds-and-releases.md) | Which formats, which channels, how does release-please fit in? |
+| [Builds in CI](builds-in-ci.md) | How does Chromium fit on GitHub's free runners, how long does it take, and what does not fit? |
 | [Phones](mobile.md) | What must be right now so that iOS and Android can follow? |
 | [Website](website.md) | What do the landing, download, documentation and marketplace pages contain? |
 | [GitHub setup](github-setup.md) | What does the repository need as a public project? |

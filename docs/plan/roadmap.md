@@ -25,7 +25,7 @@ Small experiments, thrown away afterwards. Together they answer whether Orb shou
 
 | # | Experiment | Passed when | Needs |
 |---|---|---|---|
-| 0.1 | **Build.** Compile unchanged Chromium, on Windows first | It starts on each system. Build times are recorded, and the machines for later are chosen (O2) | None |
+| 0.1 | **Build.** Compile unchanged Chromium, on Windows first | It starts on each system. Build times are recorded | None |
 | 0.2 | **Silence.** Remove Google's services and record all traffic for an hour | No connection to Google, and the Web Store still installs an extension | 0.1 |
 | 0.3 | **Extensions.** uBlock Origin on manifest v2 and ten popular v3 extensions | All eleven do their main job | 0.1 |
 | 0.4 | **Feel.** Sidebar with rounded, animated page area as a web interface | Full frame rate on one mid-range laptop per system | 0.1 |
@@ -34,6 +34,7 @@ Small experiments, thrown away afterwards. Together they answer whether Orb shou
 | 0.7 | **Second engine.** The same core and the same sidebar run in a WebKit window on macOS | No Chromium code needed, and nothing in the core or sidebar changed for it. The first version of the [engine interface](engine-independence.md#the-boundary) is written down | 0.6 |
 | 0.8 | **Upkeep.** Move everything to the next Chromium version | Hours recorded, limit for the project set | 0.2 to 0.6 |
 | 0.9 | **Firefox's engine.** The same core and sidebar with one Gecko page on one system, within a fixed number of days | Always counts as done when the time is up. The result is a list of what the interface lacks, and a first estimate of a switch | 0.7 |
+| 0.10 | **Builds in CI.** An installable Chromium for all three systems, divided into many jobs on GitHub's free runners ([trial](builds-in-ci.md#the-trial)) | A complete build finishes without help, and a security update is ready to approve within 24 hours on every system | 0.1 on Windows |
 
 ### Order of the systems
 
@@ -43,9 +44,11 @@ Small experiments, thrown away afterwards. Together they answer whether Orb shou
 | 2 | Linux, first in a virtual machine on the same computer | 0.1 to 0.3 there. 0.4 and 0.5 on a real Linux computer, because a virtual one says nothing about speed | The same for Linux |
 | 3 | macOS, on David's Mac | 0.1 to 0.5 | The same for macOS |
 
+Experiment 0.10 runs beside these rounds, because it needs none of these computers. It starts early, since every later release depends on it.
+
 Rounds 2 and 3 can change places. Phase 0 is finished, and the window (1.5) begins, only when all three systems have passed. Otherwise a weakness of one system would be found after the window has been built around the others.
 
-**Decision at the end.** If 0.1 or 0.8 fails, the engine choice is reopened. If 0.4 or 0.5 fails, the interface technology is reconsidered. If 0.7 fails, the boundary is redesigned before Phase 1, because it is hard to add later. The result is written down and published.
+**Decision at the end.** If 0.1 or 0.8 fails, the engine choice is reopened. If 0.10 fails, David decides how Orb is built before Phase 1 begins. If 0.4 or 0.5 fails, the interface technology is reconsidered. If 0.7 fails, the boundary is redesigned before Phase 1, because it is hard to add later. The result is written down and published.
 
 In parallel: basic GitHub files, application for protected video, checks of name and video patents, and refining the confirmed look.
 
@@ -54,7 +57,7 @@ In parallel: basic GitHub files, application for protected video, checks of name
 | # | Work package | Depends on |
 |---|---|---|
 | 1.1 | Remaining GitHub setup ([checklist](github-setup.md#checklist-of-settings)), extended with each new part | None |
-| 1.2 | Tool that fetches, patches, builds and tests with one command each | 0.1 |
+| 1.2 | Tool that fetches, patches, builds and tests with one command each, engine packages, and the divided build for all three systems | 0.1, 0.10 |
 | 1.3 | Core workspace with `orb-model`, `orb-store`, `orb-settings`, `orb-actions`, `orb-look`, compiled for desktop and phones | 0.6, 0.7 |
 | 1.4 | Engine and system interface, Chromium adapter, simulated engine, WebKit test program, and the [checks of the boundary](engine-independence.md#kept-by-checks-not-by-good-intentions) | 1.3, 0.9 |
 | 1.5 | Window, layout tree, motion system, protected security displays | 1.4 |
@@ -62,7 +65,7 @@ In parallel: basic GitHub files, application for protected video, checks of name
 | 1.7 | Update server, updater on Windows and macOS (there without Apple's signature), package repositories for Linux | 1.2 |
 | 1.8 | release-please, release build, three channels, signing step with test certificates | 1.1, 1.7 |
 | 1.9 | Automatic Chromium updates | 1.2, 0.8 |
-| 1.10 | Speed laboratory: three fixed computers, comparison with Chrome, graphs | 1.2 |
+| 1.10 | Speed tests: comparison with Chrome on free runners, a script for measuring on real computers, graphs | 1.2 |
 | 1.11 | Threat model, privacy policy, recorded decisions | 1.4 |
 | 1.12 | Translation system, accessibility checks, automatic tests for the [list for every screen](product.md#every-screen-has-to-pass-this-list) | 1.5 |
 | 1.13 | Website: design, build and checks for all pages, contributor documentation. Not online yet ([plan](website.md)) | 1.1 |

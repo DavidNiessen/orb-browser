@@ -39,4 +39,4 @@ These parts are left out because they have nothing to work on yet.
 | `release` environment with an approval, the only place with access to signing | The signing step |
 | Stable releases from `release/x.y` branches, with their own release-please settings | The first stable version |
 | A GitHub App for release-please, so that its pull requests start their checks without a click | Automatic Chromium security updates |
-| Nightly builds | The build machines |
+| Nightly builds | The [engine package](plan/builds-in-ci.md#two-kinds-of-builds) |
