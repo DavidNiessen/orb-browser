@@ -57,6 +57,7 @@ The update server is a small Rust service that answers with version information.
 - Chromium's sandbox and site isolation stay complete. A build without them is never published. On Ubuntu this needs [an AppArmor profile](https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md) in the package.
 - The interface has more rights than a page, so it loads only code shipped with Orb, never from the network, and shows page titles and addresses only as text.
 - Mods, themes and setups are treated as hostile input.
+- Text on a website can try to give instructions to an AI function. Its answers are therefore treated as untrusted text, and it cannot start an action without the user confirming it.
 - The password vault is encrypted with a key held by the operating system.
 - Sync is encrypted on the device before sending. Its design is written down and reviewed by an outside expert before 1.0.
 

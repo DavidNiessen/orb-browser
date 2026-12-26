@@ -13,6 +13,7 @@ This is the single list of what is decided, what is assumed until David says oth
 | Vertical tabs by default, horizontal tabs as a full alternative | David | 2026-12-26 |
 | Speed and stability are core requirements, together with Arc's smooth feel and customization that does not overwhelm | David | 2026-12-26 |
 | Releases are automated with release-please | David | 2026-12-26 |
+| AI features are part of 1.0, optional and switched off until the user turns them on | David | 2026-12-26 |
 | A complete long-term product is planned, not a proof of concept | David | 2026-12-26 |
 
 ## Open
@@ -25,7 +26,6 @@ These need David. Work that does not depend on them continues with the recommend
 | O2 | Which build machines? | Rent by the hour for the proof phase, then fix the setup with measured numbers ([costs](builds-and-releases.md#build-machines)) | Phase 0 |
 | O3 | Who holds the Apple and Windows signing accounts? | David's own accounts first, an organization later if the project needs one ([details](builds-and-releases.md#signing)) | First public Alpha |
 | O4 | Is the overall look right? | Continue with the concept: one light source, round orb, calm window | Phase 1 interface work |
-| O5 | Does Orb include AI features? | None by default. An optional add-on after 1.0 | Beta scope |
 | O6 | How far may shared themes and mods go? | They may restyle security displays, never hide or imitate them | Theme format, Phase 1 |
 | O7 | Is Orb the final name? | Keep it as a working name and check it properly before anything public. At least [one Windows browser](https://www.softpedia.com/get/Internet/Browsers/Orb-Browser.shtml) is already called Orb Browser | First public Alpha |
 

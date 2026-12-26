@@ -1,6 +1,6 @@
 # Product and design
 
-> Status: written on December 26, 2026 and not yet reviewed by David. The look, AI features, the limits for shared themes and the name are [open choices](decisions.md#open).
+> Status: written on December 26, 2026 and not yet reviewed by David. The look, the limits for shared themes and the name are [open choices](decisions.md#open).
 
 Orb is a complete, open source desktop browser for macOS, Windows and Linux. It aims for the smoothness of Arc and goes further on customization, while a new user sees only tabs and a page.
 
@@ -101,6 +101,7 @@ Orb is planned as a finished product in three releases, Alpha, Beta and 1.0, fol
 | Protected video (DRM) | Needed for major streaming services, needs a licence | 1.0, engine |
 | Page translation on the device | Private translation without a server | 1.0 |
 | Install sites as apps | Own window, icon and notifications | 1.0, engine |
+| Optional AI | Off until switched on. Works with a provider or a local model the user chooses. Proposed first functions: summarize a page, ask about a page, tidy tabs | 1.0 |
 | Notes and boards | Collect clips, links and drawings in a tab | After 1.0 |
 
 ### Extensions

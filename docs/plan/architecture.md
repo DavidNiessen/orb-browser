@@ -41,6 +41,7 @@ A Cargo workspace of small crates. Each has one job and its own tests.
 | `orb-import` | Arc, Chrome, Edge, Brave, Vivaldi, Firefox, Zen and Safari |
 | `orb-vault` | Passwords, passkeys and autofill data |
 | `orb-sync` | Encrypted sync |
+| `orb-assist` | Optional AI: connection to the chosen provider or local model, loaded only when switched on |
 | `orb-mods` | Permissions, versions and budgets for mods |
 | `orb-engine` | The engine-neutral interface: what the core needs from any web engine |
 | `orb-ffi-chromium`, `orb-ffi-mobile` | Connections to Chromium and to the phone apps |

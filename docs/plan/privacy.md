@@ -37,6 +37,15 @@ Orb never reports what anyone does with it, and Chromium's connections to Google
 | Protected video | Widevine, preinstalled | Offered when a site asks, downloaded from Google after consent | An additional question once |
 | Encrypted DNS | Automatic with known providers | Upgrades the user's own provider, or a provider chosen in the settings | Nothing |
 
+### Optional AI
+
+Google's AI features are removed. Orb's own are part of 1.0 and switched off until the user turns them on.
+
+- While they are off, no AI code or model is loaded and nothing connects to an AI service. The network test covers this.
+- The user chooses the provider or a model on the computer. Orb sends requests directly to the chosen provider and never through Orb's servers.
+- Before the first use, Orb shows what leaves the computer. Page contents are sent only when the user asks for something about that page.
+- Private windows, passwords and form contents are never included.
+
 ### Dangerous-site warnings
 
 This is the one place where removing Google makes users less safe, so it is stated openly.

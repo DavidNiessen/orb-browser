@@ -126,14 +126,16 @@ For people who want to leave another browser completely.
 | 4.7 | Sites as apps | 3.5 |
 | 4.8 | Extension control per site and space, one hundred tested extensions | 3.1 |
 | 4.9 | Protection against fingerprinting, cookie banners | 3.2 |
-| 4.10 | Outside review of security and sync, repairs | 3.4, 4.1, 4.2 |
+| 4.10 | Outside review of security, sync and AI functions, repairs | 3.4, 4.1, 4.2, 4.13 |
 | 4.11 | Decision on regular stable Chromium | 1.9 |
 | 4.12 | Complete documentation for users, theme authors and contributors | All |
+| 4.13 | Optional AI, off by default, with a provider or local model the user chooses ([rules](privacy.md#optional-ai)) | 2.3, 1.11 |
 
 **Finished when**
 
 - All [targets for speed and stability](performance.md#targets-for-10) pass, compared with Chrome.
 - The outside review has no open serious findings.
+- With AI switched off, the network test finds no AI connection and the speed targets are unchanged.
 - Setups and mods have a stable, documented format with a promise of compatibility.
 - Security updates were on time for three months.
 - Nothing in the window breaks the rule that every value, part and action can be changed.
@@ -150,7 +152,6 @@ In this order, unless users clearly need something else:
 4. Command line and scripting.
 5. Notes and boards.
 6. Managed settings for schools and companies.
-7. An optional AI add-on, depending on O5.
 
 ## Always running
 
