@@ -1,6 +1,6 @@
 # Product and design
 
-> Status: written on December 26, 2026 and not yet reviewed as a whole by David. David has decided on optional AI, the limits for shared themes and keeping the name for now. The list and rules under "Optional AI" are proposals, and the look is [still open](decisions.md#open).
+> Status: written on December 26, 2026 and not yet reviewed as a whole by David. David has confirmed the look and decided on optional AI, the limits for shared themes and keeping the name for now. The list and rules under "Optional AI" and the numbers in the [list for every screen](#every-screen-has-to-pass-this-list) are proposals.
 
 Orb is a complete, open source desktop browser for macOS, Windows and Linux. It aims for the smoothness of Arc and goes further on customization, while a new user sees only tabs and a page.
 
@@ -33,6 +33,23 @@ Orb therefore has to be excellent with one space and three tabs. Everything else
 
 **What Orb does not take from Arc.** No Arc name, logo, artwork, sounds, wording or colour themes. The ideas behind the features are built in Orb’s own design. The defaults differ visibly: flat tones from a single light, a round orb as the anchor, and an eclipse as the opening.
 
+## Privacy people can see and control
+
+Protection needs no setup and no knowledge. Whoever wants to know more goes one step deeper each time, and nobody has to. What is protected and how is in [privacy.md](privacy.md#private-by-default). This is how it appears.
+
+| Where | What it shows | What it offers |
+|---|---|---|
+| Setup | Four protections that are already on, and the search engine | Another search engine |
+| Shield beside the address | Whether protection is on, what was blocked, and what this page connects to | An exception for this site, permissions, forget this site |
+| Command bar | “Nothing is sent until you press Enter”. If online suggestions were switched on, it names who receives the typing instead | Every privacy action by name |
+| Privacy report | Trackers blocked today, and each connection Orb made itself with reason, last use and what was sent | A switch for each connection |
+
+- **Questions from sites are neutral.** “Only this time”, “Always here” and “Don’t allow” look equally important. Closing the question means no.
+- **Extensions ask too.** Installing one asks whether it may read all sites or only those where you click it.
+- **No nagging.** Blocked trackers are counted in the report, never announced with a badge or a message. The counts stay on the computer, and private windows are not counted.
+- **Nothing connects before setup** is finished or skipped, and Orb never loads pages in advance.
+- **These displays are protected.** Themes can restyle the shield, the site controls and permission questions, but [never hide or imitate them](#the-one-boundary), make them unreadable, or give one answer more weight.
+
 ## Window and navigation
 
 The window has two parts: the page, and one bar that holds everything else. The bar can sit left (default), right or on top.
@@ -45,7 +62,7 @@ The window has two parts: the page, and one bar that holds everything else. The 
 
 **How it should feel**
 
-- The selected-tab highlight slides to the new tab with a slight spring, 180 to 420 ms depending on distance. The page itself switches at once.
+- The selected-tab highlight slides to the new tab in about a quarter of a second. The page itself switches at once.
 - Dragging a tab moves it with the pointer, and neighbours make room. Dropping it on a page edge opens split view.
 - Swiping between spaces follows the fingers, and the window’s colour blends on the way.
 - A new movement takes over from the current one, so quick users never wait for an animation.
@@ -121,7 +138,7 @@ Alpha already has to run one content blocker and one password manager. Without t
 |---|---|---|
 | Private windows, HTTPS first, encrypted DNS | Safe defaults | Alpha, engine |
 | Tracker and ad blocking, no cookies from other sites, clean links | On from the first start, with an exception per site ([all defaults](privacy.md#private-by-default)) | Alpha, engine |
-| Connection overview | Every connection Orb makes by itself, with reason, last use and switch | Alpha |
+| Privacy report | Trackers blocked today, and every connection Orb makes by itself, with reason, last use and switch | Alpha |
 | Fast security updates | Engine fixes shipped quickly through signed updates | Alpha, engine |
 | Detailed blocking control | Own lists and rules, what was blocked on each page | Beta |
 | Passwords, passkeys and autofill | Built-in vault, and works with outside managers | Beta, engine |
@@ -198,7 +215,7 @@ Arc’s sidebar stays on the computer while Arc is installed ([status overview](
 
 All three change the same values. A change made in the panel appears in the file, and the reverse. Each setting can be found from the command bar, shows where its value comes from, and can be undone or reset on its own.
 
-First run also asks how much Orb should show: Calm, Balanced or Everything. All features work in all three. The answer only decides what is visible.
+Setup also asks how much Orb should show: Calm, Balanced or Everything. All features work in all three. The answer only decides what is visible.
 
 ### Settings follow a clear order
 
@@ -236,9 +253,9 @@ The very first launch is the one place for a long, spectacular opening. It is dr
 **The setup window, five choices**
 
 - **Bring your things along.** Orb finds installed browsers and offers the most likely one. Small tiles fly into the orb as things are copied, and copying continues in the background.
-- **Pick your light.** The new colour spreads from the point you clicked across the whole screen and over the orb.
-- **Where do tabs go?** A small window rises in front of the orb and rearranges itself with each answer.
-- **How much should Orb show?** Calm, Balanced or Everything, shown in the same small window.
+- **Pick your light.** The new colour spreads from the point you clicked across the whole screen and over the orb. Any colour of your own works too, and light, dark or automatic is chosen on the same page.
+- **Private from the start.** Four protections are listed as already on. The only choice is the search engine, with DuckDuckGo selected ([not confirmed yet](decisions.md#assumed)). Small tracker tiles fly at the orb and dissolve before they reach it.
+- **Make room your way.** Tabs on the side or on top, and how much to show: Calm, Balanced or Everything. A small window in front of the orb rearranges itself with each answer.
 - **Would you like AI in Orb?** “Not now” is selected. The alternatives are a model on this computer or a provider with your own key. This question appears from 1.0 on, when the AI functions exist.
 
 **The finish.** The real window opens out of the light, already in the chosen colour and layout.
@@ -254,6 +271,29 @@ The window appears with a short, light movement of about a quarter of a second. 
 ### Teaching without a tour
 
 A hint appears once, at the moment it helps. Someone who drags the same two windows side by side is told about split view. Each hint is one line beside the pointer, never a dialog, and all of them can be turned off at once.
+
+## Every screen has to pass this list
+
+A screen, panel or message is finished when all twelve points hold. Each pull request that changes the interface goes through them, and one missed point holds it back. Points marked “Automatic” are checked by tests, the others by a person.
+
+| Point | Passed when | Check |
+|---|---|---|
+| One purpose | A new user can say within five seconds what the screen is for and what to do next | Person |
+| Private by default | The selected option is the most private one that works. Anything that leaves the computer is named before it does | Person |
+| All states exist | Empty, loading, working, failed, offline and very full are designed, not left over. Every error says what happened and offers a next step | Person |
+| Keyboard | Everything works without a mouse. Focus is always visible, goes into what opens and returns where it came from | Automatic |
+| Screen reader | Every control has a name, a role and a state, and changes are announced | Automatic, then a person |
+| Readable colours | Text reaches 4.5:1 and controls 3:1, in light and dark, with every colour a user can pick and at every strength | Automatic |
+| Not by colour alone | Spaces, warnings and selections also differ in shape, text or weight | Person |
+| Easy to hit | Targets are at least 24 px, main actions at least 32 px. No action exists only on hover | Automatic |
+| Motion explains | Movement shows where something came from or went. Everyday movements take at most 260 ms, can be interrupted, and disappear with reduced motion | Automatic, then a person |
+| Instant answer | Something visible happens within 50 ms of every click or key | Automatic |
+| Forgiving | Closing, moving and resetting can be undone. Orb asks before an action only if it cannot be undone | Person |
+| Survives change | Holds at 200% text size, in German, in the smallest window, with tabs left, right and on top, and with 200 tabs | Automatic pictures, then a person |
+
+**Whole tasks are tested as well.** Before Alpha, Beta, 1.0 and each later version with a changed interface, at least five people who have never used Orb set it up, import their browser, find a lost tab and allow a camera, without help. Anything two of them stumble over is fixed first. Security updates never wait for this test.
+
+The confirmed design concept is the reference for look and behaviour. It does not prove speed, screen reader support or behaviour with hundreds of tabs. Those are checked on the first builds.
 
 Speed and stability targets are in [performance.md](performance.md). Phones are covered in [mobile.md](mobile.md).
 

@@ -40,7 +40,7 @@ These settings apply without any action. Each can be loosened per site with one 
 | Local network addresses in video calls | Hidden | Alpha | Some calls inside company networks need an exception |
 | Loading pages in advance | Off. A connection starts only when a link is pressed or an address is confirmed | Alpha | Pages can start slightly later than in Chrome |
 | Suggestions while typing | Local only | Alpha | No online suggestions until switched on |
-| Search engine | Chosen by the user in setup | Alpha | One more question |
+| Search engine | DuckDuckGo, a private one, is selected in setup and can be changed there ([not confirmed yet](decisions.md#assumed)) | Alpha | Results can differ from Google's |
 | Camera, microphone, location, notifications | Asked each time, or remembered on request. Notification questions stay quiet | Alpha | Fewer automatic permissions |
 | Fingerprinting | Values used for recognition are slightly changed for each website and session | Beta | A few sites behave oddly |
 | Cookie banners | Declined where possible | 1.0 | Some banners still appear |
@@ -117,7 +117,7 @@ Any server sees the internet address of whoever contacts it. "Content" lists wha
 | Encrypted sync | Same data on several devices | Encrypted data | Only when turned on | Off by default, or on the user's own server |
 | Push service | Notifications while a site is closed | A random address for each site | Only after the first site was allowed | Off by default |
 
-One page in the settings shows all of them with their switches, the last time each was used and what was sent. A single switch turns off everything that is optional.
+The [privacy report](product.md#privacy-people-can-see-and-control) shows all of them with their switches, the last time each was used and what was sent. A single switch turns off everything that is optional.
 
 ### What Orb's servers know
 
@@ -149,7 +149,7 @@ Orb does not take over ungoogled-chromium as a whole. That project replaces Goog
 - **New engine versions** are compared with the previous one for new addresses, background services and website functions that help tracking, before they are merged.
 - **Protection.** Test pages check blocking, cookies, link cleaning, storage separation and fingerprinting on every build. The 200 most used sites are checked for breakage.
 - **Identifiers.** Two fresh installations must send the same content. A difference points to a hidden identifier.
-- **One source.** The settings page, the documentation and the test all use the same list of connections, so none can become outdated.
+- **One source.** The privacy report, the documentation and the test all use the same list of connections, so none can become outdated.
 - **Repeatable.** Anyone can run the test with one command.
 - **From outside.** The review before 1.0 covers privacy as well as security.
 

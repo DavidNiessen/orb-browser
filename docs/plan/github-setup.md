@@ -18,7 +18,7 @@ The repository is public, under MPL-2.0, with `main` as its default branch. Comm
 | `SUPPORT.md` | Where to ask what, and what response to expect |
 | `GOVERNANCE.md` | Who decides, how someone becomes a maintainer. Before Beta |
 | `.github/ISSUE_TEMPLATE/` | Forms for bugs, broken websites, extension problems, features. Blank issues off, security reports redirected |
-| `.github/PULL_REQUEST_TEMPLATE.md` | What changes, why, how it was checked, effect on speed, privacy and accessibility |
+| `.github/PULL_REQUEST_TEMPLATE.md` | What changes, why, how it was checked, effect on speed, privacy and accessibility. From Phase 1 also the [list for every screen](product.md#every-screen-has-to-pass-this-list), for changes to the interface |
 | `.github/CODEOWNERS` | David for everything at first, later by area |
 | `.github/dependabot.yml` | Weekly, grouped by Cargo, npm and GitHub Actions |
 | `.gitattributes`, `.editorconfig` | Line endings, generated files, formatting |

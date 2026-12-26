@@ -21,6 +21,7 @@ This is the single list of what is decided, what is assumed until David says oth
 | The proof phase is built on David's own computers | David | 2026-12-26 |
 | No Apple signing for now, without a date ([consequences](builds-and-releases.md#macos-without-apples-signature)) | David | 2026-12-26 |
 | The website with landing, download, documentation and marketplace pages runs on GitHub Pages at `orb.niessen.dev` | David | 2026-12-26 |
+| The look of the design concept: one light source, round orb, calm window. It is refined until the interface is as good as it can be ([list for every screen](product.md#every-screen-has-to-pass-this-list), numbers proposed) | David | 2026-12-26 |
 | A complete long-term product is planned, not a proof of concept | David | 2026-12-26 |
 
 ## Open
@@ -31,7 +32,6 @@ These need David. Work that does not depend on them continues with the recommend
 |---|---|---|---|
 | O2 | Which build machines after the proof phase? | Decide with the measured build times. Releases should not depend on one home ([options](builds-and-releases.md#build-machines)) | End of Phase 0 |
 | O3 | Who holds the Windows signing account? | David decided on 2026-12-26 to choose this before the first Alpha. Recommended then: David's own account first, an organization later if needed ([details](builds-and-releases.md#signing)) | Start of Phase 2, because approvals take time |
-| O4 | Is the overall look right? | Continue with the concept: one light source, round orb, calm window | Phase 1 interface work |
 
 ## Assumed
 
@@ -40,7 +40,8 @@ Reasonable defaults that are easy to change. They stand unless David objects.
 | Default | Reason |
 |---|---|
 | Dangerous-site warnings use lists stored on the device, not Google Safe Browsing | Fits the instruction to remove Google. It protects less than Google's service, see [privacy.md](privacy.md#dangerous-site-warnings) |
-| Skipping setup selects DuckDuckGo as the search engine. Setup itself asks and preselects nothing | A default is needed, and it should not be Google |
+| DuckDuckGo is the search engine that setup preselects, and the one used when setup is skipped. David has been asked and has not confirmed it yet | The private option is the default everywhere, and setup needs one decision less |
+| Every interface change passes twelve points, and five new users test each version with a changed interface | Turns "as perfect as possible" into something that can be checked. The numbers are proposals |
 | Orb does not connect to pages in advance | Privacy before speed, see [trade-offs](privacy.md#trade-offs) |
 | Website push while a site is closed is off until Orb runs its own push service | The alternative is a permanent connection to Google |
 | Protected video is downloaded only after the user agrees | The component is Google's and closed source |

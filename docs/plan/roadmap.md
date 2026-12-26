@@ -36,7 +36,7 @@ Small experiments, thrown away afterwards. Together they answer whether Orb shou
 
 **Decision at the end.** If 0.1 or 0.8 fails, the engine choice is reopened. If 0.4 or 0.5 fails, the interface technology is reconsidered. The result is written down and published.
 
-In parallel: basic GitHub files, application for protected video, checks of name and video patents, and the final look.
+In parallel: basic GitHub files, application for protected video, checks of name and video patents, and refining the confirmed look.
 
 ## Phase 1: Foundation
 
@@ -46,15 +46,15 @@ In parallel: basic GitHub files, application for protected video, checks of name
 | 1.2 | Tool that fetches, patches, builds and tests with one command each | 0.1 |
 | 1.3 | Core workspace with `orb-model`, `orb-store`, `orb-settings`, `orb-actions`, `orb-look`, compiled for desktop and phones | 0.6, 0.7 |
 | 1.4 | Bridge to Chromium with typed messages | 1.3 |
-| 1.5 | Window, layout tree, motion system, protected security displays | 1.4, O4 |
+| 1.5 | Window, layout tree, motion system, protected security displays | 1.4 |
 | 1.6 | Removal of Google and analytics, allowlist, one list of all connections, network and identifier tests | 0.2 |
 | 1.7 | Update server, updater on Windows and macOS (there without Apple's signature), package repositories for Linux | 1.2 |
 | 1.8 | release-please, release build, three channels, signing step with test certificates | 1.1, 1.7 |
 | 1.9 | Automatic Chromium updates | 1.2, 0.8 |
 | 1.10 | Speed laboratory: three fixed computers, comparison with Chrome, graphs | 1.2 |
 | 1.11 | Threat model, privacy policy, recorded decisions | 1.4 |
-| 1.12 | Translation system, accessibility checks | 1.5 |
-| 1.13 | Website: design, build and checks for all pages, contributor documentation. Not online yet ([plan](website.md)) | 1.1, O4 |
+| 1.12 | Translation system, accessibility checks, automatic tests for the [list for every screen](product.md#every-screen-has-to-pass-this-list) | 1.5 |
+| 1.13 | Website: design, build and checks for all pages, contributor documentation. Not online yet ([plan](website.md)) | 1.1 |
 
 **Finished when**
 
@@ -73,10 +73,10 @@ For enthusiasts and former Arc users. Complete in its basics, not yet in its com
 | 2.3 | Command bar with local search, search shortcuts and all actions | 1.3, 2.1 |
 | 2.4 | Bookmarks, history, downloads, find in page, printing, PDF, permissions, certificates | 1.5 |
 | 2.5 | Quick panel, fine-tuning, settings files with live reload, shortcuts | 1.3, 1.5 |
-| 2.6 | First launch: live-drawn opening, setup with its first four choices, simpler version for slow computers. Everyday startup animation | 2.2, 2.7 |
+| 2.6 | First launch: live-drawn opening, setup with its first four choices (import, light, privacy, layout), simpler version for slow computers. Everyday startup animation | 2.2, 2.7, 2.9 |
 | 2.7 | Import from Arc, basic import from other browsers | 2.1 |
 | 2.8 | Basic extension support: Web Store, one blocker and one password manager fully, ten tested extensions | 0.3, 1.6 |
-| 2.9 | [Private defaults](privacy.md#private-by-default): tracker and ad blocking, no cookies from other sites, clean links, HTTPS first, encrypted DNS, private windows, exceptions per site, connection overview | 1.6 |
+| 2.9 | [Private defaults](privacy.md#private-by-default): tracker and ad blocking, no cookies from other sites, clean links, HTTPS first, encrypted DNS, private windows, exceptions per site, shield and privacy report | 1.6 |
 | 2.10 | Installers, bug forms, local crash reports | 1.8, 2.11 |
 | 2.11 | Windows signing account and first signed release, begun at the start of the phase. macOS versions stay without Apple's signature, with clear instructions ([consequences](builds-and-releases.md#macos-without-apples-signature)) | O3, 1.8 |
 | 2.12 | [Landing page](website.md#landing-page) and [download page](website.md#download-page), with instructions for the first start on each system | 1.13, 2.10, 2.11 |
@@ -85,6 +85,7 @@ For enthusiasts and former Arc users. Complete in its basics, not yet in its com
 **Finished when**
 
 - Five people, not only David, have used it as their main browser for two weeks.
+- Five people who had never seen Orb complete setup, import, finding a lost tab and allowing a camera without help. The same test is repeated before Beta and 1.0.
 - The privacy tests pass: no connection outside the list, none at all with every switch off, and no identifier.
 - Arc import works with real data from macOS and Windows.
 - Session data has never been lost in tests, including pulled plugs.

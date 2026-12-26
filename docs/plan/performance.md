@@ -76,12 +76,13 @@ Rented cloud machines vary too much for timing. The nightly comparison needs thr
 |---|---|
 | Unit and property tests | Every core crate, especially storage, settings layers and sync conflicts |
 | Fuzzing | Every parser that reads outside data: imports, setups, lists, sync messages |
-| Interface tests | Components, keyboard use, screen reader names, screenshots in both layouts and appearances |
+| Interface tests | Components, keyboard use, screen reader names, screenshots in every tab position and in light and dark. They cover the automatic points of the [list for every screen](product.md#every-screen-has-to-pass-this-list) |
 | Chromium's own tests | The suites for areas that Orb patches |
 | End to end | First run, import, daily tasks, extensions, updates, on all three systems |
 | Web compatibility | A selection of Web Platform Tests, compared with Chrome, plus the 200 most used sites |
 | Network | Every connection the browser makes by itself, see [privacy.md](privacy.md#proving-it) |
 | Update | From the last three releases to the new one, including a broken download and a full disk |
+| New users | At least five people who have never used Orb do whole tasks without help, before each version with a changed interface |
 | Accessibility | WCAG 2.2 AA, with VoiceOver, NVDA and Orca checked by hand before each stable release |
 
 Failing tests are fixed or the change is taken back. A test is never switched off to make a release possible.
