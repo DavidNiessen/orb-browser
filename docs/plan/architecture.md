@@ -81,10 +81,11 @@ AI belongs to 1.0. It is off until the user turns it on, and it then uses a mode
 |---|---|
 | Runtime | [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT). It uses Metal on Apple silicon, Vulkan on other graphics cards, and the processor alone as a fallback |
 | Where it runs | A separate sandboxed process without network access. If it crashes or is attacked, the window and pages are not affected |
-| Download | Runtime and model are not part of the installer. They are fetched from Orb's server after the user agrees, with the size shown first. The download runs in the background after setup, can be paused and resumed, waits on metered connections, and is checked against Orb's signature |
+| Download | Runtime and model are not part of the installer. They are fetched from Orb's own download server, not from Google or a model website that tracks users, and only after the user agrees. Size, memory use, maker and licence are shown first. The download runs in the background after setup, can be paused and resumed, waits on metered connections, and is checked against Orb's signature |
 | Start | Never at browser start. The process starts with the first question, and stops after some minutes without use or when memory is short |
 | Limits | It runs with low priority. The speed targets for the window and pages also apply while it answers |
-| Hardware check | Setup measures memory, storage and graphics first. If the computer is too weak, it says so and does not offer the local model |
+| Hardware check | Setup measures memory, storage and graphics first. It then offers the standard model, a smaller one, or advises against local AI ([proposed limits](product.md#optional-ai)) |
+| No silent switch | If the local model fails or is slow, Orb says so. It never sends the question to a provider instead |
 | Switching off | Stops the process and offers to delete the model |
 
 **Model.** The candidates have an open licence and a download of [about 1.6 to 3.1 GB](https://gpuwerk.com/blog/best-small-language-models/): MiniCPM5-2B, Qwen3.5-4B and Gemma 4 E2B, all under Apache-2.0. The choice is made shortly before 1.0, because models change quickly. They are compared on Orb's own tasks in English and German, on the mid-range test laptops. The model can later be replaced without a new Orb version.

@@ -128,7 +128,7 @@ Alpha already has to run one content blocker and one password manager. Without t
 
 ### Optional AI
 
-AI is part of 1.0 and switched off until someone turns it on. Setup offers it once, and the default is a model on this computer. While it is off, nothing of it is loaded, shown or advertised.
+AI is part of 1.0 and switched off until someone turns it on, during setup or later. Turning it on uses a model on the computer unless the user picks a provider. While it is off, nothing of it is downloaded, loaded, shown or advertised.
 
 | Feature | What it does | Ships in |
 |---|---|---|
@@ -140,7 +140,19 @@ AI is part of 1.0 and switched off until someone turns it on. Setup offers it on
 | Describe a change | “Make the sidebar narrower and darker” becomes a setting or site tweak you can preview and undo | 1.0 |
 | Actions on websites | Carry out steps on a page, with approval | After 1.0 |
 
-Four rules apply. Before the first use, Orb shows which provider receives the text. Private windows, locked spaces and password fields are never included. AI can be turned off per space and per site. Text on a website is treated as content, not as instructions, and because no known method guarantees that, AI cannot change or start anything without approval.
+Four rules apply. If a provider is used, Orb shows before the first request who receives the text. Private windows, locked spaces and password fields are never included. AI can be turned off per space and per site. Text on a website is treated as content, not as instructions, and because no known method guarantees that, AI cannot change or start anything without approval.
+
+**Before a model is downloaded, Orb says** how large it is, how much memory it uses while answering, that it works offline, and who made it under which licence. The download starts only after a yes. It waits for an unmetered connection, runs in the background, and can be paused or deleted at any time.
+
+**What to expect in size.** A good small model is about 2.7 GB to download and uses nearly 4 GB of memory. One candidate is Qwen3.5-4B, which is [openly licensed under Apache 2.0 and covers many languages](https://gpuwerk.com/blog/best-small-language-models/). The final choice needs our own tests, in German too. The model is loaded for a question and released shortly after, so browsing stays fast.
+
+| Computer (proposed limits) | What Orb offers |
+|---|---|
+| 16 GB of memory or more | The standard local model |
+| 8 to 16 GB | A smaller local model, with a note that answers are simpler |
+| Less than 8 GB, or too slow in a short test | Local AI is shown as not recommended, with the reason. A provider or no AI remain possible |
+
+Orb never switches from the local model to a provider by itself, even if the local one fails or is too slow.
 
 ### Moving in, sync and developer tools
 
@@ -161,7 +173,7 @@ Arc’s sidebar stays on the computer while Arc is installed ([status overview](
 
 | Part | What it covers | Ships in |
 |---|---|---|
-| Installers and updates | Signed for macOS, Windows and Linux, with stable, beta and nightly channels | Alpha |
+| Installers and updates | For macOS, Windows and Linux, with stable, beta and nightly channels. No Apple signing for now, so Mac users must allow Orb once [in System Settings](https://support.apple.com/en-au/102445). The download page shows how | Alpha |
 | Crash reports | Stay on the computer. You can attach one to a bug report yourself | Alpha |
 | Website and documentation | Download, user guide, customization reference | Alpha basics, 1.0 complete |
 | Community | Contribution guide, public roadmap, issue triage, security reporting | Alpha |
@@ -218,12 +230,13 @@ The very first launch is the one place for a long, spectacular opening. It is dr
 - **The orb.** It appears whole, slowly turning, and runs through all of Orb’s colours while “Welcome to Orb” comes into focus.
 - **Daylight.** A wave of light leaves the orb and turns the dark screen bright. The setup window rises out of it.
 
-**The setup window, four choices**
+**The setup window, five choices**
 
 - **Bring your things along.** Orb finds installed browsers and offers the most likely one. Small tiles fly into the orb as things are copied, and copying continues in the background.
 - **Pick your light.** The new colour spreads from the point you clicked across the whole screen and over the orb.
 - **Where do tabs go?** A small window rises in front of the orb and rearranges itself with each answer.
 - **How much should Orb show?** Calm, Balanced or Everything, shown in the same small window.
+- **Would you like AI in Orb?** “Not now” is selected. The alternatives are a model on this computer or a provider with your own key. This question appears from 1.0 on, when the AI functions exist.
 
 **The finish.** The real window opens out of the light, already in the chosen colour and layout.
 
