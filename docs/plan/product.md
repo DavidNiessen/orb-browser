@@ -39,7 +39,7 @@ Protection needs no setup and no knowledge. Whoever wants to know more goes one 
 
 | Where | What it shows | What it offers |
 |---|---|---|
-| Setup | Four protections that are already on, and the search engine | Another search engine |
+| Setup | The search engine, with one line on what each does with searches, and four protections that are already on | Another search engine, or one of your own |
 | Shield beside the address | Whether protection is on, what was blocked, and what this page connects to | An exception for this site, permissions, forget this site |
 | Command bar | “Nothing is sent until you press Enter”. If online suggestions were switched on, it names who receives the typing instead | Every privacy action by name |
 | Privacy report | Trackers blocked today, and each connection Orb made itself with reason, last use and what was sent | A switch for each connection |
@@ -254,7 +254,7 @@ The very first launch is the one place for a long, spectacular opening. It is dr
 
 - **Bring your things along.** Orb finds installed browsers and offers the most likely one. Small tiles fly into the orb as things are copied, and copying continues in the background.
 - **Pick your light.** The new colour spreads from the point you clicked across the whole screen and over the orb. Any colour of your own works too, and light, dark or automatic is chosen on the same page.
-- **Private from the start.** Four protections are listed as already on. The one choice here is the search engine: a short list, or any other engine by its address. DuckDuckGo is selected at first ([not confirmed yet](decisions.md#assumed)). Small tracker tiles fly at the orb and dissolve before they reach it.
+- **Choose your search engine.** DuckDuckGo, Startpage, Brave Search, Ecosia, Google, Bing, or your own with a name and an address that contains `%s`. One line for each says what it does with searches. DuckDuckGo is selected at first ([not confirmed yet](decisions.md#assumed)). The four protections that are already on are listed below. The engine can be changed later from the command bar. Small tracker tiles fly at the orb and dissolve before they reach it.
 - **Make room your way.** Tabs on the side or on top, and how much to show: Calm, Balanced or Everything. A small window in front of the orb rearranges itself with each answer.
 - **Would you like AI in Orb?** “Not now” is selected. The alternatives are a model on this computer or a provider with your own key. This question appears from 1.0 on, when the AI functions exist.
 

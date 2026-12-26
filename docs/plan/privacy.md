@@ -8,7 +8,7 @@ Privacy is Orb's leading principle. Every feature starts from the question of wh
 2. **On the device first.** A function that can work locally does. If it needs a server, it sends as little as possible, and the plan says what.
 3. **Orb knows nothing about its users.** No accounts are required. There are no statistics, experiments, identifiers or remote switches. The code for them is removed, not only turned off.
 4. **No hidden connections.** Each connection Orb makes by itself is listed below with its reason, its recipient and its off switch.
-5. **Nothing reaches Google unless the user starts it.** Exceptions are the Chrome Web Store, protected video after consent, and websites that use Google themselves.
+5. **Nothing reaches Google unless the user starts it.** Exceptions are the Chrome Web Store, protected video after consent, Google as a search engine if the user picks it, and websites that use Google themselves.
 6. **Honest about limits.** Where protection is weaker or costs something, Orb says so at that point.
 7. **Tested, not promised.** A build that breaks these rules is not released.
 
@@ -40,7 +40,7 @@ These settings apply without any action. Each can be loosened per site with one 
 | Local network addresses in video calls | Hidden | Alpha | Some calls inside company networks need an exception |
 | Loading pages in advance | Off. A connection starts only when a link is pressed or an address is confirmed | Alpha | Pages can start slightly later than in Chrome |
 | Suggestions while typing | Local only | Alpha | No online suggestions until switched on |
-| Search engine | Chosen by the user in setup. DuckDuckGo, a private one, is selected at first ([not confirmed yet](decisions.md#assumed)) | Alpha | Results can differ from Google's |
+| Search engine | Chosen by the user in setup from a list with a line on what each does with searches, or added by address. DuckDuckGo, a private one, is selected at first ([not confirmed yet](decisions.md#assumed)) | Alpha | Results can differ from Google's |
 | Camera, microphone, location, notifications | Asked each time, or remembered on request. Notification questions stay quiet | Alpha | Fewer automatic permissions |
 | Fingerprinting | Values used for recognition are slightly changed for each website and session | Beta | A few sites behave oddly |
 | Cookie banners | Declined where possible | 1.0 | Some banners still appear |
