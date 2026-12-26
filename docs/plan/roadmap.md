@@ -48,7 +48,7 @@ In parallel: basic GitHub files, application for protected video, checks of name
 | 1.4 | Bridge to Chromium with typed messages | 1.3 |
 | 1.5 | Window, layout tree, motion system, protected security displays | 1.4, O4 |
 | 1.6 | Removal of Google and analytics, allowlist, network test | 0.2 |
-| 1.7 | Update server, updater on Windows and macOS, package repositories for Linux | 1.2 |
+| 1.7 | Update server, updater on Windows and macOS (there without Apple's signature), package repositories for Linux | 1.2 |
 | 1.8 | release-please, release build, three channels, signing step with test certificates | 1.1, 1.7 |
 | 1.9 | Automatic Chromium updates | 1.2, 0.8 |
 | 1.10 | Speed laboratory: three fixed computers, comparison with Chrome, graphs | 1.2 |
@@ -77,7 +77,7 @@ For enthusiasts and former Arc users. Complete in its basics, not yet in its com
 | 2.8 | Basic extension support: Web Store, one blocker and one password manager fully, ten tested extensions | 0.3, 1.6 |
 | 2.9 | Private windows, HTTPS first, encrypted DNS | 1.6 |
 | 2.10 | Installers, website, user guide, bug forms, local crash reports | 1.8, 2.11 |
-| 2.11 | Signing accounts for macOS and Windows, first signed release. Started at the beginning of the phase | O3, 1.8 |
+| 2.11 | Windows signing account and first signed release, begun at the start of the phase. macOS versions stay without Apple's signature, with clear instructions ([consequences](builds-and-releases.md#macos-without-apples-signature)) | O3, 1.8 |
 
 **Finished when**
 
@@ -130,13 +130,13 @@ For people who want to leave another browser completely.
 | 4.10 | Outside review of security, sync and AI functions, repairs | 3.4, 4.1, 4.2, 4.13 |
 | 4.11 | Decision on regular stable Chromium | 1.9 |
 | 4.12 | Complete documentation for users, theme authors and contributors | All |
-| 4.13 | Optional AI, off by default, with a provider or local model the user chooses ([rules](privacy.md#optional-ai)) | 2.3, 1.11 |
+| 4.13 | Optional AI: offer in setup, local model by default, providers by choice, model comparison ([technology](architecture.md#local-ai), [rules](privacy.md#optional-ai)) | 1.11, 2.3, 2.6 |
 
 **Finished when**
 
 - All [targets for speed and stability](performance.md#targets-for-10) pass, compared with Chrome.
 - The outside review has no open serious findings.
-- With AI switched off, the network test finds no AI connection and the speed targets are unchanged.
+- With AI off, the network test finds no AI connection. With the local model answering, no page content leaves the computer and the speed targets hold.
 - Setups and mods have a stable, documented format with a promise of compatibility.
 - Security updates were on time for three months.
 - Nothing in the window breaks the rule that every value, part and action can be changed.

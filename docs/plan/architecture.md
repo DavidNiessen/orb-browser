@@ -41,7 +41,7 @@ A Cargo workspace of small crates. Each has one job and its own tests.
 | `orb-import` | Arc, Chrome, Edge, Brave, Vivaldi, Firefox, Zen and Safari |
 | `orb-vault` | Passwords, passkeys and autofill data |
 | `orb-sync` | Encrypted sync |
-| `orb-assist` | Optional AI: connection to the chosen provider or local model, loaded only when switched on |
+| `orb-assist` | Optional AI: starts and stops the local model, or connects to a chosen provider. Loaded only when switched on |
 | `orb-mods` | Permissions, versions and budgets for mods |
 | `orb-engine` | The engine-neutral interface: what the core needs from any web engine |
 | `orb-ffi-chromium`, `orb-ffi-mobile` | Connections to Chromium and to the phone apps |
@@ -72,6 +72,24 @@ Chromium is building a similar mode called [Webium](https://github.com/chromium/
 - Setups are compiled when saved, so a heavily customized Orb starts as fast as a plain one.
 - Mods run in their own sandboxed process with a versioned interface, declared permissions and a time budget. They use named values and parts, never the interface's internals.
 - Safe mode starts Orb with the plain window and no mods.
+
+## Local AI
+
+AI belongs to 1.0. It is off until the user turns it on, and it then uses a model on the user's own computer unless the user picks a provider.
+
+| Part | Plan |
+|---|---|
+| Runtime | [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT). It uses Metal on Apple silicon, Vulkan on other graphics cards, and the processor alone as a fallback |
+| Where it runs | A separate sandboxed process without network access. If it crashes or is attacked, the window and pages are not affected |
+| Download | Runtime and model are not part of the installer. They are fetched from Orb's server after the user agrees, with the size shown first. The download runs in the background after setup, can be paused and resumed, waits on metered connections, and is checked against Orb's signature |
+| Start | Never at browser start. The process starts with the first question, and stops after some minutes without use or when memory is short |
+| Limits | It runs with low priority. The speed targets for the window and pages also apply while it answers |
+| Hardware check | Setup measures memory, storage and graphics first. If the computer is too weak, it says so and does not offer the local model |
+| Switching off | Stops the process and offers to delete the model |
+
+**Model.** The candidates have an open licence and a download of [about 1.6 to 3.1 GB](https://gpuwerk.com/blog/best-small-language-models/): MiniCPM5-2B, Qwen3.5-4B and Gemma 4 E2B, all under Apache-2.0. The choice is made shortly before 1.0, because models change quickly. They are compared on Orb's own tasks in English and German, on the mid-range test laptops. The model can later be replaced without a new Orb version.
+
+A small local model is weaker than a large online one. Orb therefore offers it for summaries, questions about a page, tidying tabs and rewriting text, and does not promise more.
 
 ## Changing Chromium as little as possible
 

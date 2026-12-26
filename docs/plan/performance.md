@@ -18,6 +18,7 @@ Compared with current Google Chrome on the same machine, with the same pages and
 | Speedometer | Within 2% | Equal |
 | Movement | No dropped frames at the display's rate, up to 120 Hz | No equivalent |
 | Memory | At most 10% above plain Chromium with the same tabs | Lower with sleeping tabs |
+| Local AI, when on | Window, tab and frame targets still hold while it answers. No effect on starting | No equivalent |
 | Endurance | 72 hours with hundreds of tabs, without a crash or growing memory | No equivalent |
 | Recovery | A crashed page or extension never closes the window. After a full crash, every tab is listed again in under a second | Better |
 

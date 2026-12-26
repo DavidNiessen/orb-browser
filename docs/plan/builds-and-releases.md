@@ -10,7 +10,7 @@ Everyday changes are checked on GitHub's free machines. Chromium itself needs la
 | macOS, versions supported by Chromium | Apple silicon and Intel in one download | DMG |
 | Linux | x64, ARM64 | deb, rpm, Flatpak, AppImage, archive |
 
-Alpha starts with Windows x64, macOS and Linux x64. ARM64 for Windows and Linux follows in Beta. Listings in winget, Homebrew and the AUR are added in Beta.
+Alpha starts with Windows x64, macOS and Linux x64. ARM64 for Windows and Linux follows in Beta. Listings in winget and the AUR are added in Beta, and Orb's own Homebrew list for macOS.
 
 ## Build machines
 
@@ -112,14 +112,32 @@ If release-please or GitHub is unavailable, a documented manual path produces th
 
 | System | Way | Cost | Condition |
 |---|---|---|---|
-| macOS | [Apple Developer Program](https://developer.apple.com/support/enrollment/) with notarization | $99 a year | An individual's legal name is shown. An organization must be a legal entity with a D-U-N-S number |
+| macOS, not planned for now | [Apple Developer Program](https://developer.apple.com/support/enrollment/) with notarization | $99 a year | An individual's legal name is shown. An organization must be a legal entity with a D-U-N-S number |
 | Windows, first choice | [SignPath Foundation](https://signpath.org/terms) | Free | Open source only. Modified upstream software is allowed under conditions that Orb may not meet, for example that upstream publishes signed builds and the fork is visible. Ask before relying on it |
 | Windows, second choice | [Azure Artifact Signing](https://learn.microsoft.com/azure/artifact-signing/quickstart) | [About $10 a month](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) | Organizations in the listed countries, including the EU. Individuals only in the US and Canada |
 | Windows, third choice | A certificate from a commercial provider | Varies | Possible for individuals. The key sits in the provider's or a private hardware module |
 | Linux | Orb's own key | Free | Published on the website and in the repository |
 
-**Decided on December 26, 2026:** the account holder is chosen before the first Alpha. Until then, builds are signed only with test certificates and used on the team's own computers. Windows and macOS warn about such builds, and moving from them to the first signed version needs a new installation. The choice should be made at the start of Phase 2, because approvals can take time.
+**Decided on December 26, 2026:** the holder of the Windows account is chosen before the first Alpha, and there is no Apple signing for now. Until the Windows choice is made, Windows builds use test certificates and stay on the team's own computers.
 
-**Recommendation for that choice:** David's own accounts first. This is the fastest way, costs little, and the current [EU guidance](https://eur-lex.europa.eu/eli/C/2026/6013) is easier on individuals than on organizations. The disadvantage is that David's legal name appears on macOS. An organization becomes worthwhile when several people carry the project or money comes in. Changing the signer later affects saved passwords and updates on macOS, so the change needs its own tested release.
+**Recommendation for Windows:** David's own account first. It is quick, and the current [EU guidance](https://eur-lex.europa.eu/eli/C/2026/6013) is easier on individuals than on organizations. SignPath is asked first. If it declines, a certificate from a commercial provider remains for an individual outside the US and Canada. An organization becomes worthwhile when several people carry the project or money comes in. The choice should be made at the start of Phase 2, because approvals can take time.
 
 New Windows signatures also start without reputation, and Windows may warn early users. The website explains this honestly.
+
+### macOS without Apple's signature
+
+Orb can be built, tested and shared on macOS without an Apple account. It has these consequences:
+
+| Topic | Consequence |
+|---|---|
+| First start | macOS blocks the app. The user has to try once, then choose [Open Anyway in the system settings](https://machow2.com/allow-apps-from-anywhere-on-mac/) and enter the password. The website shows this step by step |
+| Permissions | With the simplest signature, macOS [cannot tell that a new version is the same app](https://developer.apple.com/forums/thread/795739). Permissions such as screen recording are lost after an update |
+| Saved passwords | macOS may ask for access again after updates. The vault must be tested for this, so that nobody is locked out |
+| Automatic updates | Protected by Orb's own update key, which does not depend on Apple. Whether macOS accepts them silently is part of the updater test in Phase 1. If not, Orb tells the user and opens the download |
+| First download | Nothing on macOS confirms that it comes from Orb. The website publishes checksums and the proof of origin |
+| Homebrew | Its official list [drops apps that fail Apple's check](https://brew.sh/2026/06/11/homebrew-6.0.0/). Orb would need its own list |
+| Functions that need Apple's permission | Passkeys from Apple's keychain are probably not available. Orb's own vault still works |
+
+**Reducing the effect.** Orb signs its macOS versions with a certificate of its own that never changes. macOS still blocks the first start, but may then recognize new versions as the same app. This is tested in Phase 1, on the newest macOS as well, because [macOS 27 is stricter](https://github.com/cstupi/tabletop/issues/116) about faulty signatures.
+
+This is acceptable for testers and enthusiasts. For 1.0, which is meant for everyone, Apple signing is recommended, and it is David's decision when. Changing the signature later is one more switch for existing users, so it needs its own tested release.

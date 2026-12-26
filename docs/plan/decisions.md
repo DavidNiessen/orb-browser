@@ -13,11 +13,12 @@ This is the single list of what is decided, what is assumed until David says oth
 | Vertical tabs by default, horizontal tabs as a full alternative | David | 2026-12-26 |
 | Speed and stability are core requirements, together with Arc's smooth feel and customization that does not overwhelm | David | 2026-12-26 |
 | Releases are automated with release-please | David | 2026-12-26 |
-| AI features are part of 1.0, optional and switched off until the user turns them on | David | 2026-12-26 |
+| AI features are part of 1.0 and off until the user turns them on. Setup offers them, and a model on the user's own computer is the default | David | 2026-12-26 |
 | Shared themes and mods may restyle everything, but never hide or imitate the site address, permission questions and warnings | David | 2026-12-26 |
 | Orb's own code is licensed under MPL-2.0. Changes to Orb's files stay open, and Brave's code can be reused | David | 2026-12-26 |
 | Orb keeps its name for now. A full name and trademark check happens before the first public release. At least [one Windows browser](https://www.softpedia.com/get/Internet/Browsers/Orb-Browser.shtml) is already called Orb Browser | David | 2026-12-26 |
 | The proof phase is built on David's own computers | David | 2026-12-26 |
+| No Apple signing for now, without a date ([consequences](builds-and-releases.md#macos-without-apples-signature)) | David | 2026-12-26 |
 | A complete long-term product is planned, not a proof of concept | David | 2026-12-26 |
 
 ## Open
@@ -27,7 +28,7 @@ These need David. Work that does not depend on them continues with the recommend
 | # | Question | Recommendation | Needed before |
 |---|---|---|---|
 | O2 | Which build machines after the proof phase? | Decide with the measured build times. Releases should not depend on one home ([options](builds-and-releases.md#build-machines)) | End of Phase 0 |
-| O3 | Who holds the Apple and Windows signing accounts? | David decided on 2026-12-26 to choose this before the first Alpha. Recommended then: David's own accounts first, an organization later if needed ([details](builds-and-releases.md#signing)) | Start of Phase 2, because approvals take time |
+| O3 | Who holds the Windows signing account? | David decided on 2026-12-26 to choose this before the first Alpha. Recommended then: David's own account first, an organization later if needed ([details](builds-and-releases.md#signing)) | Start of Phase 2, because approvals take time |
 | O4 | Is the overall look right? | Continue with the concept: one light source, round orb, calm window | Phase 1 interface work |
 
 ## Assumed

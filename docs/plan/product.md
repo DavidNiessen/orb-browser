@@ -128,11 +128,11 @@ Alpha already has to run one content blocker and one password manager. Without t
 
 ### Optional AI
 
-AI is part of 1.0 and switched off until someone turns it on. While it is off, nothing of it is loaded, shown or advertised, and setup does not ask about it.
+AI is part of 1.0 and switched off until someone turns it on. Setup offers it once, and the default is a model on this computer. While it is off, nothing of it is loaded, shown or advertised.
 
 | Feature | What it does | Ships in |
 |---|---|---|
-| Your choice of model | A model on this computer, or a provider with your own key. Orb runs no AI service of its own | 1.0 |
+| Your choice of model | A model on this computer by default, or a provider with your own key. Orb runs no AI service of its own | 1.0 |
 | Ask about this page | Questions and summaries for the open page, a selection or a split view | 1.0 |
 | Ask across tabs | Only the tabs you pick for that question | 1.0 |
 | Tidy tabs | Suggests folders and names, and changes nothing until you agree | 1.0 |

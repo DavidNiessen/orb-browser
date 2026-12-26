@@ -44,7 +44,7 @@ Chromium's updater is open source and made to be adapted. One system for Windows
 
 **Rules for updates**
 
-- Two signatures: the operating system's and Orb's own update key. The update key lives on hardware, not in GitHub.
+- Two signatures: the operating system's and Orb's own update key. On macOS there is only Orb's for now, because [Apple signing is not planned yet](builds-and-releases.md#macos-without-apples-signature). The update key lives on hardware, not in GitHub.
 - Gradual release: 5%, 25%, 100%. The computer draws its own random group locally, so no identifier is sent.
 - Security releases for active attacks go to everyone at once.
 - Updates load in the background and apply at restart. The window shows a quiet mark. For fixes against active attacks the reminder becomes clearer over time.

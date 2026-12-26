@@ -39,11 +39,11 @@ Orb never reports what anyone does with it, and Chromium's connections to Google
 
 ### Optional AI
 
-Google's AI features are removed. Orb's own are part of 1.0 and switched off until the user turns them on.
+Google's AI features are removed. Orb's own are part of 1.0 and off until the user turns them on, during setup or later. The default is a model that runs on the user's computer, so page contents do not leave it. [How it runs](architecture.md#local-ai)
 
 - While they are off, no AI code or model is loaded and nothing connects to an AI service. The network test covers this.
-- The user chooses the provider or a model on the computer. Orb sends requests directly to the chosen provider and never through Orb's servers.
-- Before the first use, Orb shows what leaves the computer. Page contents are sent only when the user asks for something about that page.
+- Switching to an outside provider is a separate choice with the user's own key. Orb then sends requests directly to the chosen provider and never through Orb's servers.
+- Before the first use of an outside provider, Orb shows what leaves the computer. Page contents are sent only when the user asks for something about that page.
 - Private windows, locked spaces and password fields are never included. AI can be turned off per space and per site.
 
 ### Dangerous-site warnings
@@ -67,6 +67,7 @@ The plan is the first option, on by default. Candidate sources include [Phishing
 | Blocking and dangerous-site lists | Version of each list | Daily |
 | Extension updates | Identifiers and versions of installed extensions, through the relay | Every few hours, only if extensions are installed |
 | Dictionaries and translation models | Language | Once, when needed |
+| Local AI model and its updates | Name and version of the model | Only after the user turned AI on |
 | Encrypted sync | Encrypted data | Only when switched on |
 
 Switching off browser updates or security data shows a clear warning.
