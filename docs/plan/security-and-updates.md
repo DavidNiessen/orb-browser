@@ -22,7 +22,7 @@ The decision is made before 1.0 with real numbers. If Orb stays on Extended Stab
 
 ### Response times
 
-Counted from the moment Chromium publishes the fix.
+Counted from the moment Chromium publishes the fix. The [trial of builds in CI](builds-in-ci.md#the-trial) has to show that the first target can be kept on every system.
 
 | Severity | Target |
 |---|---|
@@ -63,7 +63,7 @@ The update server is a small Rust service that answers with version information.
 
 ## Protecting the project
 
-- Releases need approval by a person and run on machines that never execute code from outside pull requests.
+- Releases need approval by a person and run on fresh machines that take nothing from outside pull requests.
 - Dependencies are pinned, and checked for known problems and licences. New Rust crates need a review.
 - Each release has a list of its components and a proof of which commit and workflow produced it.
 - Two-factor sign-in for everyone with write access. At least two people can release, as soon as there are two.

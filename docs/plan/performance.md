@@ -19,7 +19,7 @@ Compared with current Google Chrome on the same machine, with the same pages and
 | Movement | No dropped frames at the display's rate, up to 120 Hz | No equivalent |
 | Memory | At most 10% above plain Chromium with the same tabs | Lower with sleeping tabs |
 | Local AI, when on | Window, tab and frame targets still hold while it answers. No effect on starting | No equivalent |
-| Endurance | 72 hours with hundreds of tabs, without a crash or growing memory | No equivalent |
+| Endurance | 72 hours in total with hundreds of tabs, without a crash or growing memory | No equivalent |
 | Recovery | A crashed page or extension never closes the window. After a full crash, every tab is listed again in under a second | Better |
 
 **What to expect honestly.** Orb uses the same engine as Chrome, so pages cannot render faster in themselves. Orb can win through blocking, sleeping tabs, a fast interface and nothing running in the background that the user did not ask for.
@@ -62,11 +62,12 @@ Compared with current Google Chrome on the same machine, with the same pages and
 | When | What runs | Where | Consequence |
 |---|---|---|---|
 | Every pull request | Core benchmarks counted in processor instructions, size of the interface, frame test of the interface alone | GitHub's runners | A regression above the limit blocks merging |
-| Pull requests that touch the adapter, patches or start-up | Full build, start, tab and page tests | Test machines | The same |
-| Every night | All targets, compared with the previous night and with current Chrome | One fixed mid-range laptop per system | A miss stops the build from becoming a beta |
-| Every release candidate | 72-hour endurance run | Fixed machines | A miss stops the release |
+| Pull requests that touch the adapter, patches or start-up | Engine build, start, tab and page tests | GitHub's runners, in [many jobs](builds-in-ci.md) | The same |
+| Every night | Orb and current Chrome in turn on the same machine, many times | GitHub's runners | A miss stops the build from becoming a beta |
+| Before Alpha, Beta and 1.0 | All targets in absolute numbers, by hand with one script | One mid-range laptop per system | A miss stops the release |
+| Every release candidate | Endurance run of 72 hours in total, in parts of 5 hours that pass on profile and tabs | GitHub's runners | A miss stops the release |
 
-Rented cloud machines vary too much for timing. The nightly comparison needs three physical computers that do nothing else. Results are published as graphs on the project website.
+GitHub's machines vary too much for absolute times and have no real screen. They can show whether Orb is slower than Chrome or than yesterday, because both run in turn on the same machine. Milliseconds and 120 pictures a second need real computers ([what does not fit](builds-in-ci.md#what-does-not-fit)). Results are published as graphs on the project website.
 
 **Without analytics** Orb cannot count crashes on users' computers. Stability therefore rests on these tests, the nightly and beta channels, and crash reports that people choose to send.
 
