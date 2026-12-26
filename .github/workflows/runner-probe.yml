@@ -22,6 +22,18 @@ jobs:
           & $show
           foreach ($d in "C:\Android", "C:\Program Files\dotnet", "C:\hostedtoolcache", "C:\ghcup", "C:\tools", "C:\msys64", "C:\Miniconda", "C:\SeleniumWebDrivers", "C:\Program Files (x86)\Android") { if (Test-Path $d) { cmd /c rmdir /s /q $d } }
           & $show
+  macos:
+    name: Probe macos-15
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - run: |
+          sysctl -n hw.ncpu hw.memsize machdep.cpu.brand_string
+          df -g /
+          ls -d /Applications/Xcode*.app
+          keep=$(readlink -f "$(xcode-select -p)/../..")
+          for x in /Applications/Xcode*.app; do r=$(readlink -f "$x"); [[ "$r" == "$keep" ]] || sudo rm -rf "$r"; done
+          df -g /
   linux-build:
     name: Throughput of an official Linux build
     runs-on: ubuntu-24.04
