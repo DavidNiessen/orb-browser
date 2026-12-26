@@ -1,0 +1,53 @@
+name: Extension problem
+description: An extension does not install or does not work in Orb.
+labels: ["type: bug", "area: extensions"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Orb has no public version yet.** This form is for people who run a build of their own.
+  - type: input
+    id: extension
+    attributes:
+      label: Extension
+      description: Link to its page in the store, or to where you got it.
+    validations:
+      required: true
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension version
+  - type: dropdown
+    id: manifest
+    attributes:
+      label: Manifest version
+      options:
+        - I do not know
+        - Version 2
+        - Version 3
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What does not work
+      description: What should the extension do, and what happens instead? List the steps.
+    validations:
+      required: true
+  - type: dropdown
+    id: chrome
+    attributes:
+      label: Does it work in Chrome?
+      options:
+        - "Yes"
+        - "No"
+        - I have not tried, or Chrome no longer supports it
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Orb version and system
+      placeholder: 0.1.0-beta.1, Windows 11
+    validations:
+      required: true

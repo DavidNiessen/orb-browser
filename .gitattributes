@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+*.icns binary
+*.ico binary
+*.png binary
+*.woff2 binary
+
+# Patches must keep their exact bytes, or they stop applying.
+*.patch -text
