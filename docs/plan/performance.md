@@ -62,7 +62,7 @@ Compared with current Google Chrome on the same machine, with the same pages and
 | When | What runs | Where | Consequence |
 |---|---|---|---|
 | Every pull request | Core benchmarks counted in processor instructions, size of the interface, frame test of the interface alone | GitHub's runners | A regression above the limit blocks merging |
-| Pull requests that touch the bridge, patches or start-up | Full build, start, tab and page tests | Test machines | The same |
+| Pull requests that touch the adapter, patches or start-up | Full build, start, tab and page tests | Test machines | The same |
 | Every night | All targets, compared with the previous night and with current Chrome | One fixed mid-range laptop per system | A miss stops the build from becoming a beta |
 | Every release candidate | 72-hour endurance run | Fixed machines | A miss stops the release |
 
@@ -77,6 +77,7 @@ Rented cloud machines vary too much for timing. The nightly comparison needs thr
 | Unit and property tests | Every core crate, especially storage, settings layers and sync conflicts |
 | Fuzzing | Every parser that reads outside data: imports, setups, lists, sync messages |
 | Interface tests | Components, keyboard use, screen reader names, screenshots in every tab position and in light and dark. They cover the automatic points of the [list for every screen](product.md#every-screen-has-to-pass-this-list) |
+| Engine boundary | The common test set for each adapter, and the interface in Chromium, Firefox and WebKit ([checks](engine-independence.md#kept-by-checks-not-by-good-intentions)) |
 | Chromium's own tests | The suites for areas that Orb patches |
 | End to end | First run, import, daily tasks, extensions, updates, on all three systems |
 | Web compatibility | A selection of Web Platform Tests, compared with Chrome, plus the 200 most used sites |

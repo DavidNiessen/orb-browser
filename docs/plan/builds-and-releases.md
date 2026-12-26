@@ -92,7 +92,7 @@ Orb has its own number, separate from Chromium's.
 | New major version of Chromium | `feat(chromium):` | 1.4.0 to 1.5.0 |
 | Setups, mods or data from older versions no longer work | `feat!:` | 1.4.0 to 2.0.0 |
 
-The Chromium version is stored in `chromium/VERSION`, shown under "About Orb", and stated in every release.
+The Chromium version is stored in `engines/chromium/VERSION`, shown under "About Orb", and stated in every release.
 
 ### Chromium updates
 

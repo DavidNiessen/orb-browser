@@ -31,10 +31,11 @@ Small experiments, thrown away afterwards. Together they answer whether Orb shou
 | 0.4 | **Feel.** Sidebar with rounded, animated page area as a web interface | Full frame rate on one mid-range laptop per system | 0.1 |
 | 0.5 | **Start.** The same window from click to typing, compared with Chrome | Under 0.5 seconds, or a clear way to get there | 0.4 |
 | 0.6 | **Rust.** A small core controls that sidebar | State lives in Rust only | 0.4 |
-| 0.7 | **Second engine.** The same core controls a WebKit window | No Chromium code needed | 0.6 |
+| 0.7 | **Second engine.** The same core and the same sidebar run in a WebKit window on macOS | No Chromium code needed, and nothing in the core or sidebar changed for it. The first version of the [engine interface](engine-independence.md#the-boundary) is written down | 0.6 |
 | 0.8 | **Upkeep.** Move everything to the next Chromium version | Hours recorded, limit for the project set | 0.2 to 0.6 |
+| 0.9 | **Firefox's engine.** The same core and sidebar with one Gecko page on one system, within a fixed number of days | Always counts as done when the time is up. The result is a list of what the interface lacks, and a first estimate of a switch | 0.7 |
 
-**Decision at the end.** If 0.1 or 0.8 fails, the engine choice is reopened. If 0.4 or 0.5 fails, the interface technology is reconsidered. The result is written down and published.
+**Decision at the end.** If 0.1 or 0.8 fails, the engine choice is reopened. If 0.4 or 0.5 fails, the interface technology is reconsidered. If 0.7 fails, the boundary is redesigned before Phase 1, because it is hard to add later. The result is written down and published.
 
 In parallel: basic GitHub files, application for protected video, checks of name and video patents, and refining the confirmed look.
 
@@ -45,7 +46,7 @@ In parallel: basic GitHub files, application for protected video, checks of name
 | 1.1 | Remaining GitHub setup ([checklist](github-setup.md#checklist-of-settings)), extended with each new part | None |
 | 1.2 | Tool that fetches, patches, builds and tests with one command each | 0.1 |
 | 1.3 | Core workspace with `orb-model`, `orb-store`, `orb-settings`, `orb-actions`, `orb-look`, compiled for desktop and phones | 0.6, 0.7 |
-| 1.4 | Bridge to Chromium with typed messages | 1.3 |
+| 1.4 | Engine and system interface, Chromium adapter, simulated engine, WebKit test program, and the [checks of the boundary](engine-independence.md#kept-by-checks-not-by-good-intentions) | 1.3, 0.9 |
 | 1.5 | Window, layout tree, motion system, protected security displays | 1.4 |
 | 1.6 | Removal of Google and analytics, allowlist, one list of all connections, network and identifier tests | 0.2 |
 | 1.7 | Update server, updater on Windows and macOS (there without Apple's signature), package repositories for Linux | 1.2 |
@@ -61,6 +62,7 @@ In parallel: basic GitHub files, application for protected video, checks of name
 - A new Chromium security version reaches an installed test browser on all three systems without anyone writing code.
 - The network test and all speed targets for start, tabs and frames pass every night for two weeks.
 - A new contributor can change the core or the interface by following the guide, without building Chromium.
+- All checks of the engine boundary pass without exceptions, and the WebKit test program runs on every pull request.
 
 ## Phase 2: Alpha
 
@@ -170,7 +172,7 @@ These are never finished and take priority over new features:
 - Speed, stability and network tests.
 - Answering reports and reviewing contributions.
 - Compatibility of sites and extensions.
-- Keeping the number of patches small.
+- Keeping the number of patches small and the engine boundary intact. Other engines are looked at again once a year.
 
 ## If there is less capacity than planned
 

@@ -28,8 +28,8 @@ The repository is public, under MPL-2.0, with `main` as its default branch. Comm
 
 | Workflow | Runs | Purpose |
 |---|---|---|
-| `ci` | Every pull request, free runners | Format, lint, tests for core, interface and tools on all three systems. Core benchmarks |
-| `patches` | Changes in `chromium/` | Every patch applies, has its header, and the count is reported |
+| `ci` | Every pull request, free runners | Format, lint, tests for core, interface and tools on all three systems. Core benchmarks. [Checks of the engine boundary](engine-independence.md#kept-by-checks-not-by-good-intentions) |
+| `patches` | Changes in `engines/chromium/` | Every patch applies, has its header, and the count is reported |
 | `pull-request` | Every pull request | Conventional title, sign-off. The owner and bots are exempt from the sign-off |
 | `browser-build` | Started by a maintainer, or for `main` | Full build on Orb's machines, end-to-end and network tests |
 | `nightly` | Daily | Build, all speed targets, nightly channel |

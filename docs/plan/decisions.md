@@ -7,6 +7,7 @@ This is the single list of what is decided, what is assumed until David says oth
 | Decision | By | Date |
 |---|---|---|
 | Orb is a Chromium fork with a Rust core | David | 2026-12-26 |
+| Orb's own layer is as separate from Chromium as possible, so that a later switch to Firefox's or another engine takes much less effort ([how](engine-independence.md)) | David | 2026-12-26 |
 | Desktop first (Windows, macOS, Linux), built so that iOS and Android apps can follow | David | 2026-12-26 |
 | Privacy is the leading principle. It comes before speed, compatibility and comfort when they conflict ([order](privacy.md#when-goals-conflict), proposed) | David | 2026-12-26 |
 | Google services and all analytics are removed. Chrome Web Store support stays | David | 2026-12-26 |
@@ -43,6 +44,7 @@ Reasonable defaults that are easy to change. They stand unless David objects.
 | Dangerous-site warnings use lists stored on the device, not Google Safe Browsing | Fits the instruction to remove Google. It protects less than Google's service, see [privacy.md](privacy.md#dangerous-site-warnings) |
 | DuckDuckGo is the search engine that setup preselects, and the one used when setup is skipped. David decided that setup offers the choice, but has not confirmed the preselection | The private option is the default everywhere, and setup needs one decision less |
 | Every interface change passes twelve points, and five new users test each version with a changed interface | Turns "as perfect as possible" into something that can be checked. The numbers are proposals |
+| WebKit on macOS is the permanent test engine, and Gecko gets one limited trial in Phase 0 | WebKit is the cheapest second engine and is needed for iPhones. Gecko is the most likely alternative |
 | Orb does not connect to pages in advance | Privacy before speed, see [trade-offs](privacy.md#trade-offs) |
 | Website push while a site is closed is off until Orb runs its own push service | The alternative is a permanent connection to Google |
 | Protected video is downloaded only after the user agrees | The component is Google's and closed source |
