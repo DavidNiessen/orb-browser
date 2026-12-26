@@ -1,0 +1,66 @@
+name: Bug
+description: Orb does something wrong, crashes or is slow.
+labels: ["type: bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Orb has no public version yet.** This form is for problems in a build of your own, or in this repository's tools.
+
+        For a website that does not work, or an extension that does not work, use the form made for it.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open three tabs
+        2. Drag the second one into a folder
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Orb version
+      description: The version from "About Orb", or the commit you built.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      multiple: true
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: system-version
+    attributes:
+      label: System version
+      description: For Linux, also the desktop environment, and whether it uses Wayland or X11.
+      placeholder: Fedora 44, GNOME, Wayland
+  - type: dropdown
+    id: chrome
+    attributes:
+      label: Does it also happen in Chrome?
+      options:
+        - "No"
+        - "Yes"
+        - I have not tried, or it does not apply
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Screenshots, logs, extensions and mods in use. Remove anything private, such as addresses and account names.

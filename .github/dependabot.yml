@@ -1,0 +1,27 @@
+# Cargo and npm are added together with the first Cargo.toml and package.json.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    labels: ["type: maintenance"]
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /.github/lint
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    labels: ["type: maintenance"]
+    groups:
+      lint:
+        patterns: ["*"]

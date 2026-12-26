@@ -1,0 +1,50 @@
+name: Broken website
+description: A website looks wrong or does not work in Orb.
+labels: ["type: bug", "broken website"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Orb has no public version yet.** This form is for people who run a build of their own.
+  - type: input
+    id: address
+    attributes:
+      label: Address
+      description: Remove private parts, such as names or keys after a question mark.
+      placeholder: https://example.com/page
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is broken
+      description: What should the page do, and what does it do instead? A screenshot helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: blocking
+    attributes:
+      label: Does it work with blocking switched off for this site?
+      options:
+        - "Yes"
+        - "No"
+        - I have not tried
+    validations:
+      required: true
+  - type: dropdown
+    id: chrome
+    attributes:
+      label: Does it work in Chrome?
+      options:
+        - "Yes"
+        - "No"
+        - I have not tried
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Orb version and system
+      placeholder: 0.1.0-beta.1, Windows 11
+    validations:
+      required: true
