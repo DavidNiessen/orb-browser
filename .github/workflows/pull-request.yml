@@ -1,0 +1,55 @@
+name: Pull request
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: pull-request-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    name: Title
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      # The title becomes the commit on main, and release-please reads it.
+      - name: Check for the Conventional Commits format
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|perf|docs|test|refactor|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: [^ ].*$'
+          if [[ ! "$TITLE" =~ $pattern ]]; then
+            echo "::error::The title needs the form \"type(area): what changes\", such as \"fix(tabs): keep the order after a restart\". CONTRIBUTING.md lists the types."
+            exit 1
+          fi
+
+  sign-off:
+    name: Sign-off
+    # The owner and bots have nothing to certify.
+    if: >-
+      github.event.pull_request.author_association != 'OWNER' &&
+      github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      pull-requests: read
+    steps:
+      - name: Check every commit for a Signed-off-by line
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMITS: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/commits
+        run: |
+          missing=$(gh api --paginate "$COMMITS" --jq '
+            .[]
+            | select(.parents | length < 2)
+            | select(.commit.message | test("(^|\n)Signed-off-by: .+ <.+@.+>") | not)
+            | "- \(.sha[0:7]) \(.commit.message | split("\n")[0])"')
+          if [[ -n "$missing" ]]; then
+            echo "::error::Some commits have no sign-off. \"git rebase --signoff origin/main\" adds it. CONTRIBUTING.md explains why it is needed."
+            echo "$missing"
+            exit 1
+          fi
