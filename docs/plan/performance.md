@@ -31,6 +31,7 @@ Compared with current Google Chrome on the same machine, with the same pages and
 - Accept typing from the first frame and hand it to the command bar.
 - Load only the visible tab. Others appear by name and load when opened.
 - Keep the interface small, precompiled and stored inside the program.
+- On the very first launch, start the browser fully behind the opening, and unload the opening's code afterwards. Slow computers get a simpler version.
 - Start mods, sync, updates and list downloads after the window is usable.
 
 **Tabs**
