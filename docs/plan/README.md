@@ -1,0 +1,40 @@
+# The plan for Orb
+
+Orb will be an open source desktop browser for Windows, macOS and Linux that continues what Arc started: calm, smooth, and changeable in every detail without overwhelming anyone. It uses Chromium's engine without Google's services, a Rust core and an interface of its own.
+
+This is the plan for the complete product. Nothing is built yet.
+
+## In short
+
+- **Fast and stable first.** Orb is measured against Chrome every night, and changes that slow it down are not merged.
+- **Private without exceptions in the small print.** No analytics at all. The Chrome Web Store stays, and every connection Orb makes by itself is listed and tested.
+- **Everything can be changed.** Three depths, from a panel with three controls to text files, always change the same values.
+- **Chrome extensions, v2 and v3.** Firefox extensions follow after 1.0.
+- **Updates before features.** Nothing is published until engine updates reach users by themselves.
+- **Phones later, but prepared now.** The Rust core works without Chromium, because iPhones require Apple's engine almost everywhere.
+
+## Limits that cannot be planned away
+
+- The engine is C++. Orb's own logic is Rust.
+- Manifest v2 works as long as Google leaves enough of its code in Chromium.
+- Web pages cannot render faster than in Chrome in themselves. Orb gains speed through blocking, sleeping tabs and a quick interface.
+- Protected video needs Google's approval.
+- Without Google Safe Browsing, warnings about new phishing sites come later.
+
+## Documents
+
+| Document | Answers |
+|---|---|
+| [Roadmap](roadmap.md) | What happens in which order, and when is a phase finished? |
+| [Product and design](product.md) | What can Orb do, and how does it look and feel? |
+| [Architecture](architecture.md) | How is it built, and where does each part live? |
+| [Speed and stability](performance.md) | How fast must it be, and how is that ensured? |
+| [Extensions](extensions.md) | How do Chrome and Firefox extensions work? |
+| [Removing Google and analytics](privacy.md) | What is removed, what replaces it, what is lost? |
+| [Security and updates](security-and-updates.md) | How do users stay safe? |
+| [Builds and releases](builds-and-releases.md) | Which machines, which channels, how does release-please fit in? |
+| [Phones](mobile.md) | What must be right now so that iOS and Android can follow? |
+| [GitHub setup](github-setup.md) | What does the repository need as a public project? |
+| [Decisions](decisions.md) | What is decided, and what does David still have to choose? |
+
+Facts about other products, prices and rules were checked on December 26, 2026 and link to their source. Everything about Orb's own speed, effort and compatibility is a target until Phase 0 has measured it.

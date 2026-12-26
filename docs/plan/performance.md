@@ -1,0 +1,87 @@
+# Speed and stability
+
+Speed and stability are core requirements, ahead of visual effects. This document is the only place for the numbers. All of them are proposals until the first builds have been measured on real machines in Phase 0.
+
+## Targets for 1.0
+
+Compared with current Google Chrome on the same machine, with the same pages and a comparable profile.
+
+| Area | Target | Against Chrome |
+|---|---|---|
+| Start to usable window, 100 saved tabs, animation included | Under 0.5 seconds when started before | Not slower |
+| First start after switching the computer on | Measured in Phase 0, then fixed | Not slower |
+| New tab ready for typing | Within 50 ms | Not slower |
+| Switching to a loaded tab | Within 50 ms | Not slower |
+| Command bar opens | Within 50 ms of the key press | No equivalent |
+| Loading websites, blocking off | As fast as Chrome, within 2% measurement noise | Equal |
+| Loading websites, blocking on | Faster on a fixed set of pages with ads | Faster |
+| Speedometer | Within 2% | Equal |
+| Movement | No dropped frames at the display's rate, up to 120 Hz | No equivalent |
+| Memory | At most 10% above plain Chromium with the same tabs | Lower with sleeping tabs |
+| Local AI, when on | Window, tab and frame targets still hold while it answers. No effect on starting | No equivalent |
+| Endurance | 72 hours with hundreds of tabs, without a crash or growing memory | No equivalent |
+| Recovery | A crashed page or extension never closes the window. After a full crash, every tab is listed again in under a second | Better |
+
+**What to expect honestly.** Orb uses the same engine as Chrome, so pages cannot render faster in themselves. Orb can win through blocking, sleeping tabs, a fast interface and nothing running in the background that the user did not ask for.
+
+## How each target is reached
+
+**Start**
+
+- Draw a correct window frame at once from a small saved snapshot, then connect the live interface.
+- Accept typing from the first frame and hand it to the command bar.
+- Load only the visible tab. Others appear by name and load when opened.
+- Keep the interface small, precompiled and stored inside the program.
+- On the very first launch, start the browser fully behind the opening, and unload the opening's code afterwards. Slow computers get a simpler version.
+- Start mods, sync, updates and list downloads after the window is usable.
+
+**Tabs**
+
+- Keep one prepared empty page ready, so a new tab only has to be shown.
+- Switch the page first and play the movement on top of it.
+
+**Page loading**
+
+- Release builds use Chromium's official build settings and its profile-guided optimization. Without these a Chromium fork is noticeably slower than Chrome.
+- Encrypted DNS, connection reuse and caching stay on. Early connections are predicted on the device from the user's own history, with a switch.
+- The blocker decides in microseconds and never waits for a disk or network.
+
+**Memory**
+
+- Idle tabs sleep according to use and memory pressure. Tabs that play sound, hold a call or contain unsaved input stay awake.
+- One interface page per window, not one per part.
+
+**Stability**
+
+- The session is written as a journal, so a crash loses at most the last moments.
+- The core and mods can fail without closing the window. Repeated failures start safe mode.
+- Database changes are tested against copies of older profiles before release.
+
+## Preventing slowdowns
+
+| When | What runs | Where | Consequence |
+|---|---|---|---|
+| Every pull request | Core benchmarks counted in processor instructions, size of the interface, frame test of the interface alone | GitHub's runners | A regression above the limit blocks merging |
+| Pull requests that touch the bridge, patches or start-up | Full build, start, tab and page tests | Test machines | The same |
+| Every night | All targets, compared with the previous night and with current Chrome | One fixed mid-range laptop per system | A miss stops the build from becoming a beta |
+| Every release candidate | 72-hour endurance run | Fixed machines | A miss stops the release |
+
+Rented cloud machines vary too much for timing. The nightly comparison needs three physical computers that do nothing else. Results are published as graphs on the project website.
+
+**Without analytics** Orb cannot count crashes on users' computers. Stability therefore rests on these tests, the nightly and beta channels, and crash reports that people choose to send.
+
+## Test types
+
+| Type | Covers |
+|---|---|
+| Unit and property tests | Every core crate, especially storage, settings layers and sync conflicts |
+| Fuzzing | Every parser that reads outside data: imports, setups, lists, sync messages |
+| Interface tests | Components, keyboard use, screen reader names, screenshots in both layouts and appearances |
+| Chromium's own tests | The suites for areas that Orb patches |
+| End to end | First run, import, daily tasks, extensions, updates, on all three systems |
+| Web compatibility | A selection of Web Platform Tests, compared with Chrome, plus the 200 most used sites |
+| Network | Every connection the browser makes by itself, see [privacy.md](privacy.md#proving-it) |
+| Update | From the last three releases to the new one, including a broken download and a full disk |
+| Accessibility | WCAG 2.2 AA, with VoiceOver, NVDA and Orca checked by hand before each stable release |
+
+Failing tests are fixed or the change is taken back. A test is never switched off to make a release possible.
