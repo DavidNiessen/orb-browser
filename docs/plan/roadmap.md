@@ -73,7 +73,7 @@ For enthusiasts and former Arc users. Complete in its basics, not yet in its com
 | 2.3 | Command bar with local search, search shortcuts and all actions | 1.3, 2.1 |
 | 2.4 | Bookmarks, history, downloads, find in page, printing, PDF, permissions, certificates | 1.5 |
 | 2.5 | Quick panel, fine-tuning, settings files with live reload, shortcuts | 1.3, 1.5 |
-| 2.6 | First launch: live-drawn opening, setup with its first four choices (import, light, privacy, layout), simpler version for slow computers. Everyday startup animation | 2.2, 2.7, 2.9 |
+| 2.6 | First launch: live-drawn opening, setup with its first four choices (import, light, privacy with the search engine, layout), simpler version for slow computers. Everyday startup animation | 2.2, 2.7, 2.9 |
 | 2.7 | Import from Arc, basic import from other browsers | 2.1 |
 | 2.8 | Basic extension support: Web Store, one blocker and one password manager fully, ten tested extensions | 0.3, 1.6 |
 | 2.9 | [Private defaults](privacy.md#private-by-default): tracker and ad blocking, no cookies from other sites, clean links, HTTPS first, encrypted DNS, private windows, exceptions per site, shield and privacy report | 1.6 |

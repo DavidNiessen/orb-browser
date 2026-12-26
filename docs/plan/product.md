@@ -254,7 +254,7 @@ The very first launch is the one place for a long, spectacular opening. It is dr
 
 - **Bring your things along.** Orb finds installed browsers and offers the most likely one. Small tiles fly into the orb as things are copied, and copying continues in the background.
 - **Pick your light.** The new colour spreads from the point you clicked across the whole screen and over the orb. Any colour of your own works too, and light, dark or automatic is chosen on the same page.
-- **Private from the start.** Four protections are listed as already on. The only choice is the search engine, with DuckDuckGo selected ([not confirmed yet](decisions.md#assumed)). Small tracker tiles fly at the orb and dissolve before they reach it.
+- **Private from the start.** Four protections are listed as already on. The one choice here is the search engine: a short list, or any other engine by its address. DuckDuckGo is selected at first ([not confirmed yet](decisions.md#assumed)). Small tracker tiles fly at the orb and dissolve before they reach it.
 - **Make room your way.** Tabs on the side or on top, and how much to show: Calm, Balanced or Everything. A small window in front of the orb rearranges itself with each answer.
 - **Would you like AI in Orb?** “Not now” is selected. The alternatives are a model on this computer or a provider with your own key. This question appears from 1.0 on, when the AI functions exist.
 

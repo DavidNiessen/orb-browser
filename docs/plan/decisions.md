@@ -22,6 +22,7 @@ This is the single list of what is decided, what is assumed until David says oth
 | No Apple signing for now, without a date ([consequences](builds-and-releases.md#macos-without-apples-signature)) | David | 2026-12-26 |
 | The website with landing, download, documentation and marketplace pages runs on GitHub Pages at `orb.niessen.dev` | David | 2026-12-26 |
 | The look of the design concept: one light source, round orb, calm window. It is refined until the interface is as good as it can be ([list for every screen](product.md#every-screen-has-to-pass-this-list), numbers proposed) | David | 2026-12-26 |
+| Setup lets the user choose the search engine | David | 2026-12-26 |
 | A complete long-term product is planned, not a proof of concept | David | 2026-12-26 |
 
 ## Open
@@ -40,7 +41,7 @@ Reasonable defaults that are easy to change. They stand unless David objects.
 | Default | Reason |
 |---|---|
 | Dangerous-site warnings use lists stored on the device, not Google Safe Browsing | Fits the instruction to remove Google. It protects less than Google's service, see [privacy.md](privacy.md#dangerous-site-warnings) |
-| DuckDuckGo is the search engine that setup preselects, and the one used when setup is skipped. David has been asked and has not confirmed it yet | The private option is the default everywhere, and setup needs one decision less |
+| DuckDuckGo is the search engine that setup preselects, and the one used when setup is skipped. David decided that setup offers the choice, but has not confirmed the preselection | The private option is the default everywhere, and setup needs one decision less |
 | Every interface change passes twelve points, and five new users test each version with a changed interface | Turns "as perfect as possible" into something that can be checked. The numbers are proposals |
 | Orb does not connect to pages in advance | Privacy before speed, see [trade-offs](privacy.md#trade-offs) |
 | Website push while a site is closed is off until Orb runs its own push service | The alternative is a permanent connection to Google |

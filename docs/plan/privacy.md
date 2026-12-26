@@ -40,7 +40,7 @@ These settings apply without any action. Each can be loosened per site with one 
 | Local network addresses in video calls | Hidden | Alpha | Some calls inside company networks need an exception |
 | Loading pages in advance | Off. A connection starts only when a link is pressed or an address is confirmed | Alpha | Pages can start slightly later than in Chrome |
 | Suggestions while typing | Local only | Alpha | No online suggestions until switched on |
-| Search engine | DuckDuckGo, a private one, is selected in setup and can be changed there ([not confirmed yet](decisions.md#assumed)) | Alpha | Results can differ from Google's |
+| Search engine | Chosen by the user in setup. DuckDuckGo, a private one, is selected at first ([not confirmed yet](decisions.md#assumed)) | Alpha | Results can differ from Google's |
 | Camera, microphone, location, notifications | Asked each time, or remembered on request. Notification questions stay quiet | Alpha | Fewer automatic permissions |
 | Fingerprinting | Values used for recognition are slightly changed for each website and session | Beta | A few sites behave oddly |
 | Cookie banners | Declined where possible | 1.0 | Some banners still appear |
