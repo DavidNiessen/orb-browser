@@ -118,6 +118,8 @@ If release-please or GitHub is unavailable, a documented manual path produces th
 | Windows, third choice | A certificate from a commercial provider | Varies | Possible for individuals. The key sits in the provider's or a private hardware module |
 | Linux | Orb's own key | Free | Published on the website and in the repository |
 
-**Recommendation:** David's own accounts first. This is the fastest way, costs little, and the current [EU guidance](https://eur-lex.europa.eu/eli/C/2026/6013) is easier on individuals than on organizations. The disadvantage is that David's legal name appears on macOS. An organization becomes worthwhile when several people carry the project or money comes in. Changing the signer later affects saved passwords and updates on macOS, so the change needs its own tested release.
+**Decided on December 26, 2026:** the account holder is chosen before the first Alpha. Until then, builds are signed only with test certificates and used on the team's own computers. Windows and macOS warn about such builds, and moving from them to the first signed version needs a new installation. The choice should be made at the start of Phase 2, because approvals can take time.
+
+**Recommendation for that choice:** David's own accounts first. This is the fastest way, costs little, and the current [EU guidance](https://eur-lex.europa.eu/eli/C/2026/6013) is easier on individuals than on organizations. The disadvantage is that David's legal name appears on macOS. An organization becomes worthwhile when several people carry the project or money comes in. Changing the signer later affects saved passwords and updates on macOS, so the change needs its own tested release.
 
 New Windows signatures also start without reputation, and Windows may warn early users. The website explains this honestly.

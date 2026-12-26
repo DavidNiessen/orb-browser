@@ -27,7 +27,7 @@ These need David. Work that does not depend on them continues with the recommend
 | # | Question | Recommendation | Needed before |
 |---|---|---|---|
 | O2 | Which build machines after the proof phase? | Decide with the measured build times. Releases should not depend on one home ([options](builds-and-releases.md#build-machines)) | End of Phase 0 |
-| O3 | Who holds the Apple and Windows signing accounts? | David's own accounts first, an organization later if the project needs one ([details](builds-and-releases.md#signing)) | First public Alpha |
+| O3 | Who holds the Apple and Windows signing accounts? | David decided on 2026-12-26 to choose this before the first Alpha. Recommended then: David's own accounts first, an organization later if needed ([details](builds-and-releases.md#signing)) | Start of Phase 2, because approvals take time |
 | O4 | Is the overall look right? | Continue with the concept: one light source, round orb, calm window | Phase 1 interface work |
 
 ## Assumed

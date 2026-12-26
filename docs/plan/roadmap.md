@@ -36,7 +36,7 @@ Small experiments, thrown away afterwards. Together they answer whether Orb shou
 
 **Decision at the end.** If 0.1 or 0.8 fails, the engine choice is reopened. If 0.4 or 0.5 fails, the interface technology is reconsidered. The result is written down and published.
 
-In parallel: basic GitHub files, applications for signing and protected video, checks of name and video patents, and the final look.
+In parallel: basic GitHub files, application for protected video, checks of name and video patents, and the final look.
 
 ## Phase 1: Foundation
 
@@ -49,7 +49,7 @@ In parallel: basic GitHub files, applications for signing and protected video, c
 | 1.5 | Window, layout tree, motion system, protected security displays | 1.4, O4 |
 | 1.6 | Removal of Google and analytics, allowlist, network test | 0.2 |
 | 1.7 | Update server, updater on Windows and macOS, package repositories for Linux | 1.2 |
-| 1.8 | release-please, release build, signing, three channels | 1.1, 1.7, O3 |
+| 1.8 | release-please, release build, three channels, signing step with test certificates | 1.1, 1.7 |
 | 1.9 | Automatic Chromium updates | 1.2, 0.8 |
 | 1.10 | Speed laboratory: three fixed computers, comparison with Chrome, graphs | 1.2 |
 | 1.11 | Threat model, privacy policy, recorded decisions | 1.4 |
@@ -76,7 +76,8 @@ For enthusiasts and former Arc users. Complete in its basics, not yet in its com
 | 2.7 | Import from Arc, basic import from other browsers | 2.1 |
 | 2.8 | Basic extension support: Web Store, one blocker and one password manager fully, ten tested extensions | 0.3, 1.6 |
 | 2.9 | Private windows, HTTPS first, encrypted DNS | 1.6 |
-| 2.10 | Installers, website, user guide, bug forms, local crash reports | 1.8 |
+| 2.10 | Installers, website, user guide, bug forms, local crash reports | 1.8, 2.11 |
+| 2.11 | Signing accounts for macOS and Windows, first signed release. Started at the beginning of the phase | O3, 1.8 |
 
 **Finished when**
 
