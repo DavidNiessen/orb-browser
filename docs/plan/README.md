@@ -34,6 +34,7 @@ This is the plan for the complete product. Nothing is built yet.
 | [Security and updates](security-and-updates.md) | How do users stay safe? |
 | [Builds and releases](builds-and-releases.md) | Which machines, which channels, how does release-please fit in? |
 | [Phones](mobile.md) | What must be right now so that iOS and Android can follow? |
+| [Website](website.md) | What do the landing, download, documentation and marketplace pages contain? |
 | [GitHub setup](github-setup.md) | What does the repository need as a public project? |
 | [Decisions](decisions.md) | What is decided, and what does David still have to choose? |
 

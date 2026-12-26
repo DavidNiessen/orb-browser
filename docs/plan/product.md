@@ -175,10 +175,10 @@ Arc’s sidebar stays on the computer while Arc is installed ([status overview](
 |---|---|---|
 | Installers and updates | For macOS, Windows and Linux, with stable, beta and nightly channels. No Apple signing for now, so Mac users must allow Orb once [in System Settings](https://support.apple.com/en-au/102445). The download page shows how | Alpha |
 | Crash reports | Stay on the computer. You can attach one to a bug report yourself | Alpha |
-| Website and documentation | Download, user guide, customization reference | Alpha basics, 1.0 complete |
+| [Website](website.md) and documentation | Landing and download pages, user guide, customization reference | Alpha basics, 1.0 complete |
 | Community | Contribution guide, public roadmap, issue triage, security reporting | Alpha |
 | Languages | All text translatable from the first commit, English and German first | Beta |
-| Gallery | Share themes, layouts, site tweaks and mods | 1.0 |
+| [Marketplace](website.md#marketplace) | Find and share themes, layouts, site tweaks and mods | 1.0 |
 | Managed settings | For schools and companies | After 1.0 |
 
 ## Customization as a system

@@ -116,6 +116,7 @@ Every patch file states why it exists, who looks after it, where it came from an
 | `packaging/` | Installers and packages for each system |
 | `tools/` | One command-line tool for fetching, patching, building and testing |
 | `tests/` | End-to-end, network, speed and endurance tests |
+| `website/` | Landing, download, documentation and marketplace pages |
 | `docs/` | Plan, decisions, user and contributor documentation |
 
 Chromium's source is not copied into the repository. The tool fetches the pinned version and applies Orb's changes. One repository keeps a change to core, bridge and interface in a single pull request.

@@ -54,6 +54,7 @@ In parallel: basic GitHub files, application for protected video, checks of name
 | 1.10 | Speed laboratory: three fixed computers, comparison with Chrome, graphs | 1.2 |
 | 1.11 | Threat model, privacy policy, recorded decisions | 1.4 |
 | 1.12 | Translation system, accessibility checks | 1.5 |
+| 1.13 | Website: design, build and checks for all pages, contributor documentation. Not online yet ([plan](website.md)) | 1.1, O4 |
 
 **Finished when**
 
@@ -76,8 +77,10 @@ For enthusiasts and former Arc users. Complete in its basics, not yet in its com
 | 2.7 | Import from Arc, basic import from other browsers | 2.1 |
 | 2.8 | Basic extension support: Web Store, one blocker and one password manager fully, ten tested extensions | 0.3, 1.6 |
 | 2.9 | Private windows, HTTPS first, encrypted DNS | 1.6 |
-| 2.10 | Installers, website, user guide, bug forms, local crash reports | 1.8, 2.11 |
+| 2.10 | Installers, bug forms, local crash reports | 1.8, 2.11 |
 | 2.11 | Windows signing account and first signed release, begun at the start of the phase. macOS versions stay without Apple's signature, with clear instructions ([consequences](builds-and-releases.md#macos-without-apples-signature)) | O3, 1.8 |
+| 2.12 | [Landing page](website.md#landing-page) and [download page](website.md#download-page), with instructions for the first start on each system | 1.13, 2.10, 2.11 |
+| 2.13 | [Documentation](website.md#documentation): user guide, customization reference, privacy and security | 1.13, 2.1 to 2.9 |
 
 **Finished when**
 
@@ -106,6 +109,7 @@ For people who want to leave another browser completely.
 | 3.11 | Import from all browsers, export and backup | 2.7 |
 | 3.12 | Orb's push service | 1.6, 1.7 |
 | 3.13 | English and German complete, screen readers checked, ARM64 versions, more package sources | 1.12 |
+| 3.14 | Download page complete with all channels and package sources. Website in English and German. Formats and checks of the [marketplace](website.md#marketplace) tested with invited authors | 2.12, 3.8 |
 
 **Finished when**
 
@@ -119,7 +123,7 @@ For people who want to leave another browser completely.
 | # | Work package | Depends on |
 |---|---|---|
 | 4.1 | Encrypted sync, own server or hosted, and sending tabs between devices | 1.3, 3.4 |
-| 4.2 | Mods with a stable interface, gallery for themes, layouts, tweaks and mods | 3.8 |
+| 4.2 | Mods with a stable interface | 3.8 |
 | 4.3 | Protected video | Approval by Google |
 | 4.4 | Tab tree, stacks, locked spaces, live folders | 3.6 |
 | 4.5 | Automations | 3.8 |
@@ -129,14 +133,16 @@ For people who want to leave another browser completely.
 | 4.9 | Protection against fingerprinting, cookie banners | 3.2 |
 | 4.10 | Outside review of security, sync and AI functions, repairs | 3.4, 4.1, 4.2, 4.13 |
 | 4.11 | Decision on regular stable Chromium | 1.9 |
-| 4.12 | Complete documentation for users, theme authors and contributors | All |
+| 4.12 | Complete [documentation](website.md#documentation) for users, theme and mod authors, and contributors. Final landing page | All |
 | 4.13 | Optional AI: offer in setup, local model by default, providers by choice, model comparison ([technology](architecture.md#local-ai), [rules](privacy.md#optional-ai)) | 1.11, 2.3, 2.6 |
+| 4.14 | [Marketplace](website.md#marketplace) for themes, layouts, site tweaks and mods, on the website and inside Orb | 3.14, 4.2 |
 
 **Finished when**
 
 - All [targets for speed and stability](performance.md#targets-for-10) pass, compared with Chrome.
 - The outside review has no open serious findings.
 - With AI off, the network test finds no AI connection. With the local model answering, no page content leaves the computer and the speed targets hold.
+- The marketplace is open, and a harmful entry can be switched off in installed browsers within a day.
 - Setups and mods have a stable, documented format with a promise of compatibility.
 - Security updates were on time for three months.
 - Nothing in the window breaks the rule that every value, part and action can be changed.

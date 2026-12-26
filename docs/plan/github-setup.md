@@ -37,7 +37,7 @@ The repository is public. Before planning it was empty. Secret scanning and push
 | `release-please` | `main` and `release/*` | Release pull requests, tags and draft releases |
 | `release-build` | New release tag | Build, test, sign, list of components, proof of origin, waits for approval |
 | `security` | Weekly and on pull requests | Code scanning, dependency and licence check, workflow check |
-| `docs` | Changes in `docs/` | Links, website |
+| `website` | Changes in `website/` and `docs/`, and each release | Links, speed, accessibility, no outside connections, publishing |
 
 Workflows get only the rights they need, and actions from others are pinned to an exact commit.
 
@@ -63,7 +63,7 @@ The `release` environment needs approval by a person and is the only place with 
 
 ## Website
 
-A small website with GitHub Pages: what Orb is, downloads that detect the system, documentation, speed graphs, connections Orb makes, privacy policy. No tracking and no cookies. It needs a domain, which is chosen together with the final name.
+The website has landing, download, documentation and marketplace pages, without tracking or cookies. It runs on GitHub Pages at `orb.niessen.dev`. See the [website plan](website.md).
 
 ## Settings only David can change
 
@@ -82,6 +82,9 @@ Phase 1:
 - [ ] Two-factor sign-in required in the organization
 - [ ] Install the release app and store its key
 - [ ] Create the `release` environment with approval
+- [ ] GitHub Pages: publish from the workflow, set `orb.niessen.dev`, require HTTPS
+- [ ] At the DNS provider of `niessen.dev`: a `CNAME` record from `orb` to the GitHub Pages address of the repository's owner. Set after the move to an organization, because the address changes with it
+- [ ] Verify the domain in GitHub, so that nobody else can use it
 - [ ] Discussions, project board, preview image of 1280 × 640
 - [ ] GitHub Sponsors, only if David wants it. It has to be checked against the [legal points](security-and-updates.md#legal-points-to-check-before-public-releases)
 

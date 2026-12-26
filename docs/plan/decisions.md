@@ -19,6 +19,7 @@ This is the single list of what is decided, what is assumed until David says oth
 | Orb keeps its name for now. A full name and trademark check happens before the first public release. At least [one Windows browser](https://www.softpedia.com/get/Internet/Browsers/Orb-Browser.shtml) is already called Orb Browser | David | 2026-12-26 |
 | The proof phase is built on David's own computers | David | 2026-12-26 |
 | No Apple signing for now, without a date ([consequences](builds-and-releases.md#macos-without-apples-signature)) | David | 2026-12-26 |
+| The website with landing, download, documentation and marketplace pages runs on GitHub Pages at `orb.niessen.dev` | David | 2026-12-26 |
 | A complete long-term product is planned, not a proof of concept | David | 2026-12-26 |
 
 ## Open
