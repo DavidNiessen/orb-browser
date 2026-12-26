@@ -34,7 +34,7 @@ These parts are left out because they have nothing to work on yet.
 | Format, lint and tests for Rust, and Cargo updates through Dependabot | The first crate |
 | The same for the interface, and npm updates | The first `package.json` |
 | Version numbers in `Cargo.toml`, `package.json` and Chromium's build file, through `extra-files` | The same files |
-| Check that every patch still applies | The first patch in `chromium/` |
+| Check that every patch still applies | The first patch in `engines/chromium/` |
 | Release build, tests, signing, list of components and proof of origin | The first build that can be installed, before the first release pull request is merged |
 | `release` environment with an approval, the only place with access to signing | The signing step |
 | Stable releases from `release/x.y` branches, with their own release-please settings | The first stable version |
