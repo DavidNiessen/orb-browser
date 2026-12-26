@@ -3,7 +3,7 @@
 [![CI](https://github.com/DavidNiessen/orb-browser/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DavidNiessen/orb-browser/actions/workflows/ci.yml)
 [![Licence: MPL-2.0](https://img.shields.io/badge/licence-MPL--2.0-blue)](LICENSE)
 
-Orb is a planned open source desktop browser for Windows, macOS and Linux that puts privacy first. Its look and feel are inspired by Arc, and it will combine Chromium's engine with a core written in Rust.
+Orb is a planned open source desktop browser for Windows, macOS and Linux that puts privacy first. It is designed to feel smooth and calm, and combines Chromium's engine with a core written in Rust.
 
 **There is nothing to download yet.** Orb is in its planning phase, and the next step is a set of experiments that test the riskiest parts of the plan.
 
