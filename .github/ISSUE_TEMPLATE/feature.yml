@@ -1,0 +1,38 @@
+name: Feature or improvement
+description: Suggest something new, or a better way to do something.
+labels: ["type: feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Much is already planned. A quick look at the [product plan](https://github.com/DavidNiessen/orb-browser/blob/main/docs/plan/product.md) shows whether your idea is part of it.
+  - type: textarea
+    id: situation
+    attributes:
+      label: Situation
+      description: What do you want to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: How could it work? Pictures and examples from other browsers help.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Tabs, spaces and windows
+        - Command bar and search
+        - Look and customization
+        - Extensions
+        - Privacy and blocking
+        - Speed
+        - Sync and import
+        - Website and marketplace
+        - Something else
+    validations:
+      required: true
