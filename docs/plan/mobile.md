@@ -24,9 +24,9 @@ No promise about extensions on phones is made before a prototype exists.
 
 ## What this means for the desktop version now
 
-1. **The core knows no engine.** Only `orb-ffi-chromium` may mention Chromium. An automatic check enforces it.
+1. **The core knows no engine.** Only the adapter under `engines/chromium/` may mention Chromium. [Automatic checks](engine-independence.md#kept-by-checks-not-by-good-intentions) enforce it.
 2. **The core builds for phones from the start.** The normal checks compile it for iOS and Android and run its tests in an emulator, from Phase 1 on.
-3. **A second engine keeps the boundary honest.** A tiny test program connects the core to WebKit in Phase 0. It shows a space with tabs and is never published.
+3. **A second engine keeps the boundary honest.** A small test program connects the core and the desktop interface to WebKit, first in Phase 0 and then on every change. It shows a space with tabs and is never published.
 4. **No saved data assumes an engine.** Tabs, history and settings use Orb's own format. Chromium's internal state is stored separately and may be lost.
 5. **Sync expects several kinds of devices.** It works offline, loads only what a phone needs, and keeps information it does not understand.
 6. **Layouts exist per kind of device** inside the same setup. Unknown parts are kept, not deleted.

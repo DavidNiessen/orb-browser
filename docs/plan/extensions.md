@@ -27,9 +27,9 @@ David wants to keep it, so this is an exception to removing Google. The store is
 
 | Step | How Orb handles it |
 |---|---|
-| Visiting the store | A normal page load from Google. Nothing is loaded before the user goes there |
-| Installing | Works on the store page. Orb shows its own permission question first |
-| Checking for updates | Needs the list of installed extensions. The check and the new packages go through Orb's relay, so Google sees neither the user's address nor which extensions belong together |
+| Visiting the store | A page load from Google in separate storage, so the store does not see other Google cookies. Nothing is loaded before the user goes there |
+| Installing | Works on the store page. Orb first asks whether the extension may read all sites or only those where the user clicks it |
+| Checking for updates | Once a day, with a separate request for each extension. The check and the new packages go through Orb's relay, so Google sees neither the user's address nor which extensions belong together |
 | Verifying | The store's signature on each package is checked, as in Chrome |
 | If the store refuses Orb | Installing from a file always works |
 
@@ -46,6 +46,7 @@ A small, reviewed catalogue served by Orb, first for manifest v2 extensions and 
 ## Control for users
 
 - Allow an extension on all sites, chosen sites, or in chosen spaces.
+- Off in private windows unless allowed.
 - See which sites it touched and how much time and memory it uses.
 - A new permission in an update pauses the extension until the user agrees.
 - A crashed or slow extension never blocks the window.

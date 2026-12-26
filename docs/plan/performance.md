@@ -1,6 +1,6 @@
 # Speed and stability
 
-Speed and stability are core requirements, ahead of visual effects. This document is the only place for the numbers. All of them are proposals until the first builds have been measured on real machines in Phase 0.
+Speed and stability are core requirements, ahead of visual effects. Only security and [privacy](privacy.md#when-goals-conflict) come before them. This document is the only place for the numbers. All of them are proposals until the first builds have been measured on real machines in Phase 0.
 
 ## Targets for 1.0
 
@@ -13,7 +13,7 @@ Compared with current Google Chrome on the same machine, with the same pages and
 | New tab ready for typing | Within 50 ms | Not slower |
 | Switching to a loaded tab | Within 50 ms | Not slower |
 | Command bar opens | Within 50 ms of the key press | No equivalent |
-| Loading websites, blocking off | As fast as Chrome, within 2% measurement noise | Equal |
+| Loading websites, blocking off, Chrome without prediction | As fast as Chrome, within 2% measurement noise | Equal |
 | Loading websites, blocking on | Faster on a fixed set of pages with ads | Faster |
 | Speedometer | Within 2% | Equal |
 | Movement | No dropped frames at the display's rate, up to 120 Hz | No equivalent |
@@ -43,7 +43,7 @@ Compared with current Google Chrome on the same machine, with the same pages and
 **Page loading**
 
 - Release builds use Chromium's official build settings and its profile-guided optimization. Without these a Chromium fork is noticeably slower than Chrome.
-- Encrypted DNS, connection reuse and caching stay on. Early connections are predicted on the device from the user's own history, with a switch.
+- Encrypted DNS, connection reuse and caching stay on. Orb does not connect to pages in advance, because that would reveal guesses to websites. A connection starts when a link is pressed, not only when it is released. Chrome can be faster on pages it predicted correctly, so the comparison is measured with and without prediction.
 - The blocker decides in microseconds and never waits for a disk or network.
 
 **Memory**
@@ -62,7 +62,7 @@ Compared with current Google Chrome on the same machine, with the same pages and
 | When | What runs | Where | Consequence |
 |---|---|---|---|
 | Every pull request | Core benchmarks counted in processor instructions, size of the interface, frame test of the interface alone | GitHub's runners | A regression above the limit blocks merging |
-| Pull requests that touch the bridge, patches or start-up | Full build, start, tab and page tests | Test machines | The same |
+| Pull requests that touch the adapter, patches or start-up | Full build, start, tab and page tests | Test machines | The same |
 | Every night | All targets, compared with the previous night and with current Chrome | One fixed mid-range laptop per system | A miss stops the build from becoming a beta |
 | Every release candidate | 72-hour endurance run | Fixed machines | A miss stops the release |
 
@@ -76,12 +76,14 @@ Rented cloud machines vary too much for timing. The nightly comparison needs thr
 |---|---|
 | Unit and property tests | Every core crate, especially storage, settings layers and sync conflicts |
 | Fuzzing | Every parser that reads outside data: imports, setups, lists, sync messages |
-| Interface tests | Components, keyboard use, screen reader names, screenshots in both layouts and appearances |
+| Interface tests | Components, keyboard use, screen reader names, screenshots in every tab position and in light and dark. They cover the automatic points of the [list for every screen](product.md#every-screen-has-to-pass-this-list) |
+| Engine boundary | The common test set for each adapter, and the interface in Chromium, Firefox and WebKit ([checks](engine-independence.md#kept-by-checks-not-by-good-intentions)) |
 | Chromium's own tests | The suites for areas that Orb patches |
 | End to end | First run, import, daily tasks, extensions, updates, on all three systems |
 | Web compatibility | A selection of Web Platform Tests, compared with Chrome, plus the 200 most used sites |
 | Network | Every connection the browser makes by itself, see [privacy.md](privacy.md#proving-it) |
 | Update | From the last three releases to the new one, including a broken download and a full disk |
+| New users | At least five people who have never used Orb do whole tasks without help, before each version with a changed interface |
 | Accessibility | WCAG 2.2 AA, with VoiceOver, NVDA and Orca checked by hand before each stable release |
 
 Failing tests are fixed or the change is taken back. A test is never switched off to make a release possible.

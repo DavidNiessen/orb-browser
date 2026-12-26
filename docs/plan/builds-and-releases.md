@@ -75,7 +75,7 @@ flowchart LR
 | Stable | Runs on `release/*` with its own configuration. The first stable version of a branch is set with `Release-As`, later ones count up by themselves |
 | Draft first | `draft` and [`force-tag-creation`](https://cdn.jsdelivr.net/npm/release-please@17.6.1/schemas/config.json) are both on. Without the second, release-please can overlook a release that is still a draft |
 | Version files | `extra-files` updates the Cargo workspace, the interface package and the file that Chromium's build reads |
-| Access | A GitHub App belonging to the project. Pull requests made with the standard token [do not start other workflows](https://github.com/googleapis/release-please-action), so their tests would never run |
+| Access | GitHub's built-in token for now. Checks on release-please's pull requests wait until a maintainer clicks "Approve workflows to run". A GitHub App belonging to the project replaces it when security releases should run without that click |
 | Commit check | Pull request titles are checked for the conventional format, because they become the commit on `main` |
 
 Nightly builds do not use release-please. They carry the next version with the date.
@@ -92,7 +92,7 @@ Orb has its own number, separate from Chromium's.
 | New major version of Chromium | `feat(chromium):` | 1.4.0 to 1.5.0 |
 | Setups, mods or data from older versions no longer work | `feat!:` | 1.4.0 to 2.0.0 |
 
-The Chromium version is stored in `chromium/VERSION`, shown under "About Orb", and stated in every release.
+The Chromium version is stored in `engines/chromium/VERSION`, shown under "About Orb", and stated in every release.
 
 ### Chromium updates
 
@@ -102,7 +102,7 @@ The update job opens a pull request with one of the two commit types above. Afte
 
 1. The update job opens the pull request on the current `release/*` branch.
 2. The shortened test set runs: start, sandbox, network, extensions, update. The long endurance run follows after publication.
-3. The pull request merges by itself if all pass. release-please's own pull request on that branch also merges by itself, because it contains nothing else.
+3. The pull request merges by itself if all pass. This needs the GitHub App. Until then, a maintainer starts the checks and merges. release-please's own pull request on that branch also merges by itself, because it contains nothing else.
 4. The signed draft is ready. One person approves, and it goes to all users at once.
 5. The same change goes to `main`.
 
