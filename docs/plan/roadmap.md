@@ -11,7 +11,7 @@ flowchart LR
 | Phase | Result | Public |
 |---|---|---|
 | 0 Proof | Evidence that the riskiest assumptions hold | No |
-| 1 Foundation | An empty but real browser that builds, updates and stays private by itself | Source and nightly builds for contributors |
+| 1 Foundation | An empty but real browser that builds, updates and stays private by itself | Source only. Nightly builds become public with Alpha, after the name check |
 | 2 Alpha | A browser that enthusiasts can use daily, with Arc import | Yes |
 | 3 Beta | Everything needed to leave another browser | Yes |
 | 4 Version 1.0 | Finished for everyone, reviewed from outside | Yes |
