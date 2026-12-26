@@ -1,0 +1,232 @@
+# Product and design
+
+> Status: written on December 26, 2026 and not yet reviewed by David. The look, AI features, the limits for shared themes and the name are [open choices](decisions.md#open).
+
+Orb is a complete, open source desktop browser for macOS, Windows and Linux. It aims for the smoothness of Arc and goes further on customization, while a new user sees only tabs and a page.
+
+## Where Orb fits
+
+Arc stopped working on macOS and Windows on December 22, 2026 ([key dates](https://resources.arc.net/hc/en-us/articles/44412972248471-Arc-Sunset-Key-Dates-and-What-to-Expect)). Its users are choosing a new browser now, and none of the current options combines Arc’s feel, open source, Chrome extensions and all three desktop systems.
+
+| Browser | What it does well | The gap Orb fills |
+|---|---|---|
+| [Zen](https://www.opensourcealternatives.to/alternative-to/arc) | Closest to Arc in look. Open source. Spaces, folders, split view, per-site styling, Arc import | Firefox extensions only, vertical tabs only, DRM playback so far [only in test builds](https://piunikaweb.com/2026/12/23/zen-browser-drm-playback-support-twilight/) |
+| [Dia](https://techpp.com/2026/12/08/best-arc-browser-alternatives/) | Made by the Arc team, imports Arc data | Centred on paid AI, not presented as open source |
+| [Vivaldi](https://techpp.com/2026/12/08/best-arc-browser-alternatives/) | Deepest customization today, workspaces, tiling | Many settings at once can feel overwhelming, and it lacks Arc’s calm |
+| [Helium](https://techpp.com/2026/12/08/best-arc-browser-alternatives/) | Open source, private, Chrome extensions | No workspaces, sync or password manager |
+| [Chrome](https://techcrunch.com/2026/04/07/chrome-is-finally-getting-vertical-tabs/) | Added vertical tabs in April 2026 | Vertical tabs alone are no longer a reason to switch |
+
+Arc’s makers named the lesson themselves: a “novelty tax”, too much to learn for too little reward. Only 5.52% of daily users regularly used more than one Space, 4.17% used Live Folders and 0.4% used calendar previews ([letter to Arc members](https://browsercompany.substack.com/p/letter-to-arc-members-2025)). People who loved Arc still miss specific things: link previews, link routing, nested folders and tabs that clean themselves up ([discussion](https://news.ycombinator.com/item?id=50197601)).
+
+Orb therefore has to be excellent with one space and three tabs. Everything else appears when it becomes useful.
+
+## Principles and identity
+
+- **Calm first.** A new window shows tabs and a page. A feature that is off takes no space on screen.
+- **Fast, stable and smooth, in that order.** Opening Orb, opening a tab and loading a site feel instant. Every movement can be interrupted and never makes anyone wait.
+- **Plain names.** Spaces, folders, split view, link rules. No invented vocabulary to learn.
+- **One system for customization.** The same value can be changed by dragging, in a panel, from the command bar or in a text file.
+- **Your data is yours.** No account needed, no analytics of any kind, no Google services apart from the [listed exceptions](privacy.md), and everything can be exported.
+
+**The identity is one source of light.** The orb is the only strongly coloured object in the window. Every other colour is derived from it, so one choice changes the whole browser and always looks right. The orb is also useful: it opens the command bar, its rim shows loading progress, and its colour tells you which space you are in.
+
+**What Orb does not take from Arc.** No Arc name, logo, artwork, sounds, wording or colour themes. The ideas behind the features are built in Orb’s own design. The defaults differ visibly: flat tones from a single light, a round orb as the anchor, and an eclipse as the opening.
+
+## Window and navigation
+
+The window has two parts: the page, and one bar that holds everything else. The bar can sit left (default), right or on top.
+
+**From top to bottom in the sidebar:** the orb and address, pinned sites, folders, today’s tabs, and the space switcher with the customize button.
+
+**Tabs on top is a full layout.** Spaces, folders, split view and the command bar all work there. Switching layouts keeps every tab in place and animates the move.
+
+**The command bar is the centre.** One field searches, opens addresses, switches tabs and runs every action in Orb. A feature that is hidden from view is still found here, which is what makes a calm window safe.
+
+**How it should feel**
+
+- The selected-tab highlight slides to the new tab with a slight spring, 180 to 420 ms depending on distance. The page itself switches at once.
+- Dragging a tab moves it with the pointer, and neighbours make room. Dropping it on a page edge opens split view.
+- Swiping between spaces follows the fingers, and the window’s colour blends on the way.
+- A new movement takes over from the current one, so quick users never wait for an animation.
+- Motion has a speed setting, and the system’s reduced-motion setting is respected everywhere.
+
+## Features by release
+
+Orb is planned as a finished product in three releases, Alpha, Beta and 1.0, followed by continuous development. Alpha is for daily use by enthusiasts, Beta is for people leaving another browser, and 1.0 is for everyone. “Engine” marks features that need deep work inside the Chromium fork Orb is built on.
+
+### Tabs, spaces and windows
+
+| Feature | What it does | Ships in |
+|---|---|---|
+| Vertical and horizontal tabs | Left, right or top, with collapsed and auto-hide modes | Alpha |
+| Spaces | Separate sets of tabs, each with its own light and layout | Alpha |
+| Pinned sites and nested folders | Permanent tabs that return to their saved address | Alpha |
+| Split view | Two to four pages in any arrangement, saved as one tab | Alpha |
+| Session restore and undo close | Everything comes back after a restart or crash | Alpha |
+| Quick window | A small window for links opened from other apps | Beta |
+| Link preview | Look at a link above the page, then keep or dismiss it | Beta |
+| Tab clean-up | Unused tabs move to a searchable archive, on a schedule you choose or never | Beta |
+| Link rules | Decide which space or profile a site opens in | Beta |
+| Tab sleep | Idle tabs release memory | Beta, engine |
+| Profiles and containers | Separate logins per space or per tab | Beta, engine |
+| Tab tree, stacks and multi-select | Structure for people with hundreds of tabs | 1.0 |
+| Locked spaces | Open with fingerprint, face or password | 1.0 |
+| Live folders | Fill themselves from feeds, pull requests or issues | 1.0 |
+| Shared folders | A folder several people can edit | After 1.0 |
+
+### Finding and doing
+
+| Feature | What it does | Ships in |
+|---|---|---|
+| Command bar | Search, addresses, tabs, history and all actions in one field | Alpha |
+| Custom search engines and shortcuts | Search a site by typing its short name | Alpha |
+| Keyboard shortcuts | Every action can be assigned, with conflict warnings | Alpha |
+| Find in page, bookmarks, history, downloads | The basics, done fully | Alpha |
+| Sequences | Several actions under one name or key | Beta |
+| Mouse and trackpad gestures | Assignable to any action | Beta |
+| Full-text history search | Find a page by words you remember, stored only on this device | 1.0 |
+| Automations | Run a sequence when something happens, such as opening a space | 1.0 |
+| Command line and scripting interface | Control Orb from other tools, with permission | After 1.0 |
+
+### Pages and sites
+
+| Feature | What it does | Ships in |
+|---|---|---|
+| Permissions, certificates, pop-ups, printing, PDF | Complete site handling | Alpha, engine |
+| Site tweaks | Change colours, fonts or size of a site, hide parts of it | Beta |
+| Reader mode | Clean text with adjustable type, and read aloud | Beta |
+| Picture-in-picture and media controls | Control sound and video from the sidebar | Beta, engine |
+| Screenshots | Area, element or whole page, with simple markup | Beta |
+| Dark mode for sites | For sites that have none | Beta |
+| Protected video (DRM) | Needed for major streaming services, needs a licence | 1.0, engine |
+| Page translation on the device | Private translation without a server | 1.0 |
+| Install sites as apps | Own window, icon and notifications | 1.0, engine |
+| Notes and boards | Collect clips, links and drawings in a tab | After 1.0 |
+
+### Extensions
+
+| Feature | What it does | Ships in |
+|---|---|---|
+| Chrome extensions, manifest v3 | Install and update, popups, side panels, options | Beta, engine |
+| Chrome extensions, manifest v2 | Kept working, with Orb’s own install path | Beta, engine |
+| Extension control | Limit by site and by space, see what each one accesses and uses | 1.0 |
+| Firefox extensions | A compatibility layer on the same system | After 1.0, engine |
+
+Alpha already has to run one content blocker and one password manager. Without them nobody can use Orb daily.
+
+### Privacy and security
+
+| Feature | What it does | Ships in |
+|---|---|---|
+| Private windows, HTTPS first, encrypted DNS | Safe defaults | Alpha, engine |
+| Fast security updates | Engine fixes shipped quickly through signed updates | Alpha, engine |
+| Tracker and ad blocking | Built in, adjustable per site | Beta |
+| Passwords, passkeys and autofill | Built-in vault, and works with outside managers | Beta, engine |
+| Dangerous site warnings | Checked on the device against downloaded lists | Beta |
+| Cookie banner handling | Declines where possible | 1.0 |
+| Fingerprinting protection | With a per-site switch when a site breaks | 1.0, engine |
+
+### Moving in, sync and developer tools
+
+| Feature | What it does | Ships in |
+|---|---|---|
+| Arc import | Spaces, folders, pinned tabs, from the app’s local files or its exported list | Alpha |
+| Import from other browsers | Chrome, Edge, Brave, Vivaldi, Firefox, Zen, Safari | Alpha basics, Beta complete |
+| Web developer tools | Inspector, console, network | Alpha, engine |
+| Local development bar | Appears on localhost, with viewport sizes and quick actions | Beta |
+| Full export and backup | Everything in open formats | Beta |
+| Encrypted sync | Tabs, spaces, settings and passwords, unreadable to the server | 1.0 |
+| Send a tab to another device | Between Orb installs | 1.0 |
+| iOS and Android apps | Spaces, tabs, look and passwords on the phone ([plan](mobile.md)) | After 1.0 |
+
+Arc’s sidebar stays on the computer while Arc is installed ([status overview](https://supasidebar.com/blog/arc-browser-status-tracker)), stored as [a local file](https://github.com/ivnvxd/arc-export) on macOS. Import in the first Alpha matters because people will uninstall Arc over time.
+
+### The product around the browser
+
+| Part | What it covers | Ships in |
+|---|---|---|
+| Installers and updates | Signed for macOS, Windows and Linux, with stable, beta and nightly channels | Alpha |
+| Crash reports | Stay on the computer. You can attach one to a bug report yourself | Alpha |
+| Website and documentation | Download, user guide, customization reference | Alpha basics, 1.0 complete |
+| Community | Contribution guide, public roadmap, issue triage, security reporting | Alpha |
+| Languages | All text translatable from the first commit, English and German first | Beta |
+| Gallery | Share themes, layouts, site tweaks and mods | 1.0 |
+| Managed settings | For schools and companies | After 1.0 |
+
+## Customization as a system
+
+“Everything is customizable” becomes a rule that can be tested. Every colour, size and speed is a named value. Every visible part is a piece that can be moved. Every function is an action that can be assigned. If something in the window breaks this rule, it is a bug.
+
+### Three depths keep it from overwhelming anyone
+
+| Depth | What you see | Who it is for |
+|---|---|---|
+| Quick panel | Light, tab position, appearance. Three controls, results visible at once | Everyone |
+| Fine-tune and edit mode | Strength, corners, sizes and motion. Drag any part of the window to a new place | People who enjoy adjusting |
+| Files | Readable text files with live reload, which can be kept in git | Power users and authors |
+
+All three change the same values. A change made in the panel appears in the file, and the reverse. Each setting can be found from the command bar, shows where its value comes from, and can be undone or reset on its own.
+
+First run also asks how much Orb should show: Calm, Balanced or Everything. All features work in all three. The answer only decides what is visible.
+
+### Settings follow a clear order
+
+A more specific level overrides a broader one: Orb’s defaults, then your theme, then your own settings, then the space, then the site. One space can have tabs on top and a blue light while the rest stays as it was.
+
+### Five building blocks
+
+- **Look.** Colours are calculated from one light with readable contrast guaranteed. Any single value can still be overridden.
+- **Layout.** The window is a tree of areas and parts such as tabs, address, spaces, clock or extension buttons. Parts can be moved, hidden or added.
+- **Behaviour.** Actions, shortcuts, gestures, sequences, link rules and automations.
+- **Sites.** Tweaks, zoom, permissions and blocking for each site.
+- **Mods.** Small sandboxed add-ons that supply new parts or actions and must declare what they access.
+
+**A setup is one file.** It holds look, layout and behaviour without personal data, so it can be shared, installed with a preview, and removed without a trace.
+
+**Mods survive updates.** Zen’s documented route for deep changes is [editing a CSS file against the browser’s internals](https://docs.zen-browser.app/guides/live-editing). Orb offers named values and parts with version numbers instead. A mod that no longer fits is switched off with a message, and a safe mode always starts the plain window.
+
+### The one boundary
+
+The real site address, permission questions and security warnings can be moved and restyled. A theme or mod can never hide or imitate them, because a shared theme could otherwise be used for fraud. You can still change them yourself in your own settings.
+
+## First run and startup animation
+
+Setup is part of the show: a small window on the right builds itself as you answer, and at the end it becomes your real window.
+
+### First run, about a minute
+
+- **First light.** A dark disc with a glowing rim. The disc slides away and reveals the orb. 1.5 seconds, any key skips it.
+- **Bring your things along.** Orb finds installed browsers and offers the most likely one. Copying runs in the background while you continue.
+- **Pick your light.** The whole screen changes colour with the orb.
+- **Where do tabs go?** On the side or on top, shown in the small window.
+- **How much should Orb show?** Calm, Balanced or Everything.
+- **Open Orb.** The light widens into the window and the orb travels to its place beside the address. 1.1 seconds.
+
+“Skip setup” is on the first screen and leads to good defaults. There is no account step and no tour. Making Orb the default browser is offered later, once it has been used for a few days.
+
+### Everyday startup
+
+The window appears with a short, light movement of about a quarter of a second. It is part of the start time and adds nothing to it: the window is usable and accepts typing from the first frame. If starting is quicker than the movement, the movement is cut short. The full opening returns only when you ask for it. Users can choose the full opening, the short one or none, and replace the animation itself. Any key or click ends it, and pages load behind it.
+
+### Teaching without a tour
+
+A hint appears once, at the moment it helps. Someone who drags the same two windows side by side is told about split view. Each hint is one line beside the pointer, never a dialog, and all of them can be turned off at once.
+
+Speed and stability targets are in [performance.md](performance.md). Phones are covered in [mobile.md](mobile.md).
+
+## Sources
+
+Read on December 26, 2026. SupaSidebar sells a competing product, so its claims were used only where nothing better was found.
+
+- [Arc sunset key dates](https://resources.arc.net/hc/en-us/articles/44412972248471-Arc-Sunset-Key-Dates-and-What-to-Expect), The Browser Company
+- [Letter to Arc members 2025](https://browsercompany.substack.com/p/letter-to-arc-members-2025), The Browser Company
+- [The Browser Company kills off Arc](https://siliconangle.com/2026/12/22/the-browser-company-kills-off-arc-despite-attracting-a-cult-following/), SiliconANGLE
+- [Arc status tracker](https://supasidebar.com/blog/arc-browser-status-tracker) and [what switchers miss](https://supasidebar.com/blog/switching-from-arc-browser), SupaSidebar
+- [A farewell to Arc](https://news.ycombinator.com/item?id=50197601), Hacker News
+- [Zen release notes](https://zen-browser.app/release-notes/) and [live editing guide](https://docs.zen-browser.app/guides/live-editing), Zen
+- [Zen 1.26b](https://www.linuxcompatible.org/story/zen-browser-126b-stable-release-reworked-split-views-lockable-spaces-and-firefox-162-upgrade), Linux Compatible
+- [Open source alternatives to Arc](https://www.opensourcealternatives.to/alternative-to/arc) and [five Arc alternatives](https://techpp.com/2026/12/08/best-arc-browser-alternatives/), TechPP
+- [Vivaldi’s advanced features](https://www.computerworld.com/article/4148888/8-advanced-ways-vivaldi-boosts-your-productivity.html), Computerworld
+- [Chrome gets vertical tabs](https://techcrunch.com/2026/04/07/chrome-is-finally-getting-vertical-tabs/), TechCrunch
+- [arc-export](https://github.com/ivnvxd/arc-export), GitHub
+
