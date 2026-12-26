@@ -1,10 +1,10 @@
 # GitHub setup
 
-This is work to do, not something already done. Each item is created in Phase 0 or Phase 1 with its own pull request. Settings that only David can change are listed at the end.
+The basic setup was done on December 26, 2026. The rest is added in Phase 0 and Phase 1, when there is something for it to work on. The checklist at the end shows the state.
 
 ## State on December 26, 2026
 
-The repository is public. Before planning it was empty. Secret scanning and push protection are on. The licence, MPL-2.0, was added with this plan. There is no description, no protection of the default branch, and no workflow.
+The repository is public, under MPL-2.0, with `main` as its default branch. Community files, forms, the first checks and release-please come with [pull request 3](https://github.com/DavidNiessen/orb-browser/pull/3). It also adds `docs/releasing.md`, which describes how releases work today and which parts follow later.
 
 ## Files
 
@@ -30,7 +30,7 @@ The repository is public. Before planning it was empty. Secret scanning and push
 |---|---|---|
 | `ci` | Every pull request, free runners | Format, lint, tests for core, interface and tools on all three systems. Core benchmarks |
 | `patches` | Changes in `chromium/` | Every patch applies, has its header, and the count is reported |
-| `commit-format` | Every pull request | Conventional title, sign-off |
+| `pull-request` | Every pull request | Conventional title, sign-off. The owner and bots are exempt from the sign-off |
 | `browser-build` | Started by a maintainer, or for `main` | Full build on Orb's machines, end-to-end and network tests |
 | `nightly` | Daily | Build, all speed targets, nightly channel |
 | `chromium-update` | Several times a day | Notices new Chromium versions, opens the pull request |
@@ -47,7 +47,7 @@ Workflows get only the rights they need, and actions from others are pinned to a
 |---|---|
 | `main` | Changes only by pull request, required checks, linear history, no force push. One approval as soon as there is a second maintainer |
 | `release/*` | The same. Only fixes and Chromium security updates |
-| Tags `v*` | Created only by the release app, never changed |
+| Tags `v*` | Never changed or deleted. They can be limited to a release app once there is one |
 
 Pull requests are merged as one commit with the pull request's title, which release-please reads. Merged branches are deleted.
 
@@ -65,27 +65,31 @@ The `release` environment needs approval by a person and is the only place with 
 
 The website has landing, download, documentation and marketplace pages, without tracking or cookies. It runs on GitHub Pages at `orb.niessen.dev`. See the [website plan](website.md).
 
-## Settings only David can change
+## Checklist of settings
 
-Phase 0, before outside contributions:
+Done:
 
-- [ ] About: description, website, 5 to 10 topics
-- [ ] Rename `master` to `main`
-- [ ] Rules for branches and tags as above
-- [ ] Merging: only squash, title from the pull request, delete merged branches
-- [ ] Security: private vulnerability reporting, Dependabot alerts and updates, code scanning
-- [ ] Actions: read-only by default, approval for all first-time contributors, only approved actions
+- [x] Default branch renamed to `main`
+- [x] Description and topics
+- [x] Only squash merging, with the title of the pull request. Merged branches are deleted
+- [x] Private vulnerability reporting, Dependabot alerts and security updates
+- [x] Only listed actions, pinned to an exact commit
+- [x] Discussions, labels, and a milestone for each phase
+- [x] GitHub Pages with publishing from a workflow, and `orb.niessen.dev` as the address. Nothing is published there yet
+
+Next:
+
+- [ ] Rules for `main` and `release/*`, confirmed by David's passkey, then rules for version tags
+- [ ] Merge pull request 3, so that the checks Links, Workflows, Title and Sign-off exist
+- [ ] Require HTTPS for `orb.niessen.dev` once the certificate is ready, and verify the domain in GitHub
 
 Phase 1:
 
-- [ ] Create an organization and move the repository there. Check the name first
+- [ ] Code scanning, with the first code
+- [ ] Project board, one issue per work package
+- [ ] `release` environment with approval, with the signing step
+- [ ] Release app, needed only for [urgent releases without an extra click](builds-and-releases.md#urgent-security-releases)
+- [ ] Preview image of 1280 × 640, with the final look
+- [ ] Organization, and moving the repository there. Check the name first. The `CNAME` record of `orb.niessen.dev` has to change with it
 - [ ] Two-factor sign-in required in the organization
-- [ ] Install the release app and store its key
-- [ ] Create the `release` environment with approval
-- [ ] GitHub Pages: publish from the workflow, set `orb.niessen.dev`, require HTTPS
-- [ ] At the DNS provider of `niessen.dev`: a `CNAME` record from `orb` to the GitHub Pages address of the repository's owner. Set after the move to an organization, because the address changes with it
-- [ ] Verify the domain in GitHub, so that nobody else can use it
-- [ ] Discussions, project board, preview image of 1280 × 640
 - [ ] GitHub Sponsors, only if David wants it. It has to be checked against the [legal points](security-and-updates.md#legal-points-to-check-before-public-releases)
-
-David said that the browser on David's computer can be used for this. Each setting is shown before it is changed.

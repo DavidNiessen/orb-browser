@@ -46,7 +46,6 @@ Reasonable defaults that are easy to change. They stand unless David objects.
 | Protected video is downloaded only after the user agrees | The component is Google's and closed source |
 | Contributors sign off commits (DCO) and sign no contributor agreement | Lower barrier. It also means the licence cannot easily be changed later |
 | The repository moves to a GitHub organization before the first public Alpha | Needed for teams and larger GitHub runners. GitHub redirects the old address |
-| The default branch is renamed from `master` to `main` before workflows are added | Matches current GitHub defaults, and costs nothing while the repository is almost empty |
 | Orb asks for no money and shows no ads or paid placements during Alpha and Beta | Keeps legal duties and privacy promises simple |
 
 ## Recording later decisions

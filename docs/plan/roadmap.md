@@ -42,7 +42,7 @@ In parallel: basic GitHub files, application for protected video, checks of name
 
 | # | Work package | Depends on |
 |---|---|---|
-| 1.1 | GitHub setup: files, rules, checks, labels, milestones ([list](github-setup.md)) | None |
+| 1.1 | Remaining GitHub setup ([checklist](github-setup.md#checklist-of-settings)), extended with each new part | None |
 | 1.2 | Tool that fetches, patches, builds and tests with one command each | 0.1 |
 | 1.3 | Core workspace with `orb-model`, `orb-store`, `orb-settings`, `orb-actions`, `orb-look`, compiled for desktop and phones | 0.6, 0.7 |
 | 1.4 | Bridge to Chromium with typed messages | 1.3 |
