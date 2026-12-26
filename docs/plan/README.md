@@ -1,6 +1,6 @@
 # The plan for Orb
 
-Orb will be an open source desktop browser for Windows, macOS and Linux that continues what Arc started: calm, smooth, and changeable in every detail without overwhelming anyone. It puts privacy first and uses Chromium's engine without Google's services, a Rust core and an interface of its own.
+Orb will be an open source desktop browser for Windows, macOS and Linux that is calm, smooth, and changeable in every detail without overwhelming anyone. It puts privacy first and uses Chromium's engine without Google's services, a Rust core and an interface of its own.
 
 This is the plan for the complete product. Nothing is built yet.
 

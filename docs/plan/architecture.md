@@ -40,7 +40,7 @@ A Cargo workspace of small crates. Each has one job and its own tests.
 | `orb-search` | Command bar ranking, history index, search shortcuts |
 | `orb-block` | Ad and tracker blocking, built on Brave's [adblock-rust](https://github.com/brave/adblock-rust) (MPL-2.0) |
 | `orb-protect` | Dangerous-site lists and lookups on the device |
-| `orb-import` | Arc, Chrome, Edge, Brave, Vivaldi, Firefox, Zen and Safari |
+| `orb-import` | Import from Chrome, Edge, Brave, Vivaldi, Firefox, Zen, Safari and others, including spaces and folders |
 | `orb-vault` | Passwords, passkeys and autofill data |
 | `orb-sync` | Encrypted sync |
 | `orb-assist` | Optional AI: starts and stops the local model, or connects to a chosen provider. Loaded only when switched on |

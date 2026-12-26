@@ -33,7 +33,7 @@ The website is prepared in Phase 1 and goes online with the first Alpha, after t
 3. Things to try on the page: change the light, move the tabs from the side to the top.
 4. Speed against Chrome, from the public nightly measurements.
 5. Privacy in plain words, with the list of connections Orb makes.
-6. Moving from Arc and other browsers.
+6. Moving from another browser.
 7. Source code, licence, how to take part.
 
 Before the first Alpha there is no download, so no page asks for an email address.
@@ -54,7 +54,7 @@ The page is filled from the release data that release-please creates, so it is n
 
 | Area | Content | First in |
 |---|---|---|
-| User guide | First steps, moving from Arc, every feature, keyboard shortcuts, solving problems | Alpha, grows with each feature |
+| User guide | First steps, moving from another browser, every feature, keyboard shortcuts, solving problems | Alpha, grows with each feature |
 | Customization | Every named value, part and action, setup files, examples | Alpha |
 | Privacy and security | All connections, AI, policy, reporting problems | Alpha |
 | Theme and mod authors | Tutorial, reference of the mod interface, rules of the marketplace | 1.0 |

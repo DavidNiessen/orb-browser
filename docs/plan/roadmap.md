@@ -12,7 +12,7 @@ flowchart LR
 |---|---|---|
 | 0 Proof | Evidence that the riskiest assumptions hold | No |
 | 1 Foundation | An empty but real browser that builds, updates and stays private by itself | Source only. Nightly builds become public with Alpha, after the name check |
-| 2 Alpha | A browser that enthusiasts can use daily, with Arc import | Yes |
+| 2 Alpha | A browser that enthusiasts can use daily, with import from other browsers | Yes |
 | 3 Beta | Everything needed to leave another browser | Yes |
 | 4 Version 1.0 | Finished for everyone, reviewed from outside | Yes |
 | 5 After 1.0 | Phones, Firefox extensions, shared folders, organizations | Yes |
@@ -66,7 +66,7 @@ In parallel: basic GitHub files, application for protected video, checks of name
 
 ## Phase 2: Alpha
 
-For enthusiasts and former Arc users. Complete in its basics, not yet in its comfort.
+For enthusiasts. Complete in its basics, not yet in its comfort.
 
 | # | Work package | Depends on |
 |---|---|---|
@@ -76,7 +76,7 @@ For enthusiasts and former Arc users. Complete in its basics, not yet in its com
 | 2.4 | Bookmarks, history, downloads, find in page, printing, PDF, permissions, certificates | 1.5 |
 | 2.5 | Quick panel, fine-tuning, settings files with live reload, shortcuts | 1.3, 1.5 |
 | 2.6 | First launch: live-drawn opening, setup with its first four choices (import, light, search engine with the protections, layout), simpler version for slow computers. Everyday startup animation | 2.2, 2.7, 2.9 |
-| 2.7 | Import from Arc, basic import from other browsers | 2.1 |
+| 2.7 | Import from other browsers: spaces, folders and pinned tabs completely, the rest in its basics | 2.1 |
 | 2.8 | Basic extension support: Web Store, one blocker and one password manager fully, ten tested extensions | 0.3, 1.6 |
 | 2.9 | [Private defaults](privacy.md#private-by-default): tracker and ad blocking, no cookies from other sites, clean links, HTTPS first, encrypted DNS, private windows, exceptions per site, shield and privacy report | 1.6 |
 | 2.10 | Installers, bug forms, local crash reports | 1.8, 2.11 |
@@ -89,7 +89,7 @@ For enthusiasts and former Arc users. Complete in its basics, not yet in its com
 - Five people, not only David, have used it as their main browser for two weeks.
 - Five people who had never seen Orb complete setup, import, finding a lost tab and allowing a camera without help. The same test is repeated before Beta and 1.0.
 - The privacy tests pass: no connection outside the list, none at all with every switch off, and no identifier.
-- Arc import works with real data from macOS and Windows.
+- Import works with real data from other browsers on all three systems, including spaces and folders.
 - Session data has never been lost in tests, including pulled plugs.
 - The last three security updates arrived within the [response times](security-and-updates.md#response-times).
 - The name and trademark check is done, and the video formats are cleared. Nothing public is released before that.

@@ -1,6 +1,6 @@
 # Security and updates
 
-A browser is only safe while it keeps up with its engine. The Browser Company gave this effort as a reason for [ending Arc](https://siliconangle.com/2026/12/22/the-browser-company-kills-off-arc-despite-attracting-a-cult-following/): in one month of 2026 it had to fix more bugs than in the whole previous year. Orb therefore publishes nothing before updates work by themselves.
+A browser is only safe while it keeps up with its engine. This is the largest lasting effort of any Chromium browser, and it never ends. Orb therefore publishes nothing before updates work by themselves.
 
 ## Following Chromium
 

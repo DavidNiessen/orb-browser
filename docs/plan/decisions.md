@@ -13,7 +13,7 @@ This is the single list of what is decided, what is assumed until David says oth
 | Google services and all analytics are removed. Chrome Web Store support stays | David | 2026-12-26 |
 | Chrome extensions with manifest v2 and v3. Firefox extensions later | David | 2026-12-26 |
 | Vertical tabs by default, horizontal tabs as a full alternative | David | 2026-12-26 |
-| Speed and stability are core requirements, together with Arc's smooth feel and customization that does not overwhelm | David | 2026-12-26 |
+| Speed and stability are core requirements, together with a smooth feel and customization that does not overwhelm | David | 2026-12-26 |
 | Releases are automated with release-please | David | 2026-12-26 |
 | AI features are part of 1.0 and off until the user turns them on. Setup offers them, and a model on the user's own computer is the default | David | 2026-12-26 |
 | Shared themes and mods may restyle everything, but never hide or imitate the site address, permission questions and warnings | David | 2026-12-26 |

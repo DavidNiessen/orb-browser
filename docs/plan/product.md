@@ -2,21 +2,20 @@
 
 > Status: written on December 26, 2026 and not yet reviewed as a whole by David. David has confirmed the look and decided on optional AI, the limits for shared themes and keeping the name for now. The list and rules under "Optional AI" and the numbers in the [list for every screen](#every-screen-has-to-pass-this-list) are proposals.
 
-Orb is a complete, open source desktop browser for macOS, Windows and Linux. It aims for the smoothness of Arc and goes further on customization, while a new user sees only tabs and a page.
+Orb is a complete, open source desktop browser for macOS, Windows and Linux. It moves smoothly and can be changed in every detail, while a new user sees only tabs and a page.
 
 ## Where Orb fits
 
-Arc stopped working on macOS and Windows on December 22, 2026 ([key dates](https://resources.arc.net/hc/en-us/articles/44412972248471-Arc-Sunset-Key-Dates-and-What-to-Expect)). Its users are choosing a new browser now, and none of the current options combines Arc’s feel, open source, Chrome extensions and all three desktop systems.
+People who want a calm and beautiful browser have to choose today. None of the current options combines a calm window, deep customization, open source, strong privacy, Chrome extensions and all three desktop systems.
 
 | Browser | What it does well | The gap Orb fills |
 |---|---|---|
-| [Zen](https://www.opensourcealternatives.to/alternative-to/arc) | Closest to Arc in look. Open source. Spaces, folders, split view, per-site styling, Arc import, and [protected video since December 23](https://zen-browser.app/release-notes/) | Firefox extensions only, vertical tabs only |
-| [Dia](https://techpp.com/2026/12/08/best-arc-browser-alternatives/) | Made by the Arc team, imports Arc data | Centred on paid AI, not presented as open source |
-| [Vivaldi](https://techpp.com/2026/12/08/best-arc-browser-alternatives/) | Deepest customization today, workspaces, tiling | Many settings at once can feel overwhelming, and it lacks Arc’s calm |
-| [Helium](https://techpp.com/2026/12/08/best-arc-browser-alternatives/) | Open source, private, Chrome extensions | No workspaces, sync or password manager |
+| [Zen](https://zen-browser.app/release-notes/) | Calm look. Open source. [Workspaces](https://docs.zen-browser.app/user-manual/workspaces), folders, [split view](https://docs.zen-browser.app/user-manual/split-view), and protected video since December 23 | Firefox extensions only, vertical tabs only |
+| [Vivaldi](https://vivaldi.com/blog/vivaldi-on-desktop-8-0/) | Deepest customization today, workspaces, tiling | Many settings at once can feel overwhelming |
+| [Helium](https://itsfoss.com/helium-browser/) | Open source, private, Chrome extensions | No sync, password manager or protected video |
 | [Chrome](https://techcrunch.com/2026/04/07/chrome-is-finally-getting-vertical-tabs/) | Added vertical tabs in April 2026 | Vertical tabs alone are no longer a reason to switch |
 
-Arc’s makers named the lesson themselves: a “novelty tax”, too much to learn for too little reward. Only 5.52% of daily users regularly used more than one Space, 4.17% used Live Folders and 0.4% used calendar previews ([letter to Arc members](https://browsercompany.substack.com/p/letter-to-arc-members-2025)). People who loved Arc still miss specific things: link previews, link routing, nested folders and tabs that clean themselves up ([discussion](https://news.ycombinator.com/item?id=50197601)).
+A browser with many ideas can ask people to learn too much before it gives anything back. Features such as several spaces or folders that fill themselves matter a lot to some people and never to others.
 
 Orb therefore has to be excellent with one space and three tabs. Everything else appears when it becomes useful.
 
@@ -31,7 +30,7 @@ Orb therefore has to be excellent with one space and three tabs. Everything else
 
 **The identity is one source of light.** The orb is the only strongly coloured object in the window. Every other colour is derived from it, so one choice changes the whole browser and always looks right. The orb is also useful: it opens the command bar, its rim shows loading progress, and its colour tells you which space you are in.
 
-**What Orb does not take from Arc.** No Arc name, logo, artwork, sounds, wording or colour themes. The ideas behind the features are built in Orb’s own design. The defaults differ visibly: flat tones from a single light, a round orb as the anchor, and an eclipse as the opening.
+**Orb’s own design.** Orb uses no name, logo, artwork, sounds, wording or colour themes of another browser. It is recognizable by flat tones from a single light, a round orb as the anchor, and an eclipse as the opening.
 
 ## Privacy people can see and control
 
@@ -178,8 +177,7 @@ Orb never switches from the local model to a provider by itself, even if the loc
 
 | Feature | What it does | Ships in |
 |---|---|---|
-| Arc import | Spaces, folders, pinned tabs, from the app’s local files or its exported list | Alpha |
-| Import from other browsers | Chrome, Edge, Brave, Vivaldi, Firefox, Zen, Safari | Alpha basics, Beta complete |
+| Import from other browsers | Bookmarks, history and open tabs, and also spaces, folders and pinned tabs where the other browser has them. Chrome, Edge, Brave, Vivaldi, Firefox, Zen, Safari and others | Alpha basics, Beta complete |
 | Web developer tools | Inspector, console, network | Alpha, engine |
 | Local development bar | Appears on localhost, with viewport sizes and quick actions | Beta |
 | Full export and backup | Everything in open formats | Beta |
@@ -187,7 +185,7 @@ Orb never switches from the local model to a provider by itself, even if the loc
 | Send a tab to another device | Between Orb installs | 1.0 |
 | iOS and Android apps | Spaces, tabs, look and passwords on the phone ([plan](mobile.md)) | After 1.0 |
 
-Arc’s sidebar stays on the computer while Arc is installed ([status overview](https://supasidebar.com/blog/arc-browser-status-tracker)), stored as [a local file](https://github.com/ivnvxd/arc-export) on macOS. Import in the first Alpha matters because people will uninstall Arc over time.
+Orb reads the files that other browsers keep on the computer, and the lists they can export. Import belongs in the first Alpha, because nobody can use a browser daily without their own tabs and bookmarks.
 
 ### The product around the browser
 
@@ -299,17 +297,10 @@ Speed and stability targets are in [performance.md](performance.md). Phones are 
 
 ## Sources
 
-Read on December 26, 2026. SupaSidebar sells a competing product, so its claims were used only where nothing better was found.
+Read on December 26, 2026.
 
-- [Arc sunset key dates](https://resources.arc.net/hc/en-us/articles/44412972248471-Arc-Sunset-Key-Dates-and-What-to-Expect), The Browser Company
-- [Letter to Arc members 2025](https://browsercompany.substack.com/p/letter-to-arc-members-2025), The Browser Company
-- [The Browser Company kills off Arc](https://siliconangle.com/2026/12/22/the-browser-company-kills-off-arc-despite-attracting-a-cult-following/), SiliconANGLE
-- [Arc status tracker](https://supasidebar.com/blog/arc-browser-status-tracker) and [what switchers miss](https://supasidebar.com/blog/switching-from-arc-browser), SupaSidebar
-- [A farewell to Arc](https://news.ycombinator.com/item?id=50197601), Hacker News
-- [Zen release notes](https://zen-browser.app/release-notes/) and [live editing guide](https://docs.zen-browser.app/guides/live-editing), Zen
+- [Zen release notes](https://zen-browser.app/release-notes/), [user manual](https://docs.zen-browser.app/user-manual/workspaces) and [live editing guide](https://docs.zen-browser.app/guides/live-editing), Zen
 - [Zen 1.26b](https://www.linuxcompatible.org/story/zen-browser-126b-stable-release-reworked-split-views-lockable-spaces-and-firefox-162-upgrade), Linux Compatible
-- [Open source alternatives to Arc](https://www.opensourcealternatives.to/alternative-to/arc) and [five Arc alternatives](https://techpp.com/2026/12/08/best-arc-browser-alternatives/), TechPP
-- [Vivaldi’s advanced features](https://www.computerworld.com/article/4148888/8-advanced-ways-vivaldi-boosts-your-productivity.html), Computerworld
+- [Vivaldi 8.0](https://vivaldi.com/blog/vivaldi-on-desktop-8-0/), Vivaldi, and [Vivaldi’s advanced features](https://www.computerworld.com/article/4148888/8-advanced-ways-vivaldi-boosts-your-productivity.html), Computerworld
+- [Helium browser](https://itsfoss.com/helium-browser/), It's FOSS
 - [Chrome gets vertical tabs](https://techcrunch.com/2026/04/07/chrome-is-finally-getting-vertical-tabs/), TechCrunch
-- [arc-export](https://github.com/ivnvxd/arc-export), GitHub
-
