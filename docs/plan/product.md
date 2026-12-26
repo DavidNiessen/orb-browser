@@ -10,7 +10,7 @@ Arc stopped working on macOS and Windows on December 22, 2026 ([key dates](https
 
 | Browser | What it does well | The gap Orb fills |
 |---|---|---|
-| [Zen](https://www.opensourcealternatives.to/alternative-to/arc) | Closest to Arc in look. Open source. Spaces, folders, split view, per-site styling, Arc import | Firefox extensions only, vertical tabs only, DRM playback so far [only in test builds](https://piunikaweb.com/2026/12/23/zen-browser-drm-playback-support-twilight/) |
+| [Zen](https://www.opensourcealternatives.to/alternative-to/arc) | Closest to Arc in look. Open source. Spaces, folders, split view, per-site styling, Arc import, and [protected video since December 23](https://zen-browser.app/release-notes/) | Firefox extensions only, vertical tabs only |
 | [Dia](https://techpp.com/2026/12/08/best-arc-browser-alternatives/) | Made by the Arc team, imports Arc data | Centred on paid AI, not presented as open source |
 | [Vivaldi](https://techpp.com/2026/12/08/best-arc-browser-alternatives/) | Deepest customization today, workspaces, tiling | Many settings at once can feel overwhelming, and it lacks Arc’s calm |
 | [Helium](https://techpp.com/2026/12/08/best-arc-browser-alternatives/) | Open source, private, Chrome extensions | No workspaces, sync or password manager |
@@ -191,18 +191,29 @@ The real site address, permission questions and security warnings can be moved a
 
 ## First run and startup animation
 
-Setup is part of the show: a small window on the right builds itself as you answer, and at the end it becomes your real window.
+The very first launch is the one place for a long, spectacular opening. It is drawn live by the graphics card, so it is sharp on any screen and reacts to the pointer. The orb stays present through setup and answers every choice.
 
-### First run, about a minute
+### First launch, about a minute with setup
 
-- **First light.** A dark disc with a glowing rim. The disc slides away and reveals the orb. 1.5 seconds, any key skips it.
-- **Bring your things along.** Orb finds installed browsers and offers the most likely one. Copying runs in the background while you continue.
-- **Pick your light.** The whole screen changes colour with the orb.
-- **Where do tabs go?** On the side or on top, shown in the small window.
-- **How much should Orb show?** Calm, Balanced or Everything.
-- **Open Orb.** The light widens into the window and the orb travels to its place beside the address. 1.1 seconds.
+**The opening, about 8 seconds, once**
+
+- **Eclipse.** Stars fade in around a dark disc. A living corona grows out from its edge.
+- **First flash.** The disc moves, and a single point of light breaks through at the rim.
+- **The orb.** It appears whole, slowly turning, and runs through all of Orb’s colours while “Welcome to Orb” comes into focus.
+- **Daylight.** A wave of light leaves the orb and turns the dark screen bright. The setup window rises out of it.
+
+**The setup window, four choices**
+
+- **Bring your things along.** Orb finds installed browsers and offers the most likely one. Small tiles fly into the orb as things are copied, and copying continues in the background.
+- **Pick your light.** The new colour spreads from the point you clicked across the whole screen and over the orb.
+- **Where do tabs go?** A small window rises in front of the orb and rearranges itself with each answer.
+- **How much should Orb show?** Calm, Balanced or Everything, shown in the same small window.
+
+**The finish.** The real window opens out of the light, already in the chosen colour and layout.
 
 “Skip setup” is on the first screen and leads to good defaults. There is no account step and no tour. Making Orb the default browser is offered later, once it has been used for a few days.
+
+**It still costs no time.** Orb starts fully behind the opening, any key or click skips it, and its code is unloaded afterwards. A slow computer gets a simpler version, and the reduced-motion setting goes straight to setup. A quiet sound can accompany it and stays silent if the system is muted. The opening can be played again from the command bar.
 
 ### Everyday startup
 
