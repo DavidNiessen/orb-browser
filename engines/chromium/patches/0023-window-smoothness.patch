@@ -1,0 +1,143 @@
+From: DavidNiessen <68539499+DavidNiessen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 19:55:00 +0100
+Subject: [PATCH] Keep the window moving while an embedded page is busy
+
+Whenever an embedded page was moved, Chromium asked it for a new picture and
+held back the window's own pictures until that one was there. Next to a busy
+page, hiding the sidebar stuttered. Now only a new size asks for a new picture,
+as it is with ordinary embedded pages (iframes), and until it is there the
+window shows the last one.
+
+Looked after by: DavidNiessen
+Origin: Orb
+Licence: MPL-2.0 for the added lines, Chromium's licence for the rest
+Could be offered to Chromium: Yes.
+---
+diff --git a/components/surface_embed/renderer/surface_embed_paint_holding_helper.cc b/components/surface_embed/renderer/surface_embed_paint_holding_helper.cc
+index 0c207ff60f6ed87a0ff9bd2cf104da0a4e09aba0..731030bd8a83ade0e978612b618c5d0263ad96f6 100644
+--- a/components/surface_embed/renderer/surface_embed_paint_holding_helper.cc
++++ b/components/surface_embed/renderer/surface_embed_paint_holding_helper.cc
+@@ -16,7 +16,8 @@ SurfaceEmbedPaintHoldingHelper::~SurfaceEmbedPaintHoldingHelper() = default;
+ void SurfaceEmbedPaintHoldingHelper::SetSurfaceId(
+     cc::SurfaceLayer* layer,
+     const viz::SurfaceId& surface_id,
+-    bool allow_paint_holding) {
++    bool allow_paint_holding,
++    bool wait_for_surface) {
+   if (current_surface_id_ == surface_id) {
+     return;
+   }
+@@ -25,7 +26,10 @@ void SurfaceEmbedPaintHoldingHelper::SetSurfaceId(
+   current_surface_id_ = surface_id;
+   paint_holding_timer_.Stop();
+ 
+-  layer->SetSurfaceId(surface_id, cc::DeadlinePolicy::UseDefaultDeadline());
++  layer->SetSurfaceId(surface_id,
++                      wait_for_surface
++                          ? cc::DeadlinePolicy::UseDefaultDeadline()
++                          : cc::DeadlinePolicy::UseSpecifiedDeadline(0u));
+   MaybeSetUpPaintHolding(layer, old_surface_id, allow_paint_holding);
+ }
+ 
+diff --git a/components/surface_embed/renderer/surface_embed_paint_holding_helper.h b/components/surface_embed/renderer/surface_embed_paint_holding_helper.h
+index 1a140f6e8148494f9d3e1a122854a368cc76f1fc..b2b912086526b052a4dee3cb5848348ada224c53 100644
+--- a/components/surface_embed/renderer/surface_embed_paint_holding_helper.h
++++ b/components/surface_embed/renderer/surface_embed_paint_holding_helper.h
+@@ -33,10 +33,12 @@ class COMPONENT_EXPORT(SURFACE_EMBED_RENDERER) SurfaceEmbedPaintHoldingHelper {
+   // Updates the surface layer to display the given surface ID. If
+   // `allow_paint_holding` is true and a previous surface was set, the old
+   // surface will be used as a fallback until the new surface produces content
+-  // or a timeout expires.
++  // or a timeout expires. If `wait_for_surface` is false, the parent's frames do
++  // not wait for the new surface and show the previous one meanwhile.
+   void SetSurfaceId(cc::SurfaceLayer* layer,
+                     const viz::SurfaceId& surface_id,
+-                    bool allow_paint_holding);
++                    bool allow_paint_holding,
++                    bool wait_for_surface = true);
+ 
+   // Clears paint holding state. Should be called when the child process
+   // crashes or the plugin is being destroyed.
+diff --git a/components/surface_embed/renderer/surface_embed_web_plugin.cc b/components/surface_embed/renderer/surface_embed_web_plugin.cc
+index a02a673b572dc376772dabbab2840e99108087b4..73d0956581e68c1ffc8d02ed23af6228d3598fc5 100644
+--- a/components/surface_embed/renderer/surface_embed_web_plugin.cc
++++ b/components/surface_embed/renderer/surface_embed_web_plugin.cc
+@@ -338,17 +338,28 @@ void SurfaceEmbedWebPlugin::SynchronizeVisualProperties(
+ 
+   // For separate WebContents acting like an iframe, the "visible viewport" is
+   // the portion of the plugin that is visible within the plugin bounds.
+-  pending_visual_properties.visible_viewport_size =
+-      gfx::Size(last_clip_rect_.width(), last_clip_rect_.height());
+-
++  // A plugin that fits into the viewport counts as visible as a whole, like an
++  // out-of-process iframe (see RemoteFrameView::ComputeCompositingRect()).
++  // Otherwise the page would be laid out and drawn anew with every step while
++  // it slides over the edge.
+   const std::vector<gfx::Rect>& viewport_segments =
+       ancestor_widget->ViewportSegments();
++  gfx::Rect viewport;
++  for (const gfx::Rect& segment : viewport_segments) {
++    viewport.Union(segment);
++  }
++  const bool fits = last_window_rect_.width() <= viewport.width() &&
++                    last_window_rect_.height() <= viewport.height();
++  const gfx::Rect visible_rect =
++      fits ? gfx::Rect(last_window_rect_.size()) : last_clip_rect_;
++  pending_visual_properties.visible_viewport_size = visible_rect.size();
++
+   pending_visual_properties.root_widget_viewport_segments.assign(
+       viewport_segments.begin(), viewport_segments.end());
+   pending_visual_properties.rect_in_local_root = last_window_rect_;
+   pending_visual_properties.local_frame_size =
+       gfx::Size(last_window_rect_.width(), last_window_rect_.height());
+-  pending_visual_properties.compositor_viewport = last_clip_rect_;
++  pending_visual_properties.compositor_viewport = visible_rect;
+   pending_visual_properties.compositing_scale_factor = 1.0f;
+   pending_visual_properties.cursor_accessibility_scale_factor = 1.0f;
+ 
+@@ -362,8 +373,8 @@ void SurfaceEmbedWebPlugin::SynchronizeVisualProperties(
+           pending_visual_properties.max_size_for_auto_resize ||
+       sent_visual_properties_->local_frame_size !=
+           pending_visual_properties.local_frame_size ||
+-      sent_visual_properties_->rect_in_local_root !=
+-          pending_visual_properties.rect_in_local_root ||
++      sent_visual_properties_->rect_in_local_root.size() !=
++          pending_visual_properties.rect_in_local_root.size() ||
+       sent_visual_properties_->screen_infos !=
+           pending_visual_properties.screen_infos ||
+       sent_visual_properties_->zoom_level !=
+@@ -386,6 +397,8 @@ void SurfaceEmbedWebPlugin::SynchronizeVisualProperties(
+           pending_visual_properties.root_widget_viewport_segments ||
+       !sent_last_is_visible_ || sent_last_is_visible_ != last_is_visible_;
+ 
++  // Only what changes the page's picture needs a new surface, which the parent
++  // then waits for. A new position does not.
+   if (synchronized_props_changed) {
+     parent_local_surface_id_allocator_->GenerateId();
+   }
+@@ -397,14 +410,23 @@ void SurfaceEmbedWebPlugin::SynchronizeVisualProperties(
+   viz::SurfaceId surface_id(frame_sink_id_,
+                             pending_visual_properties.local_surface_id);
+   CHECK(surface_id.is_valid());
++  // A page that is on screen and only gets another size shows its last picture
++  // until the new one is there. If the parent waited for it, a busy page would
++  // hold up the parent's animations.
++  const bool wait_for_surface = frame_sink_id_changed_ || !last_is_visible_ ||
++                                !sent_last_is_visible_.value_or(false);
+   paint_holding_helper_.SetSurfaceId(layer_.get(), surface_id,
+-                                     allow_paint_holding);
++                                     allow_paint_holding, wait_for_surface);
+   if (container_) {
+     container_->SetCcLayer(layer_.get());
+     container_->ScheduleAnimation();
+   }
+ 
+-  if (synchronized_props_changed) {
++  const bool position_changed =
++      sent_visual_properties_ &&
++      sent_visual_properties_->rect_in_local_root !=
++          pending_visual_properties.rect_in_local_root;
++  if (synchronized_props_changed || position_changed) {
+     host_->SynchronizeVisualProperties(pending_visual_properties,
+                                        last_is_visible_);
+     sent_visual_properties_ = pending_visual_properties;

@@ -20,7 +20,7 @@ node (Resolve-Path $Script).Path $dir.Replace('\', '/') $env:ORB_ARG
 # A dialog in front of the window takes the first request, so ask again until the browser ends.
 Set-Content "$dir\close.tmp" @'
 $p = Get-Process -Id ([int](Get-Content "$dir\pid.txt"))
-for ($k = 0; -not $p.HasExited -and $k -lt 8; $k++) { $null = [HiddenDesktop]::CloseWindows($p.Id); $null = $p.WaitForExit(3000) }
+for ($k = 0; -not $p.HasExited -and $k -lt 8; $k++) { $env:ORB_VISIBLE ? $p.CloseMainWindow() : [HiddenDesktop]::CloseWindows($p.Id) | Out-Null; $null = $p.WaitForExit(3000) }
 "ended $($p.HasExited)"
 '@
 Move-Item "$dir\close.tmp" "$dir\cmd.ps1"

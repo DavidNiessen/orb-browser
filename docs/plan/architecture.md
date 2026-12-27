@@ -61,7 +61,7 @@ The window is a web page inside the browser, as in [Vivaldi](https://vivaldi.com
 
 - **Framework.** Lit in the first prototype, because it is small and builds on web components, a standard that all engines support. It is built with Orb's own tools, not with Chromium's. The choice is confirmed by the feel test in Phase 0.
 - **State.** The core sends small changes, and the interface draws them. It never asks for the whole state after start.
-- **Motion.** Animations use only movement and opacity, which the graphics process can run without the interface's help. Page contents are placed by the engine's compositor, which receives the whole movement at once, so the sidebar and the page move in the same frame.
+- **Motion.** Animations use only movement and opacity, which the graphics process can run without the interface's help. Page contents are placed by the engine's compositor, which receives the whole movement at once, so the sidebar and the page move in the same frame. A page changes its size once, before or after the movement, and the window never waits for the page's next picture. The [feel test](roadmap.md#results-so-far) showed that both are needed.
 - **Security displays.** Site address, permission questions and warnings are drawn by a protected component. Themes can restyle it through a fixed list of values.
 - **Frosted glass** that shows the desktop depends on the operating system, and on Linux on the desktop environment. The solid fallback is designed first.
 - **Accessibility and languages.** Every part has a name, role and keyboard path, and every text can be translated from the first commit.

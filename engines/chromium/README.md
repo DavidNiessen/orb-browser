@@ -7,11 +7,12 @@ The only place in this repository for Chromium. Its source is not copied here: t
 | [`VERSION`](VERSION) | The Chromium version the patches are made for |
 | [`args/`](args/) | Build settings |
 | [`patches/`](patches/) | Orb's changes to Chromium's files, applied in the order of their numbers |
+| [`files/`](files/) | Files of Orb's own that are built together with Chromium, at the place where they are copied to |
 | [`experiments/`](experiments/) | Scripts that built and tested the browser for the [first experiments](../../docs/plan/roadmap.md#results-so-far) |
 
 ## State
 
-These are the changes behind the experiments 0.1 to 0.3, not a finished browser. They were built and tested on Windows only. **Do not use the result for daily browsing yet:** with Google's services removed, it has no warnings about dangerous sites, no lists of revoked certificates, and no updates for itself or its extensions. Orb's replacements are planned, not built.
+These are the changes behind the experiments 0.1 to 0.4, not a finished browser. They were built and tested on Windows only. **Do not use the result for daily browsing yet:** with Google's services removed, it has no warnings about dangerous sites, no lists of revoked certificates, and no updates for itself or its extensions. Orb's replacements are planned, not built.
 
 ## Patches
 
@@ -23,6 +24,15 @@ Each patch states why it exists, who looks after it, where it comes from and und
 | 0016 | Second barrier: the network layer stops requests to Google that the browser makes by itself and that are not on a short list |
 | 0019 | Bring back manifest v2 extensions |
 | 0020 | Switch off Google's built-in AI |
+| 0021 | Draw the window with Orb's own page, for the experiment "Feel" |
+| 0022 | Give the keyboard back to the window when a script moves the focus there |
+| 0023 | Keep the window moving while the page in it is busy |
+
+## The window
+
+[`files/`](files/) holds the window for the experiment "Feel": the sidebar, the command bar and the page area, as a web page in Chromium's experimental web window. It is a prototype to measure movements, not the later interface, which gets its place in `ui/`. Start the browser with `--enable-features=Webium,SurfaceEmbed` to see it. Without this switch, Chromium's own window opens.
+
+The font is [Instrument Sans](https://github.com/Instrument/instrument-sans), licensed under the [SIL Open Font License](files/chrome/browser/resources/webui_browser/orb/OFL.txt).
 
 ## Repeat the results
 
@@ -68,3 +78,15 @@ The original uBlock Origin is no longer in the store. Unpack its release for Chr
 $env:ORB_EXTRA = '--load-extension=C:\path\to\uBlock0.chromium'
 .\step.ps1 -App C:\orb-build\app -Name ublock -Script ublock.js
 ```
+
+### Feel
+
+```powershell
+node serve.js pages              # test pages, in a window of its own
+
+$env:ORB_EXTRA = '--enable-features=Webium,SurfaceEmbed'
+$env:ORB_VISIBLE = '1'           # frames only reach a real screen in its own pace
+.\step.ps1 -App C:\orb-build\app -Name frames -Script frames.js
+```
+
+It opens 22 tabs, with a deliberately heavy page in front, and runs every movement three times. Leave the PC alone meanwhile. The table shows how evenly the window's frames reached the screen. `ORB_TABS` and `ORB_ROUNDS` change the numbers.
