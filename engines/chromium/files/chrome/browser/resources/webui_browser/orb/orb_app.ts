@@ -136,10 +136,20 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
 
   override connectedCallback() {
     super.connectedCallback();
-    document.addEventListener('keydown', e => this.onKey_(e));
+    document.addEventListener('keydown', e => {
+      // Ctrl and Alt together are AltGr, which writes characters.
+      const ctrl = e.ctrlKey || e.metaKey;
+      if (!(ctrl && e.altKey) && this.shortcut_(e.key, ctrl, e.altKey)) {
+        e.preventDefault();
+      }
+    });
     this.dark_.addEventListener('change', () => this.applyLook_());
     const router = this.browser_.callbackRouter;
     router.setFocusToLocationBar.addListener(() => this.openCommand('here'));
+    router.onShortcut.addListener((code: number, ctrl: boolean) => {
+      const key = {38: 'ArrowUp', 40: 'ArrowDown'}[code];
+      this.shortcut_(key || String.fromCharCode(code), ctrl, !ctrl);
+    });
     router.onFullscreenModeChanged.addListener((on: boolean) => {
       this.root_.classList.toggle('full', on);
     });
@@ -170,6 +180,16 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
     ] as const) {
       tracker.startTracking(this.get_(selector), id);
     }
+    // A hint has done its work once its button is pressed.
+    this.root_.addEventListener('pointerdown', e => {
+      (e.target as Element).closest('.tip')?.classList.add('told');
+    });
+    this.root_.addEventListener('pointerout', e => {
+      const tip = (e.target as Element).closest('.tip');
+      if (tip && !tip.contains(e.relatedTarget as Node | null)) {
+        tip.classList.remove('told');
+      }
+    });
     this.get_('.pages').addEventListener('focusin', e => {
       if (e.target instanceof TabWebviewElement &&
           e.target.tabId !== this.active) {
@@ -330,11 +350,17 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
   }
 
   close(id: string) {
+    if (!this.webviews_.has(id)) {
+      return;
+    }
     const list = this.inSpace;
     const i = list.findIndex(t => t.id === id);
     if (id === this.active && !this.second && list.length > 1) {
       // The next tab is there at once, before the browser has closed this one.
       this.go((list[i + 1] || list[i - 1])!.id);
+    } else if (id === this.active && list.length === 1) {
+      this.active = '';
+      this.showPages_();
     }
     this.service_.closeNodes([id]);
   }
@@ -462,7 +488,10 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
       return;
     }
     this.tabs = this.tabs.map(t => t.id === tab.id ? tab : t);
-    if (tab.isActive && !this.switching_ && tab.id !== this.active) {
+    // After the last tab of a space is closed, the browser picks one from
+    // another space. The window stays in the empty space.
+    const stay = !this.active && this.spaceOf_.get(tab.id) !== this.space;
+    if (tab.isActive && !this.switching_ && !stay && tab.id !== this.active) {
       this.go(tab.id);
     }
   }
@@ -640,19 +669,17 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
 
   async toggleSplit() {
     if (this.second) {
-      const page = this.webviews_.get(
-          this.left_ === this.active ? this.second : this.active)!;
-      // The remaining page gets its full size below the leaving one.
-      this.active = this.left_;
-      this.second = '';
+      // The page in use stays and gets its full size below the leaving one.
+      const page = this.webviews_.get(this.second)!;
+      const way = this.second === this.left_ ? -1 : 1;
       const {left, width} = getComputedStyle(page);
-      this.go(this.active);
+      this.second = '';
       this.showPages_();
       page.style.left = left;
       page.style.width = width;
       page.classList.add('leaving');
       this.get_('.stage').classList.add('moving');
-      const done = await slide([{el: page, from: shiftOf(page), to: 900}], 220);
+      const done = await slide([{el: page, from: shiftOf(page), to: way * (page.offsetWidth + 40)}], 220);
       page.classList.remove('leaving');
       page.style.left = page.style.width = '';
       if (done) {
@@ -904,30 +931,31 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
     this.browser_.handler.openAppMenu();
   }
 
-  private onKey_(e: KeyboardEvent) {
-    const key = e.key.toLowerCase();
-    const ctrl = e.ctrlKey || e.metaKey;
+  private shortcut_(name: string, ctrl: boolean, alt: boolean): boolean {
+    const key = name.toLowerCase();
     const step = {arrowdown: 1, arrowup: -1}[key];
     if (key === 'escape' && (this.command || this.panel)) {
       this.command ? this.closeCommand() : this.togglePanel();
     } else if (ctrl && key === 'k') {
       this.command ? this.closeCommand() : this.openCommand('new');
+    } else if (ctrl && key === 't') {
+      this.openCommand('new');
     } else if (ctrl && key === 's') {
       this.toggleSidebar();
-    } else if (e.altKey && step) {
+    } else if (alt && step) {
       this.step(step);
-    } else if (e.altKey && key === 's') {
+    } else if (alt && key === 's') {
       this.toggleSplit();
-    } else if (e.altKey && key === 'w') {
+    } else if ((ctrl || alt) && key === 'w') {
       this.close(this.active);
-    } else if (e.altKey && key === 'c') {
+    } else if (alt && key === 'c') {
       this.togglePanel();
-    } else if (e.altKey && /^[1-3]$/.test(key)) {
+    } else if (alt && /^[1-3]$/.test(key)) {
       this.enter(Number(key) - 1);
     } else {
-      return;
+      return false;
     }
-    e.preventDefault();
+    return true;
   }
 
   private get root_(): HTMLElement {

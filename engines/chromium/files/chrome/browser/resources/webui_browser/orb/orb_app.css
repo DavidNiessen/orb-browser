@@ -367,6 +367,9 @@
  .tip:focus-visible::after { opacity: 1;
  transition-delay: .45s; }
 
+.tip.told::after { opacity: 0;
+ transition: none; }
+
 .foot { margin-top: auto;
  display: flex;
  align-items: center;

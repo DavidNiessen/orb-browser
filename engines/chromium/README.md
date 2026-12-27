@@ -25,6 +25,7 @@ Each patch states why it exists, who looks after it, where it comes from and und
 | 0019 | Bring back manifest v2 extensions |
 | 0020 | Switch off Google's built-in AI |
 | 0021 | Draw the window with Orb's own page, for the experiment "Feel" |
+| 0022 | Give the keyboard back to the window when a script moves the focus there |
 
 ## The window
 

@@ -102,6 +102,98 @@ index 9069a863f15b5b8b76370d52596e9af670c23b4b..0ede1df2c350b023f2cb8cd947975600
    goBack() {
      this.guestHandler.goBack();
    }
+diff --git a/chrome/browser/ui/webui_browser/browser.mojom b/chrome/browser/ui/webui_browser/browser.mojom
+index 7e0800ab6d0e1ceca02418e9edb59df211874235..8885a1ba40e76ad1da85948c363c85204c26e818 100644
+--- a/chrome/browser/ui/webui_browser/browser.mojom
++++ b/chrome/browser/ui/webui_browser/browser.mojom
+@@ -48,6 +48,10 @@ interface Page {
+   // `context` will be present only when `is_fullscreen` is true.
+   OnFullscreenModeChanged(bool is_fullscreen, FullscreenContext? context);
+ 
++  // One of the window's own shortcuts was pressed in a tab and the page there
++  // did not use it. `key_code` is a ui::KeyboardCode.
++  OnShortcut(int32 key_code, bool ctrl);
++
+   // Notifies the WebUI that the window's paint-as-active state has changed.
+   OnPaintAsActiveChanged(bool active);
+ };
+diff --git a/chrome/browser/ui/webui_browser/webui_browser_window.cc b/chrome/browser/ui/webui_browser/webui_browser_window.cc
+index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..77333a02ff497eeb89711b1fa300476c45e4f27a 100644
+--- a/chrome/browser/ui/webui_browser/webui_browser_window.cc
++++ b/chrome/browser/ui/webui_browser/webui_browser_window.cc
+@@ -67,6 +67,7 @@
+ #include "ui/base/interaction/element_tracker.h"
+ #include "ui/compositor/compositor.h"
+ #include "ui/content_accelerators/accelerator_util.h"
++#include "ui/events/keycodes/keyboard_codes.h"
+ #include "ui/views/controls/webview/webview.h"
+ #include "ui/views/interaction/element_tracker_views.h"
+ #include "ui/views/widget/widget.h"
+@@ -76,6 +77,26 @@ namespace {
+ 
+ const char* const kWebUIBrowserWindowKey = "__WEBUI_BROWSER_WINDOW__";
+ 
++// Shortcuts that belong to Orb's window. Its page handles them itself while it
++// has the focus, so this is only needed for keys that are pressed in a tab.
++bool IsWindowShortcut(const input::NativeWebKeyboardEvent& event) {
++  if (event.GetType() != blink::WebInputEvent::Type::kRawKeyDown) {
++    return false;
++  }
++  constexpr int kMask =
++      blink::WebInputEvent::kControlKey | blink::WebInputEvent::kAltKey |
++      blink::WebInputEvent::kShiftKey | blink::WebInputEvent::kMetaKey;
++  const int modifiers = event.GetModifiers() & kMask;
++  const int key = event.windows_key_code;
++  if (modifiers == blink::WebInputEvent::kControlKey) {
++    return key == ui::VKEY_K || key == ui::VKEY_S;
++  }
++  return modifiers == blink::WebInputEvent::kAltKey &&
++         (key == ui::VKEY_UP || key == ui::VKEY_DOWN || key == ui::VKEY_S ||
++          key == ui::VKEY_W || key == ui::VKEY_C ||
++          (key >= ui::VKEY_1 && key <= ui::VKEY_3));
++}
++
+ // Copied from chrome/browser/ui/views/frame/browser_widget.cc.
+ bool IsUsingLinuxSystemTheme(Profile* profile) {
+ #if BUILDFLAG(IS_LINUX)
+@@ -1062,6 +1083,22 @@ WebUIBrowserWindow::PreHandleKeyboardEvent(
+     return content::KeyboardEventProcessingResult::NOT_HANDLED;
+   }
+ 
++  // Opening and closing tabs belongs to the window: a new tab starts in its
++  // command bar, and it knows which tab comes next. No page may take these keys.
++  webui_browser::mojom::Page* page = GetWebUIBrowserUI()->page();
++  if (page &&
++      (accelerator == ui::Accelerator(ui::VKEY_T, ui::EF_CONTROL_DOWN) ||
++       accelerator == ui::Accelerator(ui::VKEY_W, ui::EF_CONTROL_DOWN))) {
++    page->OnShortcut(event.windows_key_code, /*ctrl=*/true);
++    return content::KeyboardEventProcessingResult::HANDLED;
++  }
++
++  // The window's own shortcuts: the page may use them first, see
++  // HandleKeyboardEvent().
++  if (IsWindowShortcut(event)) {
++    return content::KeyboardEventProcessingResult::NOT_HANDLED_IS_SHORTCUT;
++  }
++
+   int command_id;
+   if (!FindCommandIdForAccelerator(accelerator, &command_id)) {
+     return content::KeyboardEventProcessingResult::NOT_HANDLED;
+@@ -1088,7 +1125,13 @@ WebUIBrowserWindow::PreHandleKeyboardEvent(
+ #if !BUILDFLAG(IS_MAC)
+ bool WebUIBrowserWindow::HandleKeyboardEvent(
+     const input::NativeWebKeyboardEvent& event) {
+-  return false;
++  webui_browser::mojom::Page* page = GetWebUIBrowserUI()->page();
++  if (!page || !IsWindowShortcut(event)) {
++    return false;
++  }
++  page->OnShortcut(event.windows_key_code,
++                   event.GetModifiers() & blink::WebInputEvent::kControlKey);
++  return true;
+ }
+ 
+ views::NativeWidget* WebUIBrowserWindow::CreateNativeWidget() {
 diff --git a/ui/webui/resources/tools/build_webui.gni b/ui/webui/resources/tools/build_webui.gni
 index a540948cca3c88e9360357e216f4ec36df6cde88..9c306c77b11fcc255e33d8ac7fa60e9c81fe21f6 100644
 --- a/ui/webui/resources/tools/build_webui.gni

@@ -1,0 +1,60 @@
+From: DavidNiessen <68539499+DavidNiessen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 19:10:00 +0100
+Subject: [PATCH] Give the keyboard back to the window
+
+In the web window, every tab is an embedded page. When a script moved the focus
+from there to another element of the window, for example to the command bar, the
+embedded page kept the keyboard and the typed text went to the wrong place.
+
+Looked after by: DavidNiessen
+Origin: Orb
+Licence: MPL-2.0 for the added lines, Chromium's licence for the rest
+Could be offered to Chromium: Yes, it answers the open question in crbug.com/508638062.
+---
+diff --git a/components/surface_embed/browser/surface_embed_host.cc b/components/surface_embed/browser/surface_embed_host.cc
+index 7be39297fb77248f9a2995fd371026072af6bc47..defd3edaf087879e52750908d30b4cbfd01d6b73 100644
+--- a/components/surface_embed/browser/surface_embed_host.cc
++++ b/components/surface_embed/browser/surface_embed_host.cc
+@@ -201,8 +201,13 @@ void SurfaceEmbedHost::OnEmbedElementFocused(
+   }
+ 
+   if (!focused) {
+-    // TODO(crbug.com/508638062): the <embed> element in the parent frame lost
+-    // focus. Should we remove the page focus from the embedded page?
++    // Another element of the parent page has the focus now, so the keyboard
++    // belongs to the parent page. If only the page lost the focus, for example
++    // because the embedded page took it, there is nothing to do.
++    content::SurfaceEmbedConnector* connector = GetConnector();
++    if (connector && focus_type != blink::mojom::FocusType::kPage) {
++      connector->ClearFocusOnInnerWebContents();
++    }
+     return;
+   }
+ 
+diff --git a/content/browser/surface_embed/surface_embed_connector_impl.h b/content/browser/surface_embed/surface_embed_connector_impl.h
+index 3678dfc33ff54d112bc6498b3898e78fabc5aa82..6c54fd6f29721f13a0555ba5a251d498ef11bf29 100644
+--- a/content/browser/surface_embed/surface_embed_connector_impl.h
++++ b/content/browser/surface_embed/surface_embed_connector_impl.h
+@@ -162,7 +162,7 @@ class CONTENT_EXPORT SurfaceEmbedConnectorImpl
+   // WebContents.
+   FrameTree* GetFocusFrameTreeIfContainsFocus();
+   void SetFocusedFrameTree(FrameTree* frame_tree_to_focus);
+-  void ClearFocusOnInnerWebContents();
++  void ClearFocusOnInnerWebContents() override;
+ 
+   // Returns true if any WebContents in the parent chain has a pointer lock
+   // widget.
+diff --git a/content/public/browser/surface_embed_connector.h b/content/public/browser/surface_embed_connector.h
+index 45b087aefd1d0213b4f9a444923510e6a4ec029f..c8cbf064d0b88f5ec14c63f46089e9d2d3a9c44e 100644
+--- a/content/public/browser/surface_embed_connector.h
++++ b/content/public/browser/surface_embed_connector.h
+@@ -100,6 +100,9 @@ class CONTENT_EXPORT SurfaceEmbedConnector {
+                                             bool subtree_throttled,
+                                             bool display_locked) = 0;
+ 
++  // Gives the focus back to the root WebContents, if the child has it.
++  virtual void ClearFocusOnInnerWebContents() = 0;
++
+   // Gets the FrameSinkId of the child's view.
+   virtual const viz::FrameSinkId& GetFrameSinkId() const = 0;
+ 
