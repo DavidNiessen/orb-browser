@@ -52,6 +52,26 @@ Rounds 2 and 3 can change places. Phase 0 is finished, and the window (1.5) begi
 
 In parallel: basic GitHub files, application for protected video, checks of name and video patents, and refining the confirmed look.
 
+### Results so far
+
+**0.1 on Windows: passed on December 27, 2026.** Unchanged Chromium 156.0.8078.159, the current [Extended Stable](security-and-updates.md) version, compiles without changes. The finished browser starts, loads a local page and runs its scripts, with WebGL available. Linux and macOS follow in their rounds.
+
+Measured on a desktop computer with 8 cores, 16 threads, 64 GB of memory and an SSD. It was used for other things at the same time, and the build gave way to them. The processor time therefore says more than the duration: divided by 16, it gives the shortest time possible on this computer.
+
+| Build | Files compiled | Duration | Processor time | Most memory used |
+|---|---|---|---|---|
+| Everything | 47,700 | 6 hours 18 minutes, breaks not counted | 47.5 hours | 18 GB |
+| Nothing changed | 0 | 5 seconds | None | Under 1 GB |
+| One source file changed | 1 | 36 to 37 seconds, 3 runs | Under 1 minute | 6 GB |
+| A header used by 218 files changed | 218 | 4 to 11 minutes, 3 runs | 43 to 50 minutes | 18 GB |
+| A header used by 1,169 files changed | 1,169 | 27 minutes, 1 run | 2 hours 40 minutes | 16 GB |
+
+- **Storage:** 47 GB for the source with its tools and the finished build, of which the build is 21 GB.
+- **Settings:** optimized, few debug symbols, and divided into many libraries (`is_component_build`). This suits experiments, because a small change links only the libraries it touches. The largest link step, `chrome.dll`, took 12 seconds and 5.4 GB of memory.
+- **Not measured:** a version as it would be released. It is linked as a whole and optimized once more, which needs far more memory ([the largest open question](builds-in-ci.md#the-largest-open-question)).
+
+**What follows from this:** a full build fits into a night, and most tries in the next experiments take less than a minute to build. Orb's changes should stay in files of their own and leave widely used headers alone. That keeps these times short, and it also makes the move to a new Chromium version easier.
+
 ## Phase 1: Foundation
 
 | # | Work package | Depends on |
