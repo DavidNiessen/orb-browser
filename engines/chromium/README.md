@@ -12,7 +12,7 @@ The only place in this repository for Chromium. Its source is not copied here: t
 
 ## State
 
-These are the changes behind the experiments 0.1 to 0.3, not a finished browser. They were built and tested on Windows only. **Do not use the result for daily browsing yet:** with Google's services removed, it has no warnings about dangerous sites, no lists of revoked certificates, and no updates for itself or its extensions. Orb's replacements are planned, not built.
+These are the changes behind the experiments 0.1 to 0.4, not a finished browser. They were built and tested on Windows only. **Do not use the result for daily browsing yet:** with Google's services removed, it has no warnings about dangerous sites, no lists of revoked certificates, and no updates for itself or its extensions. Orb's replacements are planned, not built.
 
 ## Patches
 

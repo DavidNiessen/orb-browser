@@ -72,6 +72,18 @@ export function glideFrom(
   if (duration(ms) === 0) {
     return;
   }
+  // The old place is where it was on screen, even in the middle of a move.
+  for (const el of els.values()) {
+    for (const x of el.getAnimations()) {
+      if (x.id === 'glide') {
+        x.cancel();
+      }
+    }
+  }
+  // First read all places, then start all moves. Taking turns would lay out
+  // the list again for every element.
+  const now = new Map(
+      [...els].map(([id, el]) => [id, el.getBoundingClientRect()]));
   for (const [id, el] of els) {
     const a = old.get(id);
     if (!a) {
@@ -81,13 +93,7 @@ export function glideFrom(
       });
       continue;
     }
-    // The old place is where it was on screen, even in the middle of a move.
-    for (const x of el.getAnimations()) {
-      if (x.id === 'glide') {
-        x.cancel();
-      }
-    }
-    const b = el.getBoundingClientRect();
+    const b = now.get(id)!;
     const dx = a.left - b.left;
     const dy = a.top - b.top;
     if (dx || dy) {

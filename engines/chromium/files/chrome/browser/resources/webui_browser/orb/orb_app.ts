@@ -618,11 +618,14 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
   }
 
   // While the width changes, the page keeps one wide size and is only moved.
+  // The width is set on the sidebar alone: as a variable of the whole window,
+  // it would have every element styled anew with each step.
   resizeSidebar(e: PointerEvent) {
     const grip = e.currentTarget as HTMLElement;
     const sign = this.settings.right ? -1 : 1;
     const start = e.clientX;
     const {side} = this.settings;
+    const box = this.get_('.side');
     const pages = this.get_('.pages');
     const shade = this.get_('.shade');
     const stage = this.get_('.stage');
@@ -632,7 +635,7 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
     this.root_.classList.add('dragging');
     let width = side;
     const place = () => {
-      this.root_.style.setProperty('--side', width + 'px');
+      box.style.width = width + 'px';
       if (!this.settings.right) {
         pages.style.transform = shade.style.transform =
             `translateX(${width - SIDE_MIN}px)`;
@@ -647,10 +650,12 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
     grip.addEventListener('pointermove', move);
     grip.addEventListener('lostpointercapture', () => {
       grip.removeEventListener('pointermove', move);
+      this.root_.classList.remove('dragging');
+      this.root_.style.setProperty('--side', width + 'px');
+      box.style.width = '';
+      this.change({side: width});
       pages.style.transform = shade.style.transform = '';
       stage.classList.remove('moving');
-      this.root_.classList.remove('dragging');
-      this.change({side: width});
       this.setBeside_(this.docked_);
     }, {once: true});
   }
