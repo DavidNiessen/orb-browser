@@ -26,6 +26,7 @@ Each patch states why it exists, who looks after it, where it comes from and und
 | 0020 | Switch off Google's built-in AI |
 | 0021 | Draw the window with Orb's own page, for the experiment "Feel" |
 | 0022 | Give the keyboard back to the window when a script moves the focus there |
+| 0023 | Keep the window moving while the page in it is busy |
 
 ## The window
 
@@ -77,3 +78,15 @@ The original uBlock Origin is no longer in the store. Unpack its release for Chr
 $env:ORB_EXTRA = '--load-extension=C:\path\to\uBlock0.chromium'
 .\step.ps1 -App C:\orb-build\app -Name ublock -Script ublock.js
 ```
+
+### Feel
+
+```powershell
+node serve.js pages              # test pages, in a window of its own
+
+$env:ORB_EXTRA = '--enable-features=Webium,SurfaceEmbed'
+$env:ORB_VISIBLE = '1'           # frames only reach a real screen in its own pace
+.\step.ps1 -App C:\orb-build\app -Name frames -Script frames.js
+```
+
+It opens 22 tabs, with a deliberately heavy page in front, and runs every movement three times. Leave the PC alone meanwhile. The table shows how evenly the window's frames reached the screen. `ORB_TABS` and `ORB_ROUNDS` change the numbers.

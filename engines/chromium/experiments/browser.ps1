@@ -1,6 +1,8 @@
 # Starts the changed browser for a test, muted and on an invisible desktop, with
 # the second barrier on and a profile of its own in <Out>\<Name>.
-# $env:ORB_EXTRA adds switches. DevTools' protocol listens on port 9334.
+# $env:ORB_EXTRA adds switches. With $env:ORB_VISIBLE the window appears on the
+# normal desktop, because Windows only shows frames in its real pace there.
+# DevTools' protocol listens on port 9334.
 param([Parameter(Mandatory)] [string] $App, [Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [string] $Out, [string] $Url = 'about:blank')
 . "$PSScriptRoot\env.ps1"
 . "$PSScriptRoot\hidden-desktop.ps1"
@@ -19,7 +21,8 @@ $switches = @(
     '--remote-debugging-port=9334', '--enable-unsafe-extension-debugging', '--enable-logging'
     "--log-net-log=$dir\netlog.json", "--user-data-dir=$dir\profile", $env:ORB_EXTRA, $Url
 ) -join ' '
-$id = [HiddenDesktop]::Start((Resolve-Path "$App\chrome.exe").Path, $switches)
+$exe = (Resolve-Path "$App\chrome.exe").Path
+$id = $env:ORB_VISIBLE ? (Start-Process $exe $switches -PassThru).Id : [HiddenDesktop]::Start($exe, $switches)
 "$id" | Set-Content "$dir\pid.txt"
 # This process keeps the invisible desktop open. Commands arrive as files.
 Add-Type -TypeDefinition @'
