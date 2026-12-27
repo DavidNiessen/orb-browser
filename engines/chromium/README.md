@@ -27,6 +27,7 @@ Each patch states why it exists, who looks after it, where it comes from and und
 | 0021 | Draw the window with Orb's own page, for the experiment "Feel" |
 | 0022 | Give the keyboard back to the window when a script moves the focus there |
 | 0023 | Keep the window moving while the page in it is busy |
+| 0024 | Do not lose keys that are pressed while the window opens |
 
 ## The window
 
@@ -90,3 +91,14 @@ $env:ORB_VISIBLE = '1'           # frames only reach a real screen in its own pa
 ```
 
 It opens 22 tabs, with a deliberately heavy page in front, and runs every movement three times. Leave the PC alone meanwhile. The table shows how evenly the window's frames reached the screen. `ORB_TABS` and `ORB_ROUNDS` change the numbers.
+
+### Start
+
+```powershell
+.\start.ps1 -Out C:\orb-build\start -Sets @{
+    chromium = @{ App = 'C:\orb-build\app'; Extra = '' }
+    orb      = @{ App = 'C:\orb-build\app'; Extra = '--enable-features=Webium,SurfaceEmbed,WebUIBundledCodeCache' }
+}
+```
+
+It starts both windows in turn, on an invisible desktop, with a profile that has been used before. From the moment a window appears, it types a digit into it every 10 ms. The digits end up in the address of a search, which shows how many of them arrived. The network is cut off meanwhile. `-Tabs 100` brings back 100 saved tabs at every start. The test build is split into hundreds of files, which makes it start much later than a finished browser: compare its two windows with each other, not with an installed browser.

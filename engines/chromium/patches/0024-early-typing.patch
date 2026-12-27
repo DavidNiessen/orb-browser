@@ -1,0 +1,29 @@
+From: DavidNiessen <68539499+DavidNiessen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 20:50:00 +0100
+Subject: [PATCH] Do not lose keys while a window opens
+
+A window can appear before the process of its page has started. Chromium drops
+the keys pressed until then. Now the window still hears of them, so that Orb can
+keep them and hand them to the command bar.
+
+Looked after by: DavidNiessen
+Origin: Orb
+Licence: MPL-2.0 for the added lines, Chromium's licence for the rest
+Could be offered to Chromium: Yes, for windows that are made of a web page.
+---
+diff --git a/content/browser/renderer_host/render_widget_host_impl.cc b/content/browser/renderer_host/render_widget_host_impl.cc
+index 9de879b2ecae3a2160d820f33d4094822bf3ee37..31217d52b6b9bd453f320243825d4f6831c4799e 100644
+--- a/content/browser/renderer_host/render_widget_host_impl.cc
++++ b/content/browser/renderer_host/render_widget_host_impl.cc
+@@ -1859,6 +1859,11 @@ void RenderWidgetHostImpl::ForwardKeyboardEventWithCommands(
+   }
+ 
+   if (!GetProcess()->IsInitializedAndNotDead()) {
++    // A window can appear before the process of its page has started. Its
++    // delegate still learns about the keys, so that it can keep them.
++    if (delegate_ && !key_event.skip_if_unhandled) {
++      delegate_->PreHandleKeyboardEvent(key_event);
++    }
+     return;
+   }
+ 

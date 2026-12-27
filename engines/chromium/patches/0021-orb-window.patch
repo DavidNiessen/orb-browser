@@ -11,8 +11,20 @@ Origin: Orb
 Licence: MPL-2.0 for the added lines, Chromium's licence for the rest
 Could be offered to Chromium: Only the font format in build_webui.gni.
 ---
+diff --git a/chrome/browser/resources/BUILD.gn b/chrome/browser/resources/BUILD.gn
+index 5ded1d6276081cbafba60e1351609884dc19c42b..dca96d4f5921776ce306a1bf73c9c6f1386f8723 100644
+--- a/chrome/browser/resources/BUILD.gn
++++ b/chrome/browser/resources/BUILD.gn
+@@ -238,6 +238,7 @@ if (enable_webui_generate_code_cache) {
+       "side_panel/reading_list:code_cache_resources",
+       "side_panel/shared:code_cache_resources",
+       "side_panel/tabs_from_other_devices:code_cache_resources",
++      "webui_browser:code_cache_resources",
+       "webui_toolbar:code_cache_resources",
+     ]
+   }
 diff --git a/chrome/browser/resources/webui_browser/BUILD.gn b/chrome/browser/resources/webui_browser/BUILD.gn
-index 8b36341119b51c8a7e8a0227fe17b7207a66e8d7..544b6735fb3fa805385090decf31a067defe72b2 100644
+index 8b36341119b51c8a7e8a0227fe17b7207a66e8d7..a388e03800da992e6b8f2cc05671c8d9dd484d0b 100644
 --- a/chrome/browser/resources/webui_browser/BUILD.gn
 +++ b/chrome/browser/resources/webui_browser/BUILD.gn
 @@ -9,7 +9,10 @@ assert(!is_android)
@@ -45,6 +57,30 @@ index 8b36341119b51c8a7e8a0227fe17b7207a66e8d7..544b6735fb3fa805385090decf31a067
      "side_panel.css",
      "tab_strip/tab.css",
      "tab_strip/tab_group.css",
+@@ -89,6 +96,23 @@ build_webui("build") {
+ 
+   webui_context_type = "trusted"
+ 
++  # The window is the first thing people see, so its page is one small file that
++  # is compiled in advance.
++  optimize = optimize_webui
++  generate_code_cache = enable_webui_generate_code_cache
++  if (optimize) {
++    optimize_webui_host = "webui-browser"
++    optimize_webui_in_files = [ "webui_browser.js" ]
++    optimize_webui_external_paths = [
++      "/tab_strip_api|" + rebase_path(
++              "$root_gen_dir/components/browser_apis/tab_strip/resources/tsc",
++              root_build_dir),
++      "/shared|" + rebase_path(
++              "$root_gen_dir/chrome/browser/resources/webui_toolbar_shared/tsc",
++              root_build_dir),
++    ]
++  }
++
+   ts_definitions = [ "chrome_browser.d.ts" ]
+ 
+   ts_deps = [
 diff --git a/chrome/browser/resources/webui_browser/webui_browser.html b/chrome/browser/resources/webui_browser/webui_browser.html
 index ee0269e0ba709ed3c7bf05e4b671c0e687160f89..cc499bed8156c151282605af4fbd8a7336b3bc3e 100644
 --- a/chrome/browser/resources/webui_browser/webui_browser.html
@@ -87,10 +123,38 @@ index 4e1db67f9fe07011166d2f96a2d54ea71378a9ea..2baeaeafe8ab36daadff215a32648f87
 -import './app.js';
 +import './orb/orb_app.js';
 diff --git a/chrome/browser/resources/webui_browser/webview.ts b/chrome/browser/resources/webui_browser/webview.ts
-index 9069a863f15b5b8b76370d52596e9af670c23b4b..0ede1df2c350b023f2cb8cd94797560069621f36 100644
+index 9069a863f15b5b8b76370d52596e9af670c23b4b..f2f8464b079980b61da44362c4cc258306e9b44b 100644
 --- a/chrome/browser/resources/webui_browser/webview.ts
 +++ b/chrome/browser/resources/webui_browser/webview.ts
-@@ -153,6 +153,11 @@ export class TabWebviewElement extends WebviewElement {
+@@ -101,6 +101,8 @@ export class TabWebviewElement extends WebviewElement {
+   }
+ 
+   tabId: string;
++  // Whether the page may take the focus, for example not from an open dialog.
++  mayFocus: () => boolean = () => true;
+   private guestHandler: GuestHandlerRemote = new GuestHandlerRemote();
+ 
+   constructor(tabId: string) {
+@@ -114,7 +116,7 @@ export class TabWebviewElement extends WebviewElement {
+       this.classList.add('active');
+       const content = this.shadowRoot.querySelector<HTMLElement>('.content');
+       // The .content element might not be available during browser startup.
+-      if (content) {
++      if (content && this.mayFocus()) {
+         content.focus();
+       }
+     } else {
+@@ -125,7 +127,8 @@ export class TabWebviewElement extends WebviewElement {
+   override updated(changedProperties: PropertyValues<this>) {
+     super.updated(changedProperties);
+     // Focus the content element when guestId is set and the tab is active.
+-    if (this.classList.contains('active') && changedProperties.has('guestId')) {
++    if (this.classList.contains('active') && changedProperties.has('guestId') &&
++        this.mayFocus()) {
+       const content = this.shadowRoot.querySelector<HTMLElement>('.content');
+       if (content) {
+         content.focus();
+@@ -153,6 +156,11 @@ export class TabWebviewElement extends WebviewElement {
          });
    }
  
@@ -102,8 +166,32 @@ index 9069a863f15b5b8b76370d52596e9af670c23b4b..0ede1df2c350b023f2cb8cd947975600
    goBack() {
      this.guestHandler.goBack();
    }
+diff --git a/chrome/browser/ui/webui/util/webui_util_desktop.cc b/chrome/browser/ui/webui/util/webui_util_desktop.cc
+index 1eaf6b8cd2e1a8ca67d0cfd1ac696e0319b8c75c..434b0c86b8050150b202ec689c68eb31d4e78404 100644
+--- a/chrome/browser/ui/webui/util/webui_util_desktop.cc
++++ b/chrome/browser/ui/webui/util/webui_util_desktop.cc
+@@ -30,6 +30,7 @@
+ #include "chrome/grit/side_panel_reading_list_code_cache_resources_map.h"
+ #include "chrome/grit/side_panel_shared_code_cache_resources_map.h"
+ #include "chrome/grit/side_panel_tabs_from_other_devices_code_cache_resources_map.h"
++#include "chrome/grit/webui_browser_code_cache_resources_map.h"
+ #include "chrome/grit/webui_toolbar_code_cache_resources_map.h"
+ #include "content/public/common/content_features.h"
+ #include "ui/webui/resources/grit/webui_code_cache_resources_map.h"
+@@ -255,6 +256,11 @@ base::flat_map<GURL, int> GetWebUIResourceUrlToCodeCacheMap() {
+           url_to_code_cache_pairs);
+     }
+ 
++    // chrome://webui-browser
++    AppendWebUIResourceURLToCodeCachePairs(
++        content::kChromeUIScheme, chrome::kChromeUIWebuiBrowserHost,
++        kWebuiBrowserCodeCacheResources, url_to_code_cache_pairs);
++
+     // chrome://webui_toolbar.top-chrome
+     if (features::IsWebUIToolbarEnabled() ||
+         base::FeatureList::IsEnabled(
 diff --git a/chrome/browser/ui/webui_browser/browser.mojom b/chrome/browser/ui/webui_browser/browser.mojom
-index 7e0800ab6d0e1ceca02418e9edb59df211874235..8885a1ba40e76ad1da85948c363c85204c26e818 100644
+index 7e0800ab6d0e1ceca02418e9edb59df211874235..fe33385b3367dda896b1688c85e4cf6af85beac0 100644
 --- a/chrome/browser/ui/webui_browser/browser.mojom
 +++ b/chrome/browser/ui/webui_browser/browser.mojom
 @@ -48,6 +48,10 @@ interface Page {
@@ -117,11 +205,70 @@ index 7e0800ab6d0e1ceca02418e9edb59df211874235..8885a1ba40e76ad1da85948c363c8520
    // Notifies the WebUI that the window's paint-as-active state has changed.
    OnPaintAsActiveChanged(bool active);
  };
+@@ -93,6 +97,11 @@ interface PageHandler {
+ 
+   // How far to offset tab strip to avoid overlapping with the caption buttons.
+   GetTabStripInset() => (int32 width);
++
++  // Returns what was typed since the window appeared or since the last call.
++  // "\n" stands for the Enter key. Once the page is `ready` to get keys itself,
++  // an empty answer means that they now go to whatever has the focus.
++  TakeTypedText(bool ready) => (string text);
+ };
+ 
+ // These are all the different icons that can be displayed in the chip next to
+diff --git a/chrome/browser/ui/webui_browser/webui_browser_page_handler.cc b/chrome/browser/ui/webui_browser/webui_browser_page_handler.cc
+index eb59477933a77209c02487c63c624d2cbf47da78..7167a58363a768365298f8dd3f273625c8074307 100644
+--- a/chrome/browser/ui/webui_browser/webui_browser_page_handler.cc
++++ b/chrome/browser/ui/webui_browser/webui_browser_page_handler.cc
+@@ -8,6 +8,7 @@
+ #include "base/functional/callback_helpers.h"
+ #include "base/logging.h"
+ #include "base/notimplemented.h"
++#include "base/strings/utf_string_conversions.h"
+ #if BUILDFLAG(IS_MAC)
+ #include "base/mac/mac_util.h"
+ #endif
+@@ -334,6 +335,13 @@ void WebUIBrowserPageHandler::GetTabStripInset(
+   std::move(callback).Run(GetTabStripInsetWidth());
+ }
+ 
++void WebUIBrowserPageHandler::TakeTypedText(bool ready,
++                                            TakeTypedTextCallback callback) {
++  WebUIBrowserWindow* window = GetBrowserWindow();
++  std::move(callback).Run(
++      window ? base::UTF16ToUTF8(window->TakeTypedText(ready)) : std::string());
++}
++
+ WebUIBrowserPageHandler::WebUIBrowserPageHandler(
+     content::RenderFrameHost& render_frame_host,
+     mojo::PendingReceiver<webui_browser::mojom::PageHandler> receiver,
+diff --git a/chrome/browser/ui/webui_browser/webui_browser_page_handler.h b/chrome/browser/ui/webui_browser/webui_browser_page_handler.h
+index 41a892307a449f4f1d01792fce83504d6ea818cc..9eeb49b2f2b36808afafcb406643d21062ae411f 100644
+--- a/chrome/browser/ui/webui_browser/webui_browser_page_handler.h
++++ b/chrome/browser/ui/webui_browser/webui_browser_page_handler.h
+@@ -56,6 +56,7 @@ class WebUIBrowserPageHandler
+   void Close() override;
+   void ShowBackForwardMenu(bool is_back) override;
+   void GetTabStripInset(GetTabStripInsetCallback callback) override;
++  void TakeTypedText(bool ready, TakeTypedTextCallback callback) override;
+ 
+   static int GetTabStripInsetWidth();
+ 
 diff --git a/chrome/browser/ui/webui_browser/webui_browser_window.cc b/chrome/browser/ui/webui_browser/webui_browser_window.cc
-index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..77333a02ff497eeb89711b1fa300476c45e4f27a 100644
+index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..1f8396cb3d6a45ab39e28530eee93b4ab8cb126d 100644
 --- a/chrome/browser/ui/webui_browser/webui_browser_window.cc
 +++ b/chrome/browser/ui/webui_browser/webui_browser_window.cc
-@@ -67,6 +67,7 @@
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/ui/webui_browser/webui_browser_window.h"
+ 
++#include <utility>
++
+ #include "base/check.h"
+ #include "base/feature_list.h"
+ #include "base/notimplemented.h"
+@@ -67,6 +69,7 @@
  #include "ui/base/interaction/element_tracker.h"
  #include "ui/compositor/compositor.h"
  #include "ui/content_accelerators/accelerator_util.h"
@@ -129,7 +276,7 @@ index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..77333a02ff497eeb89711b1fa300476c
  #include "ui/views/controls/webview/webview.h"
  #include "ui/views/interaction/element_tracker_views.h"
  #include "ui/views/widget/widget.h"
-@@ -76,6 +77,26 @@ namespace {
+@@ -76,6 +79,26 @@ namespace {
  
  const char* const kWebUIBrowserWindowKey = "__WEBUI_BROWSER_WINDOW__";
  
@@ -156,7 +303,18 @@ index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..77333a02ff497eeb89711b1fa300476c
  // Copied from chrome/browser/ui/views/frame/browser_widget.cc.
  bool IsUsingLinuxSystemTheme(Profile* profile) {
  #if BUILDFLAG(IS_LINUX)
-@@ -1062,6 +1083,22 @@ WebUIBrowserWindow::PreHandleKeyboardEvent(
+@@ -1034,6 +1057,10 @@ void WebUIBrowserWindow::HandleDragEnded() {
+ content::KeyboardEventProcessingResult
+ WebUIBrowserWindow::PreHandleKeyboardEvent(
+     const input::NativeWebKeyboardEvent& event) {
++  if (CollectTypedText(event)) {
++    return content::KeyboardEventProcessingResult::HANDLED;
++  }
++
+   if ((event.GetType() != blink::WebInputEvent::Type::kRawKeyDown) &&
+       (event.GetType() != blink::WebInputEvent::Type::kKeyUp)) {
+     return content::KeyboardEventProcessingResult::NOT_HANDLED;
+@@ -1062,6 +1089,22 @@ WebUIBrowserWindow::PreHandleKeyboardEvent(
      return content::KeyboardEventProcessingResult::NOT_HANDLED;
    }
  
@@ -179,7 +337,60 @@ index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..77333a02ff497eeb89711b1fa300476c
    int command_id;
    if (!FindCommandIdForAccelerator(accelerator, &command_id)) {
      return content::KeyboardEventProcessingResult::NOT_HANDLED;
-@@ -1088,7 +1125,13 @@ WebUIBrowserWindow::PreHandleKeyboardEvent(
+@@ -1084,11 +1127,66 @@ WebUIBrowserWindow::PreHandleKeyboardEvent(
+   return content::KeyboardEventProcessingResult::NOT_HANDLED_IS_SHORTCUT;
+ }
+ 
++bool WebUIBrowserWindow::CollectTypedText(
++    const input::NativeWebKeyboardEvent& event) {
++  // More than anybody types while a window opens.
++  constexpr size_t kMaxLength = 1000;
++  if (!typed_text_) {
++    return false;
++  }
++  const int modifiers = event.GetModifiers();
++  const bool ctrl = modifiers & blink::WebInputEvent::kControlKey;
++  const bool alt = modifiers & blink::WebInputEvent::kAltKey;
++  if (event.GetType() == blink::WebInputEvent::Type::kRawKeyDown && !ctrl &&
++      !alt) {
++    if (event.windows_key_code == ui::VKEY_BACK) {
++      if (!typed_text_->empty()) {
++        typed_text_->pop_back();
++      }
++      return true;
++    }
++    if (event.windows_key_code == ui::VKEY_RETURN) {
++      typed_text_->push_back(u'\n');
++      return true;
++    }
++  }
++  // Ctrl and Alt together are AltGr, which writes characters.
++  if (event.GetType() != blink::WebInputEvent::Type::kChar || ctrl != alt) {
++    return false;
++  }
++  for (char16_t c : event.text) {
++    if (c == 0) {
++      break;
++    }
++    if (c >= u' ' && typed_text_->size() < kMaxLength) {
++      typed_text_->push_back(c);
++    }
++  }
++  return true;
++}
++
++std::u16string WebUIBrowserWindow::TakeTypedText(bool ready) {
++  std::u16string text = std::move(typed_text_).value_or(std::u16string());
++  if (typed_text_) {
++    typed_text_->clear();
++  }
++  if (ready && text.empty()) {
++    typed_text_.reset();
++  }
++  return text;
++}
++
+ // These functions have Mac implementations in webui_browser_window_mac.mm.
  #if !BUILDFLAG(IS_MAC)
  bool WebUIBrowserWindow::HandleKeyboardEvent(
      const input::NativeWebKeyboardEvent& event) {
@@ -194,6 +405,79 @@ index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..77333a02ff497eeb89711b1fa300476c
  }
  
  views::NativeWidget* WebUIBrowserWindow::CreateNativeWidget() {
+diff --git a/chrome/browser/ui/webui_browser/webui_browser_window.h b/chrome/browser/ui/webui_browser/webui_browser_window.h
+index b7120f4f734f6fbb32d8fd4a4e830ba6c94aaf91..4ae3e1ab8e5db7ffafab082dc939d36500d7049e 100644
+--- a/chrome/browser/ui/webui_browser/webui_browser_window.h
++++ b/chrome/browser/ui/webui_browser/webui_browser_window.h
+@@ -6,6 +6,8 @@
+ #define CHROME_BROWSER_UI_WEBUI_BROWSER_WEBUI_BROWSER_WINDOW_H_
+ 
+ #include <memory>
++#include <optional>
++#include <string>
+ 
+ #include "base/callback_list.h"
+ #include "base/memory/raw_ptr.h"
+@@ -232,6 +234,11 @@ class WebUIBrowserWindow : public BrowserWindow,
+ 
+   gfx::Rect GetContentsBoundsInScreen() const;
+ 
++  // Returns the keys that were typed before the window's page could take them.
++  // Once the page is `ready` to get keys itself, an empty answer ends the
++  // collecting.
++  std::u16string TakeTypedText(bool ready);
++
+  protected:
+   // BrowserWindow:
+   void DeleteBrowserWindow() final;
+@@ -280,12 +287,19 @@ class WebUIBrowserWindow : public BrowserWindow,
+ 
+   void EnsureActiveTabHasNonZeroSize();
+ 
++  // Keeps `event` for TakeTypedText() if it writes a character. Returns
++  // whether it did.
++  bool CollectTypedText(const input::NativeWebKeyboardEvent& event);
++
+   void OnWindowCloseRequested(views::Widget::ClosedReason close_reason);
+ 
+   bool IsContentsElementReady() const;
+ 
+   void OnContentsElementShown(ui::TrackedElement* element);
+ 
++  // What was typed since the window appeared, while its page is still loading.
++  std::optional<std::u16string> typed_text_ = std::u16string();
++
+   std::optional<gfx::Size> deferred_contents_size_;
+   ui::ElementTracker::Subscription contents_element_shown_subscription_;
+ 
+diff --git a/chrome/chrome_paks.gni b/chrome/chrome_paks.gni
+index 12a5e53584f9f30117ba8e3e1c444974862dbd09..ec1a5b9a647e78b4d9b8c605d2bd2a0d3f2826b6 100644
+--- a/chrome/chrome_paks.gni
++++ b/chrome/chrome_paks.gni
+@@ -612,6 +612,7 @@ template("chrome_extra_paks") {
+         "$root_gen_dir/chrome/side_panel_reading_list_code_cache_resources.pak",
+         "$root_gen_dir/chrome/side_panel_shared_code_cache_resources.pak",
+         "$root_gen_dir/chrome/side_panel_tabs_from_other_devices_code_cache_resources.pak",
++        "$root_gen_dir/chrome/webui_browser_code_cache_resources.pak",
+         "$root_gen_dir/chrome/webui_toolbar_code_cache_resources.pak",
+         "$root_gen_dir/ui/webui/resources/webui_code_cache_resources.pak",
+       ]
+diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
+index 8749c14d44f1b32abd54c21a87087f958680167d..d9a3b0bf00ce2778ed55f5a372d560228a0216eb 100644
+--- a/tools/gritsettings/resource_ids.spec
++++ b/tools/gritsettings/resource_ids.spec
+@@ -1799,6 +1799,11 @@
+     "includes": [10140],
+   },
+ 
++  "<(SHARED_INTERMEDIATE_DIR)/chrome/browser/resources/webui_browser/code_cache_resources.grd": {
++    "META": {"sizes": {"includes": [10]}},
++    "includes": [10150],
++  },
++
+   "<(SHARED_INTERMEDIATE_DIR)/THIS_IS_A_PLACEHOLDER.grd": {
+     "META": {"sizes": {"includes": [800]}},
+     "includes": [12000],
 diff --git a/ui/webui/resources/tools/build_webui.gni b/ui/webui/resources/tools/build_webui.gni
 index a540948cca3c88e9360357e216f4ec36df6cde88..9c306c77b11fcc255e33d8ac7fa60e9c81fe21f6 100644
 --- a/ui/webui/resources/tools/build_webui.gni

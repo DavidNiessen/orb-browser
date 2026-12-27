@@ -70,6 +70,8 @@ const SIDE_MAX = 380;
 // Space around and between the sidebar and the page.
 const GAP = 10;
 const SLIDE_MS = 240;
+// Pages with nothing on them. The command bar opens in front of these.
+const EMPTY = /^(about:blank|chrome:\/\/(newtab|new-tab-page)\/?)$/;
 
 export class OrbAppElement extends CrLitElement implements TabStripObserver {
   static get is() {
@@ -134,6 +136,9 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
   private switching_: number = 0;
   private places_: Map<string, DOMRect>|null = null;
   private card_: boolean = false;
+  // Whether the command bar holds what was typed while the window opened.
+  private typed_: boolean = false;
+  private tabsLoaded_: Promise<void> = Promise.resolve();
   private dark_ = matchMedia('(prefers-color-scheme: dark)');
   private service_ = TabStripService.getRemote();
   private observation_ = new TabStripObservation(this);
@@ -203,7 +208,8 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
         this.go(e.target.tabId);
       }
     });
-    this.loadTabs_();
+    this.tabsLoaded_ = this.loadTabs_();
+    this.takeTyping_();
   }
 
   override updated(changed: PropertyValues<this>) {
@@ -225,7 +231,9 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
     if (all.has('command') && this.command) {
       const input = this.get_<HTMLInputElement>('.cmd input');
       input.focus();
-      input.select();
+      if (!this.typed_) {
+        input.select();
+      }
     }
     if (all.has('choice') && this.command) {
       this.get_('.row[aria-selected=true]', true)
@@ -445,6 +453,47 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
     this.active = (found.find(t => t.isActive) || found[0])?.id || '';
     this.lastIn_[0] = this.active;
     this.showPages_();
+    if (!this.command && EMPTY.test(this.current?.url || '')) {
+      this.openCommand('here');
+    }
+  }
+
+  // The browser keeps what is typed while the window opens. It goes into the
+  // command bar. Chromium drops keys until a page has drawn its first picture,
+  // so the bar gets them itself only after that.
+  private async takeTyping_() {
+    let painted = false;
+    new PerformanceObserver((_, observer) => {
+      painted = true;
+      observer.disconnect();
+    }).observe({type: 'paint', buffered: true});
+    for (;;) {
+      const ready = painted;
+      const {text} = await this.browser_.handler.takeTypedText(ready);
+      if (!text) {
+        if (ready) {
+          this.typed_ = false;
+          return;
+        }
+        await new Promise(requestAnimationFrame);
+        continue;
+      }
+      if (!this.command) {
+        this.typed_ = true;
+        this.openCommand('here');
+        this.query = '';
+      }
+      const end = text.indexOf('\n');
+      this.query += end < 0 ? text : text.slice(0, end);
+      await this.updateComplete;
+      if (end >= 0) {
+        await this.tabsLoaded_;
+        const row = this.results[this.choice];
+        if (row) {
+          this.run(row);
+        }
+      }
+    }
   }
 
   private add_(tab: Tab, index: number = this.tabs.length) {
@@ -452,6 +501,7 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
       return;
     }
     const page = new TabWebviewElement(tab.id);
+    page.mayFocus = () => !this.command;
     this.webviews_.set(tab.id, page);
     this.spaceOf_.set(tab.id, this.space);
     this.get_('.pages').appendChild(page);
