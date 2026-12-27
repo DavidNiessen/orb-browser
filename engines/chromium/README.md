@@ -1,0 +1,70 @@
+# Chromium
+
+The only place in this repository for Chromium. Its source is not copied here: the pinned version is downloaded, and Orb's changes are applied to it.
+
+| Path | Content |
+|---|---|
+| [`VERSION`](VERSION) | The Chromium version the patches are made for |
+| [`args/`](args/) | Build settings |
+| [`patches/`](patches/) | Orb's changes to Chromium's files, applied in the order of their numbers |
+| [`experiments/`](experiments/) | Scripts that built and tested the browser for the [first experiments](../../docs/plan/roadmap.md#results-so-far) |
+
+## State
+
+These are the changes behind the experiments 0.1 to 0.3, not a finished browser. They were built and tested on Windows only. **Do not use the result for daily browsing yet:** with Google's services removed, it has no warnings about dangerous sites, no lists of revoked certificates, and no updates for itself or its extensions. Orb's replacements are planned, not built.
+
+## Patches
+
+Each patch states why it exists, who looks after it, where it comes from and under which licence, and whether it could be offered to Chromium. Nine of them are based on [ungoogled-chromium](https://github.com/ungoogled-software/ungoogled-chromium). The licences are in [`NOTICE`](../../NOTICE).
+
+| Patches | What they do |
+|---|---|
+| 0001 to 0015, 0017, 0018 | Remove the browser's own connections to Google, one function at a time |
+| 0016 | Second barrier: the network layer stops requests to Google that the browser makes by itself and that are not on a short list |
+| 0019 | Bring back manifest v2 extensions |
+| 0020 | Switch off Google's built-in AI |
+
+## Repeat the results
+
+The scripts are for Windows. They are replaced by one tool for all systems in [phase 1](../../docs/plan/roadmap.md#phase-1-foundation).
+
+**Needed:** Git, Node.js 24, PowerShell 7, Visual Studio Build Tools 2026 with C++, MFC and ATL, and the Windows SDK 10.0.28000 with its debugging tools. Plan 50 GB of storage, and a night for the first build.
+
+Everything large goes to `C:\orb-build`, or to the folder in the environment variable `ORB_BUILD`. The scripts change no settings of the system or of Git. Each step can be started again after an interruption.
+
+```powershell
+cd engines/chromium/experiments
+.\fetch.ps1                      # Chromium's source and tools
+.\patch.ps1                      # Orb's patches, on a new branch
+.\build.ps1 prepare              # build settings
+.\build.ps1 full                 # the first build
+.\copy-app.ps1 C:\orb-build\app  # a copy to test, without the build files
+```
+
+Later changes to the source are built with `.\build.ps1 change`.
+
+### Silence
+
+```powershell
+.\silence.ps1 -Name hour -App C:\orb-build\app -Minutes 60 -Extra '--enable-features=OrbReportOnly'
+```
+
+It starts two copies with new profiles, muted and on an invisible desktop, and leaves them alone. One writes down its own connections, the other has to use a recorder outside the browser. At the end both open a website, which proves that the recorders work. The results are in `C:\orb-build\silence\hour`.
+
+### Extensions
+
+```powershell
+node serve.js pages              # test pages, in a window of its own
+
+$env:ORB_ARG = 'eimadpbcbfnmbkopoojfekhnkhdbieeh:dark'
+.\step.ps1 -App C:\orb-build\app -Name dark-reader -Script ext-test.js
+```
+
+The first part of `ORB_ARG` is the extension's identifier in the Chrome Web Store, the second the test in [`ext-cases.js`](experiments/ext-cases.js). The script presses the store's own install button. Some tests depend on websites and on the extension's current version, so they can need changes later.
+
+The original uBlock Origin is no longer in the store. Unpack its release for Chromium and load it from there:
+
+```powershell
+$env:ORB_EXTRA = '--load-extension=C:\path\to\uBlock0.chromium'
+.\step.ps1 -App C:\orb-build\app -Name ublock -Script ublock.js
+```

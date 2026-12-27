@@ -54,6 +54,8 @@ In parallel: basic GitHub files, application for protected video, checks of name
 
 ### Results so far
 
+The changes to Chromium, the build settings and the test scripts behind these results are in [`engines/chromium/`](../../engines/chromium/README.md).
+
 **0.1 on Windows: passed on December 27, 2026.** Unchanged Chromium 156.0.8078.159, the current [Extended Stable](security-and-updates.md) version, compiles without changes. The finished browser starts, loads a local page and runs its scripts, with WebGL available. Linux and macOS follow in their rounds.
 
 Measured on a desktop computer with 8 cores, 16 threads, 64 GB of memory and an SSD. It was used for other things at the same time, and the build gave way to them. The processor time therefore says more than the duration: divided by 16, it gives the shortest time possible on this computer.
