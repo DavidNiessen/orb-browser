@@ -1,0 +1,116 @@
+From: DavidNiessen <68539499+DavidNiessen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 19:00:00 +0100
+Subject: [PATCH] Draw the window with Orb's sidebar and page area
+
+Chromium has an experimental window that is made of a web page ("Webium"). This
+puts Orb's own page into it. The page itself is in files/, not in this patch.
+Switch it on with --enable-features=Webium,SurfaceEmbed.
+
+Looked after by: DavidNiessen
+Origin: Orb
+Licence: MPL-2.0 for the added lines, Chromium's licence for the rest
+Could be offered to Chromium: Only the font format in build_webui.gni.
+---
+diff --git a/chrome/browser/resources/webui_browser/BUILD.gn b/chrome/browser/resources/webui_browser/BUILD.gn
+index 8b36341119b51c8a7e8a0227fe17b7207a66e8d7..544b6735fb3fa805385090decf31a067defe72b2 100644
+--- a/chrome/browser/resources/webui_browser/BUILD.gn
++++ b/chrome/browser/resources/webui_browser/BUILD.gn
+@@ -9,7 +9,10 @@ assert(!is_android)
+ build_webui("build") {
+   grd_prefix = "webui_browser"
+ 
+-  static_files = [ "webui_browser.html" ]
++  static_files = [
++    "orb/instrument_sans.woff2",
++    "webui_browser.html",
++  ]
+ 
+   ts_files = [
+     "app.html.ts",
+@@ -27,6 +30,9 @@ build_webui("build") {
+     "extension.ts",
+     "extensions_bar.ts",
+     "icons.html.ts",
++    "orb/motion.ts",
++    "orb/orb_app.ts",
++    "orb/view.ts",
+     "side_panel.html.ts",
+     "side_panel.ts",
+     "tab_strip/events.ts",
+@@ -54,6 +60,7 @@ build_webui("build") {
+     "content_region.css",
+     "extension.css",
+     "extensions_bar.css",
++    "orb/orb_app.css",
+     "side_panel.css",
+     "tab_strip/tab.css",
+     "tab_strip/tab_group.css",
+diff --git a/chrome/browser/resources/webui_browser/webui_browser.html b/chrome/browser/resources/webui_browser/webui_browser.html
+index ee0269e0ba709ed3c7bf05e4b671c0e687160f89..cc499bed8156c151282605af4fbd8a7336b3bc3e 100644
+--- a/chrome/browser/resources/webui_browser/webui_browser.html
++++ b/chrome/browser/resources/webui_browser/webui_browser.html
+@@ -1,18 +1,15 @@
+ <!DOCTYPE HTML>
+-<html dir="$i18n{textdirection}" lang="$i18n{language}" $i18n{webuiRoundedIconsAttribute}>
++<html dir="$i18n{textdirection}" lang="$i18n{language}">
+   <meta charset="utf-8">
++  <title>Orb</title>
+   <style>
+-    html, body {
+-      height: 100%;
+-      margin: 0;
+-      padding: 0;
+-    }
+-    * {
+-      font-family: system-ui;
++    @font-face {
++      font-family: 'Instrument Sans';
++      src: url(orb/instrument_sans.woff2) format('woff2');
++      font-weight: 400 700;
+     }
++    html, body { height: 100%; margin: 0; overflow: hidden; }
+   </style>
+-  <link rel="stylesheet" href="chrome://theme/colors.css?sets=ui,chrome">
+-  <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
+-  <webui-browser-app></webui-browser-app>
++  <orb-app></orb-app>
+   <script type="module" src="webui_browser.js"></script>
+ </html>
+diff --git a/chrome/browser/resources/webui_browser/webui_browser.ts b/chrome/browser/resources/webui_browser/webui_browser.ts
+index 4e1db67f9fe07011166d2f96a2d54ea71378a9ea..2baeaeafe8ab36daadff215a32648f87ad403881 100644
+--- a/chrome/browser/resources/webui_browser/webui_browser.ts
++++ b/chrome/browser/resources/webui_browser/webui_browser.ts
+@@ -2,4 +2,4 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
+-import './app.js';
++import './orb/orb_app.js';
+diff --git a/chrome/browser/resources/webui_browser/webview.ts b/chrome/browser/resources/webui_browser/webview.ts
+index 9069a863f15b5b8b76370d52596e9af670c23b4b..0ede1df2c350b023f2cb8cd94797560069621f36 100644
+--- a/chrome/browser/resources/webui_browser/webview.ts
++++ b/chrome/browser/resources/webui_browser/webview.ts
+@@ -153,6 +153,11 @@ export class TabWebviewElement extends WebviewElement {
+         });
+   }
+ 
++  // Orb: opens an address in this tab.
++  navigate(url: string) {
++    this.guestHandler.navigate(url);
++  }
++
+   goBack() {
+     this.guestHandler.goBack();
+   }
+diff --git a/ui/webui/resources/tools/build_webui.gni b/ui/webui/resources/tools/build_webui.gni
+index a540948cca3c88e9360357e216f4ec36df6cde88..9c306c77b11fcc255e33d8ac7fa60e9c81fe21f6 100644
+--- a/ui/webui/resources/tools/build_webui.gni
++++ b/ui/webui/resources/tools/build_webui.gni
+@@ -168,6 +168,7 @@ template("build_webui") {
+       "*.jpg",
+       "*.png",
+       "*.svg",
++      "*.woff2",
+     ]
+     static_non_preprocessed_files =
+         filter_include(invoker.static_files, non_preprocessed_files_filter)
