@@ -84,9 +84,34 @@ Measured on a desktop computer with 8 cores, 16 threads, 64 GB of memory and an 
 - **What was changed:** 29 files in 19 small changes, 8 of them based on ungoogled-chromium's patches. Building them took 18 minutes, later corrections less than 2.
 - **Second barrier:** the network layer also stops the browser's own requests to Google unless they are on a short list for the store. During the hours it only reported, so the silence comes from the removal itself. For the store it was active.
 - **Installing from the store:** the browser itself asks Google for the extension's icon and package, and nothing else. In two timed runs each, it took 15 to 18 seconds with and without the changes.
-- **Not covered yet:** daily use, such as typing addresses, downloads or many websites, and tasks that run less than once an hour. Installed extensions still ask Google for updates until Orb's [relay](extensions.md#chrome-web-store) exists. Google Safe Browsing is gone, but its [replacement](privacy.md#dangerous-site-warnings) is not built.
+- **Not covered yet:** daily use, such as typing addresses, downloads or many websites, and tasks that run less than once an hour. With extensions installed, the browser asks Google for their updates at later starts, naming each extension. The second barrier stops this, so they get no updates until Orb's [relay](extensions.md#chrome-web-store) exists. Google Safe Browsing is gone, but its [replacement](privacy.md#dangerous-site-warnings) is not built.
 
 **What follows from this:** removal by function works, and the store does not stand in its way. The tests have to run for a full hour and in several situations: the lists of Safe Browsing were first fetched only after a few minutes, and the new tab page contacts servers that the welcome screen does not.
+
+**0.3 on Windows: passed on December 27, 2026.** The original uBlock Origin, built for manifest v2, and ten extensions from the Chrome Web Store all do their main job. They ran in the browser from 0.2, with the second barrier active.
+
+| Extension | Version | What was checked |
+|---|---|---|
+| uBlock Origin, manifest v2 | 1.78.2 | Loads its filter lists, blocks trackers, replaces Google's ad scripts with harmless ones and hides an ad box. On two real websites it stopped 7 and 18 requests |
+| uBlock Origin Lite | 2026.1223.54 | Blocks three trackers on a test page |
+| Dark Reader | 4.9.138 | Turns a white page dark |
+| Vimium | 2.4.2 | Scrolls by keyboard and shows letters on links |
+| Tampermonkey | 5.5.1 | Installs a script, which then changes a page |
+| Stylus | 2.4.18 | Installs a style, which then changes a page |
+| SingleFile | 1.50.0 | Saves a page as one file |
+| GoFullPage | 8.13 | Takes a picture of a page that is longer than the window |
+| React Developer Tools | 8.0.1 | Adds its panels to the developer tools and shows a page's components |
+| SponsorBlock | 6.1.6 | Skips a sponsored part of a YouTube video |
+| Obsidian Web Clipper | 1.8.5 | Reads a page into its form, in its popup and in the side panel |
+
+- **Manifest v2:** it came back with ungoogled-chromium's patch, which fits this version. It changes 4 files, and building it took half a minute. uBlock Origin was loaded from a folder, because it is no longer in the store.
+- **Built-in AI removed:** LanguageTool asks Chromium's built-in AI for the language of a text. The test build then failed an internal check on closing and forgot that the extension was installed. With the built-in AI switched off for websites and extensions, this no longer happened.
+- **Second barrier corrected:** it had stopped a script that YouTube loads in the background, because the browser fetches such scripts on behalf of the website. Requests of this kind are now allowed.
+- **Only partly checked:** Bitwarden opens, but needs an account. LanguageTool puts its button into a text field, but checks text only after its terms are accepted. Harper, another writing helper, marks mistakes.
+- **Not covered yet:** weeks of daily use, updates of extensions, signing in through an extension, and Orb's own window. A YouTube page stopped once on an internal check of the test build, before the barrier was corrected. It did not happen again in seven more visits, and its cause is not known.
+- **Still silent:** another recorded hour with the changed browser, with a normal window and no extensions installed, showed no connection by itself. The second barrier only reported during that hour and had nothing to report.
+
+**What follows from this:** manifest v2 can be part of Orb for now, at little cost. The barrier must tell the browser's own requests from those it makes for a website, so it needs tests with real websites and not only silent hours.
 
 ## Phase 1: Foundation
 
