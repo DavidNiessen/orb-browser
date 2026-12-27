@@ -9,12 +9,13 @@ Works as in Chromium. Known gaps to test one by one:
 - Extensions that sign users in through Google's browser account. `chrome.identity.getAuthToken` [fails outside Google Chrome](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/api_keys.md). Sign-in through a normal web page continues to work.
 - Extensions that rely on Google's push service, see [privacy.md](privacy.md#replacements).
 - Extensions that draw next to Chrome's own toolbar or side panel, which Orb lays out differently.
+- Extensions that use Google's built-in AI, for example to recognize a language. Orb removes it, so they see a browser without it and have to use their own way.
 
 ## Manifest v2
 
 | Question | Answer |
 |---|---|
-| Does it still work? | Google removed [the remaining switches in versions 150 and 151](https://github.com/imputnet/helium/issues/1913). The ungoogled-chromium project restores support with [a patch to four files](https://github.com/ungoogled-software/ungoogled-chromium/blob/master/patches/core/ungoogled-chromium/extensions-manifestv2.patch). Orb has not run it yet, so it is a Phase 0 test |
+| Does it still work? | Google removed [the remaining switches in versions 150 and 151](https://github.com/imputnet/helium/issues/1913). The ungoogled-chromium project restores support with [a patch to four files](https://github.com/ungoogled-software/ungoogled-chromium/blob/master/patches/core/ungoogled-chromium/extensions-manifestv2.patch). With it, the original uBlock Origin [works in Chromium 156](roadmap.md#results-so-far) |
 | Can Orb promise it for good? | No. Google may delete the code underneath at any update |
 | What protects users then? | The built-in Rust blocker. It must match uBlock Origin's default lists before 1.0 |
 | Where do users get v2 extensions? | They are [gone from the Chrome Web Store](https://browserwall.org/guides/browser-extensions), so Orb needs its own source |
