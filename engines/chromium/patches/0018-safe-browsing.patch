@@ -1,0 +1,64 @@
+From: DavidNiessen <68539499+DavidNiessen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 14:59:21 +0100
+Subject: [PATCH] Remove Google Safe Browsing
+
+Google Safe Browsing downloads lists and asks Google about addresses. Orb's own
+warnings, checked on the device, are not built yet, so there are none for now.
+
+Looked after by: DavidNiessen
+Origin: Orb
+Licence: MPL-2.0 for the added lines, Chromium's licence for the rest
+Could be offered to Chromium: No, Chromium is made to use this service.
+---
+diff --git a/components/safe_browsing/core/browser/db/v5_update_protocol_manager.cc b/components/safe_browsing/core/browser/db/v5_update_protocol_manager.cc
+index 35095dcfae7491b82e4333e9a5a3695243bde41f..a46d1ace4a68c32d5f7144d6622c1a13abfa4c26 100644
+--- a/components/safe_browsing/core/browser/db/v5_update_protocol_manager.cc
++++ b/components/safe_browsing/core/browser/db/v5_update_protocol_manager.cc
+@@ -104,6 +104,11 @@ void V5UpdateProtocolManager::ScheduleNextUpdateInternal(
+     std::vector<ListIdentifierAndVersion> list_identifier_to_version_mapping) {
+   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+ 
++  // Orb: Google's lists are not fetched.
++  if ((true)) {
++    return;
++  }
++
+   if (config_.disable_auto_update) {
+     CHECK(!IsUpdateScheduled());
+     return;
+diff --git a/components/safe_browsing/core/common/safe_browsing_prefs.cc b/components/safe_browsing/core/common/safe_browsing_prefs.cc
+index ed4747e5ffc1088028ec2110c4afe2fb15d52379..f77911c9a11c337de8744f7c515573d28f8bf0da 100644
+--- a/components/safe_browsing/core/common/safe_browsing_prefs.cc
++++ b/components/safe_browsing/core/common/safe_browsing_prefs.cc
+@@ -91,6 +91,12 @@ void SetSecurityBundleSetting(PrefService& prefs,
+ }
+ 
+ SafeBrowsingState GetSafeBrowsingState(const PrefService& prefs) {
++  // Orb: Google Safe Browsing is removed. Lists checked on the device replace
++  // it later.
++  if ((true)) {
++    return SafeBrowsingState::NO_SAFE_BROWSING;
++  }
++
+   if (IsEnhancedProtectionEnabled(prefs)) {
+     return SafeBrowsingState::ENHANCED_PROTECTION;
+   } else if (prefs.GetBoolean(prefs::kSafeBrowsingEnabled)) {
+@@ -163,7 +169,8 @@ void SetSafeBrowsingState(PrefService* prefs,
+ }
+ 
+ bool IsSafeBrowsingEnabled(const PrefService& prefs) {
+-  return prefs.GetBoolean(prefs::kSafeBrowsingEnabled);
++  // Orb: see GetSafeBrowsingState().
++  return false;
+ }
+ 
+ bool IsEnhancedProtectionEnabled(const PrefService& prefs) {
+@@ -276,7 +283,7 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
+   registry->RegisterTimePref(
+       prefs::kSafeBrowsingEsbProtegoPingWithoutTokenLastLogTime, base::Time());
+   registry->RegisterBooleanPref(
+-      prefs::kSafeBrowsingEnabled, true,
++      prefs::kSafeBrowsingEnabled, false,  // Orb: see above.
+       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
+   if (base::FeatureList::IsEnabled(kEsbAsASyncedSetting)) {
+     registry->RegisterBooleanPref(

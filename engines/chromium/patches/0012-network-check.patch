@@ -1,0 +1,44 @@
+From: DavidNiessen <68539499+DavidNiessen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 13:30:09 +0100
+Subject: [PATCH] Check the network without Google's names and addresses
+
+To find out whether the network works, the browser looks up google.com and asks
+the system for a route to Google's DNS server.
+
+Looked after by: DavidNiessen
+Origin: Orb
+Licence: MPL-2.0 for the added lines, Chromium's licence for the rest
+Could be offered to Chromium: No, any other name would be as arbitrary.
+---
+diff --git a/chrome/browser/net/dns_probe_runner.cc b/chrome/browser/net/dns_probe_runner.cc
+index b6c0d207d007a95b34f0dd68182baa57a943ed09..aedf5f2e939233c5518d653ac6217b7dcc6fbd36 100644
+--- a/chrome/browser/net/dns_probe_runner.cc
++++ b/chrome/browser/net/dns_probe_runner.cc
+@@ -18,7 +18,7 @@
+ 
+ namespace chrome_browser_net {
+ 
+-const char DnsProbeRunner::kKnownGoodHostname[] = "google.com";
++const char DnsProbeRunner::kKnownGoodHostname[] = "example.com";
+ 
+ namespace {
+ 
+diff --git a/net/dns/host_resolver_manager.cc b/net/dns/host_resolver_manager.cc
+index ab286b869b864d0c8f4f7c6c98374f93d686a7f7..718bc6b1f9d7e40b452cffaa86dfe0f684bbf61b 100644
+--- a/net/dns/host_resolver_manager.cc
++++ b/net/dns/host_resolver_manager.cc
+@@ -154,10 +154,11 @@ const size_t kMaxHostLength = 4096;
+ // cached.
+ const int kIPv6ProbePeriodMs = 1000;
+ 
+-// Google DNS address used for IPv6 probes.
+-const uint8_t kIPv6ProbeAddress[] = {0x20, 0x01, 0x48, 0x60, 0x48, 0x60,
++// Orb: address of a DNS root server (k.root-servers.net) instead of Google's.
++// The probe only asks the system for a route and sends nothing.
++const uint8_t kIPv6ProbeAddress[] = {0x20, 0x01, 0x07, 0xfd, 0x00, 0x00,
+                                      0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+-                                     0x00, 0x00, 0x88, 0x88};
++                                     0x00, 0x00, 0x00, 0x01};
+ 
+ // True if |hostname| ends with either ".local" or ".local.".
+ bool ResemblesMulticastDNSName(std::string_view hostname) {

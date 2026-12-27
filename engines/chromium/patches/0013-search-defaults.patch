@@ -1,0 +1,39 @@
+From: DavidNiessen <68539499+DavidNiessen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 13:30:12 +0100
+Subject: [PATCH] Start with DuckDuckGo and without online suggestions
+
+A new profile searches with Google and sends typed text while typing. Orb starts
+with DuckDuckGo and without online suggestions.
+
+Looked after by: DavidNiessen
+Origin: Orb
+Licence: MPL-2.0 for the added lines, Chromium's licence for the rest
+Could be offered to Chromium: No, this is a decision of the product.
+---
+diff --git a/chrome/browser/profiles/profile.cc b/chrome/browser/profiles/profile.cc
+index f5c9ae68aaf4a9f6f2288d9c4a7e0b249d67dcea..b133a0b21d5f33f8e09123f7ad6dc96003b13270 100644
+--- a/chrome/browser/profiles/profile.cc
++++ b/chrome/browser/profiles/profile.cc
+@@ -329,7 +329,7 @@ const char Profile::kProfileKey[] = "__PROFILE__";
+ void Profile::RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+   registry->RegisterBooleanPref(
+       prefs::kSearchSuggestEnabled,
+-      true,
++      false,  // Orb: nothing typed leaves the computer by default.
+       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
+ #if BUILDFLAG(IS_ANDROID)
+   registry->RegisterStringPref(
+diff --git a/components/search_engines/template_url_prepopulate_data.cc b/components/search_engines/template_url_prepopulate_data.cc
+index 85b0c960533ac184208d17cd9d2c325124adbfc5..048fc30730649d77ad8bcbe44f5b6000ada99ca3 100644
+--- a/components/search_engines/template_url_prepopulate_data.cc
++++ b/components/search_engines/template_url_prepopulate_data.cc
+@@ -318,7 +318,8 @@ std::unique_ptr<TemplateURLData> GetPrepopulatedFallbackSearch(
+     const std::vector<raw_ptr<const PrepopulatedEngine>>&
+         regional_prepopulated_engines) {
+   return FindPrepopulatedEngineInternal(prefs, regional_prepopulated_engines,
+-                                        google.id,
++                                        // Orb: DuckDuckGo until the user chooses.
++                                        duckduckgo.id,
+                                         /*use_first_as_fallback=*/true);
+ }
+ 

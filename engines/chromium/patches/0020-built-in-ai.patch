@@ -1,0 +1,33 @@
+From: DavidNiessen <68539499+DavidNiessen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 16:41:50 +0100
+Subject: [PATCH] Switch off Google's built-in AI for websites and extensions
+
+Websites and extensions can use Google's built-in AI, which downloads its model
+from Google. The test build also failed an internal check when an extension used it.
+
+Looked after by: DavidNiessen
+Origin: Orb
+Licence: MPL-2.0 for the added lines, Chromium's licence for the rest
+Could be offered to Chromium: The switches exist already. The failed check could be reported.
+---
+diff --git a/chrome/browser/chrome_browser_field_trials.cc b/chrome/browser/chrome_browser_field_trials.cc
+index bb7f9dd0eb6269ff5f8e179c0b9b4cc28dd34c3c..6044923642c3c48c6aaeb0b664c4c6aa47fc1deb 100644
+--- a/chrome/browser/chrome_browser_field_trials.cc
++++ b/chrome/browser/chrome_browser_field_trials.cc
+@@ -127,6 +127,16 @@ void ChromeBrowserFieldTrials::RegisterFeatureOverrides(
+     base::FeatureList* feature_list) {
+   variations::FeatureOverrides feature_overrides(*feature_list);
+ 
++  // Orb: Google's built-in AI is removed. Websites and extensions that look for
++  // it see a browser without it.
++  feature_overrides.DisableFeature(blink::features::kAIPromptAPI);
++  feature_overrides.DisableFeature(blink::features::kAIProofreadingAPI);
++  feature_overrides.DisableFeature(blink::features::kAIRewriterAPI);
++  feature_overrides.DisableFeature(blink::features::kAISummarizationAPI);
++  feature_overrides.DisableFeature(blink::features::kAIWriterAPI);
++  feature_overrides.DisableFeature(blink::features::kLanguageDetectionAPI);
++  feature_overrides.DisableFeature(blink::features::kTranslationAPI);
++
+ #if BUILDFLAG(IS_ANDROID)
+ #if BUILDFLAG(IS_DESKTOP_ANDROID)
+   // Nota bene: Anything here is expected to be short-lived, unless deemed too

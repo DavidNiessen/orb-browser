@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Ad test</title><h1>Ad test</h1><p>An ordinary paragraph.</p>
+<div class="adsbygoogle" style="height:90px;width:300px;background:#ccc">ad</div>
+<div id="ad-banner" class="ad-banner" style="height:90px;width:300px;background:#ccc">ad</div>
+<div class="GoogleActiveViewElement ad-slot sponsored-ads" style="height:90px;background:#ccc">ad</div>
+<div class="content" style="height:90px;background:#eee">content</div>
+<script>
+window.run = async () => { const urls = { doubleclick: 'https://securepubads.g.doubleclick.net/tag/js/gpt.js', adsense: 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js', criteo: 'https://static.criteo.net/js/ld/ld.js', taboola: 'https://cdn.taboola.com/libtrc/loader.js', scorecard: 'https://sb.scorecardresearch.com/beacon.js', allowed: 'https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js' };
+  const out = {}; for (const [k, u] of Object.entries(urls)) out[k] = await fetch(u, { mode: 'no-cors', cache: 'no-store' }).then((r) => 'loaded', () => 'blocked');
+  const vis = (s) => { const e = document.querySelector(s); return !!e && e.offsetHeight > 0; };
+  return JSON.stringify({ out, visible: { adsbygoogle: vis('.adsbygoogle'), adBanner: vis('#ad-banner'), adSlot: vis('.GoogleActiveViewElement'), content: vis('.content') } }); };
+</script>

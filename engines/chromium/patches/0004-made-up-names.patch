@@ -1,0 +1,27 @@
+From: DavidNiessen <68539499+DavidNiessen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 13:21:47 +0100
+Subject: [PATCH] Remove the check for redirects of made-up names
+
+The browser looks up three made-up names at the start, to find out whether the
+network redirects unknown names.
+
+Looked after by: DavidNiessen
+Origin: ungoogled-chromium 156.0.8078.79-1, patches/extra/ungoogled-chromium/disable-intranet-redirect-detector.patch
+Licence: BSD-3-Clause, see NOTICE
+Could be offered to Chromium: No, Chromium wants this check.
+---
+diff --git a/chrome/browser/intranet_redirect_detector.cc b/chrome/browser/intranet_redirect_detector.cc
+index 935d24eb60c1322337d18a8ddb547bdc84148d1a..0381c32366483b416635b61c4e6008651e816181 100644
+--- a/chrome/browser/intranet_redirect_detector.cc
++++ b/chrome/browser/intranet_redirect_detector.cc
+@@ -117,9 +117,7 @@ void IntranetRedirectDetector::FinishSleep() {
+   simple_loaders_.clear();
+   resulting_origins_.clear();
+ 
+-  const base::CommandLine* cmd_line = base::CommandLine::ForCurrentProcess();
+-  if (cmd_line->HasSwitch(switches::kDisableBackgroundNetworking))
+-    return;
++  return;
+ 
+   DCHECK(simple_loaders_.empty() && resulting_origins_.empty());
+ 

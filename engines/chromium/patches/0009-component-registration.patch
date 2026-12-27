@@ -1,0 +1,30 @@
+From: DavidNiessen <68539499+DavidNiessen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 13:30:03 +0100
+Subject: [PATCH] Remove downloads from Google's component service
+
+Chromium fetches many data packages from Google's component service. Orb's
+own server will deliver the ones that matter for security, such as revoked
+certificates. Until then they are missing.
+
+Looked after by: DavidNiessen
+Origin: Orb
+Licence: MPL-2.0 for the added lines, Chromium's licence for the rest
+Could be offered to Chromium: No, Chromium is made to use this service.
+---
+diff --git a/chrome/browser/component_updater/registration.cc b/chrome/browser/component_updater/registration.cc
+index 9cf5a226c7f7482430f92df85b149c551f18a690..0874927fe98c63742c25ed2e07bda1afcee71467 100644
+--- a/chrome/browser/component_updater/registration.cc
++++ b/chrome/browser/component_updater/registration.cc
+@@ -142,6 +142,12 @@ void DeleteOldComponents(const base::FilePath& user_data_dir) {
+ }  // namespace
+ 
+ void RegisterComponentsForUpdate() {
++  // Orb: no component is fetched from Google. Security data comes from Orb's
++  // own server later.
++  if ((true)) {
++    return;
++  }
++
+   auto* const cus = g_browser_process->component_updater();
+ 
+ #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)

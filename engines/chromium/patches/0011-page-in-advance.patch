@@ -1,0 +1,25 @@
+From: DavidNiessen <68539499+DavidNiessen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 13:30:07 +0100
+Subject: [PATCH] Remove the page loaded from Google in advance
+
+The browser loads a page from Google in advance, to make a search faster.
+
+Looked after by: DavidNiessen
+Origin: Orb
+Licence: MPL-2.0 for the added lines, Chromium's licence for the rest
+Could be offered to Chromium: No, Chromium is made to use this service.
+---
+diff --git a/chrome/browser/preloading/preloading_features.cc b/chrome/browser/preloading/preloading_features.cc
+index ddcba133f1fc61573f39b13615ed9ba63203195b..ca6e06ae326848543f60c0dd56355030d9ab5e3a 100644
+--- a/chrome/browser/preloading/preloading_features.cc
++++ b/chrome/browser/preloading/preloading_features.cc
+@@ -6,7 +6,8 @@
+ 
+ namespace features {
+ 
+-BASE_FEATURE(kPrewarm, base::FEATURE_ENABLED_BY_DEFAULT);
++// Orb: loads a page from Google in advance, so it stays off.
++BASE_FEATURE(kPrewarm, base::FEATURE_DISABLED_BY_DEFAULT);
+ BASE_FEATURE(kPrewarmZeroSuggestTrigger, base::FEATURE_DISABLED_BY_DEFAULT);
+ BASE_FEATURE(kPrewarmDisableOnStartup, base::FEATURE_DISABLED_BY_DEFAULT);
+ BASE_FEATURE_PARAM(std::string, kPrewarmUrlOverride, &kPrewarm, "");

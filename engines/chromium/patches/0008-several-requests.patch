@@ -1,0 +1,115 @@
+From: DavidNiessen <68539499+DavidNiessen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 13:21:54 +0100
+Subject: [PATCH] Remove the Google bar, brand, dictionary, password site and new tab picture requests
+
+Several smaller requests go to Google: the bar and pictures of the new tab
+page, the brand code, dictionaries, the list of related password sites and the
+model for translations.
+
+Looked after by: DavidNiessen
+Origin: ungoogled-chromium 156.0.8078.79-1, patches/core/ungoogled-chromium/block-requests.patch,
+  without its parts for extension updates and the developer tools
+Licence: BSD-3-Clause, see NOTICE
+Could be offered to Chromium: No, Chromium is made to use this service.
+---
+diff --git a/chrome/browser/new_tab_page/one_google_bar/one_google_bar_loader_impl.cc b/chrome/browser/new_tab_page/one_google_bar/one_google_bar_loader_impl.cc
+index a94cd5e523f247196c47f1efa74d96f1cf1ba994..6bede15a375e927973bbf39159b04cdc58cb3039 100644
+--- a/chrome/browser/new_tab_page/one_google_bar/one_google_bar_loader_impl.cc
++++ b/chrome/browser/new_tab_page/one_google_bar/one_google_bar_loader_impl.cc
+@@ -291,6 +291,7 @@ OneGoogleBarLoaderImpl::OneGoogleBarLoaderImpl(
+ OneGoogleBarLoaderImpl::~OneGoogleBarLoaderImpl() = default;
+ 
+ void OneGoogleBarLoaderImpl::Load(OneGoogleCallback callback) {
++  if ((true)) return;
+   callbacks_.push_back(std::move(callback));
+ 
+   // Note: If there is an ongoing request, abandon it. It's possible that
+diff --git a/chrome/browser/profile_resetter/profile_resetter.cc b/chrome/browser/profile_resetter/profile_resetter.cc
+index 8a44ad340c51c5285fd35c5b201996a645dc292c..eec84a5a78c92884cf2d164083c0dfcb0c1538ce 100644
+--- a/chrome/browser/profile_resetter/profile_resetter.cc
++++ b/chrome/browser/profile_resetter/profile_resetter.cc
+@@ -104,17 +104,6 @@ ProfileResetter::ProfileResetter(Profile* profile)
+       cookies_remover_(nullptr) {
+   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+   DCHECK(profile_);
+-
+-  google_brand::GetBrand(&brandcode_);
+-  if (brandcode_.empty()) {
+-    return;
+-  }
+-  config_fetcher_ = std::make_unique<BrandcodeConfigFetcher>(
+-      g_browser_process->system_network_context_manager()
+-          ->GetURLLoaderFactory(),
+-      base::BindOnce(&ProfileResetter::OnDefaultSettingsFetched,
+-                     base::Unretained(this)),
+-      GURL("https://tools.google.com/service/update2"), brandcode_);
+ }
+ 
+ void ProfileResetter::OnDefaultSettingsFetched() {
+diff --git a/chrome/browser/spellchecker/spellcheck_hunspell_dictionary.cc b/chrome/browser/spellchecker/spellcheck_hunspell_dictionary.cc
+index f2a10504550ef67a73d1dc863a61352ba9cd2142..52babb12e6087a5f76564eb17b85c14b15d060b5 100644
+--- a/chrome/browser/spellchecker/spellcheck_hunspell_dictionary.cc
++++ b/chrome/browser/spellchecker/spellcheck_hunspell_dictionary.cc
+@@ -285,6 +285,7 @@ GURL SpellcheckHunspellDictionary::GetDictionaryURL() {
+ }
+ 
+ void SpellcheckHunspellDictionary::DownloadDictionary(GURL url) {
++  return;
+   DCHECK_CURRENTLY_ON(BrowserThread::UI);
+   DCHECK(browser_context_);
+ 
+diff --git a/components/affiliations/core/browser/hash_affiliation_fetcher.cc b/components/affiliations/core/browser/hash_affiliation_fetcher.cc
+index 9495cf4d053bd755b90c2f45b28211de176aba9b..165f292fce50242607f704393f61e6327aae2ae6 100644
+--- a/components/affiliations/core/browser/hash_affiliation_fetcher.cc
++++ b/components/affiliations/core/browser/hash_affiliation_fetcher.cc
+@@ -131,6 +131,10 @@ HashAffiliationFetcher::~HashAffiliationFetcher() {
+ }
+ 
+ void HashAffiliationFetcher::StartRequest(
++    const std::vector<FacetURI>& a, RequestInfo b,
++      base::OnceCallback<void(FetchResult)> c) {}
++[[maybe_unused]]
++void HashAffiliationFetcher::DeadStartRequest(
+     const std::vector<FacetURI>& facet_uris,
+     RequestInfo request_info,
+     base::OnceCallback<void(FetchResult)> result_callback) {
+diff --git a/components/affiliations/core/browser/hash_affiliation_fetcher.h b/components/affiliations/core/browser/hash_affiliation_fetcher.h
+index b69618d506098a74332ff707926e2631f1e64d08..b76a27e84ef0050862ae16ec7ee343b93cb5e0c2 100644
+--- a/components/affiliations/core/browser/hash_affiliation_fetcher.h
++++ b/components/affiliations/core/browser/hash_affiliation_fetcher.h
+@@ -41,6 +41,8 @@ class HashAffiliationFetcher : public AffiliationFetcherInterface {
+       const std::vector<FacetURI>& facet_uris,
+       RequestInfo request_info,
+       base::OnceCallback<void(FetchResult)> result_callback) override;
++  void DeadStartRequest(const std::vector<FacetURI>& a, RequestInfo b,
++      base::OnceCallback<void(FetchResult)> c);
+   const std::vector<FacetURI>& GetRequestedFacetURIs() const override;
+ 
+   // Builds the URL for the Affiliation API's lookup method.
+diff --git a/components/themes/ntp_background_service.cc b/components/themes/ntp_background_service.cc
+index 53e7146335d1d8252c42276180dc059c6e86be81..704b2c9de5b57005251411963b6f89405dce75d9 100644
+--- a/components/themes/ntp_background_service.cc
++++ b/components/themes/ntp_background_service.cc
+@@ -92,9 +92,7 @@ void NtpBackgroundService::Shutdown() {
+ void NtpBackgroundService::FetchCollectionInfo(
+     const std::string& filtering_label) {
+   // If a request is currently in progress, drop the new request.
+-  if (collections_loader_ != nullptr) {
+-    return;
+-  }
++  if ((true)) return;
+   collection_error_info_.ClearError();
+ 
+   net::NetworkTrafficAnnotationTag traffic_annotation =
+diff --git a/components/translate/core/browser/ranker_url_fetcher.cc b/components/translate/core/browser/ranker_url_fetcher.cc
+index f26502e8c3332c61876309843df05d6ec06fddc4..070f8abffc3f70ee384c2954cf6c0b352d33ef65 100644
+--- a/components/translate/core/browser/ranker_url_fetcher.cc
++++ b/components/translate/core/browser/ranker_url_fetcher.cc
+@@ -31,6 +31,7 @@ bool RankerURLFetcher::Request(
+     const GURL& url,
+     RankerURLFetcher::Callback callback,
+     network::mojom::URLLoaderFactory* url_loader_factory) {
++  if ((true)) return false;
+   // This function is not supposed to be called if the previous operation is not
+   // finished.
+   if (state_ == REQUESTING) {
