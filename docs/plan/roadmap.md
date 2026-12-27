@@ -72,6 +72,22 @@ Measured on a desktop computer with 8 cores, 16 threads, 64 GB of memory and an 
 
 **What follows from this:** a full build fits into a night, and most tries in the next experiments take less than a minute to build. Orb's changes should stay in files of their own and leave widely used headers alone. That keeps these times short, and it also makes the move to a new Chromium version easier.
 
+**0.2 on Windows: passed on December 27, 2026.** With Google's services removed, the browser made no connection at all by itself in an hour, and it installs uBlock Origin Lite from the Chrome Web Store. The unchanged browser was recorded in the same way for comparison.
+
+| One hour without use | Unchanged Chromium | With the changes |
+|---|---|---|
+| On the welcome screen of a first start | 8 of Google's servers | None |
+| With a window and the new tab page | 12 of Google's servers | None |
+
+- **How it was recorded:** each time by two copies with new profiles. One wrote down its own connections, and Windows was asked for them too. The other had to use a recorder outside the browser. Afterwards both opened a website, which proved that the network and the recorders worked.
+- **What remains:** at the start, the browser looks for a proxy server under the local name `wpad`, like unchanged Chromium. No connection followed.
+- **What was changed:** 29 files in 19 small changes, 8 of them based on ungoogled-chromium's patches. Building them took 18 minutes, later corrections less than 2.
+- **Second barrier:** the network layer also stops the browser's own requests to Google unless they are on a short list for the store. During the hours it only reported, so the silence comes from the removal itself. For the store it was active.
+- **Installing from the store:** the browser itself asks Google for the extension's icon and package, and nothing else. In two timed runs each, it took 15 to 18 seconds with and without the changes.
+- **Not covered yet:** daily use, such as typing addresses, downloads or many websites, and tasks that run less than once an hour. Installed extensions still ask Google for updates until Orb's [relay](extensions.md#chrome-web-store) exists. Google Safe Browsing is gone, but its [replacement](privacy.md#dangerous-site-warnings) is not built.
+
+**What follows from this:** removal by function works, and the store does not stand in its way. The tests have to run for a full hour and in several situations: the lists of Safe Browsing were first fetched only after a few minutes, and the new tab page contacts servers that the welcome screen does not.
+
 ## Phase 1: Foundation
 
 | # | Work package | Depends on |
