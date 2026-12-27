@@ -1,0 +1,29 @@
+From: DavidNiessen <68539499+DavidNiessen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 13:30:14 +0100
+Subject: [PATCH] Always open the local new tab page
+
+The new tab page of the chosen search engine can load content from its servers.
+The local page does not.
+
+Looked after by: DavidNiessen
+Origin: Orb
+Licence: MPL-2.0 for the added lines, Chromium's licence for the rest
+Could be offered to Chromium: No, this is a decision of the product.
+---
+diff --git a/chrome/browser/search/search.cc b/chrome/browser/search/search.cc
+index 6d3e318b62f142b6c1b98957b0aedb445fdf2880..7770497f4062697a6690473b3574b27d6b958155 100644
+--- a/chrome/browser/search/search.cc
++++ b/chrome/browser/search/search.cc
+@@ -191,6 +191,12 @@ struct NewTabURLDetails {
+       }
+     }
+ #else
++    // Orb: always the local page. Google's version loads its bar, logo and
++    // usage reports, and search engines can offer a page of their own.
++    if ((true)) {
++      return NewTabURLDetails(GURL(chrome::kChromeUINewTabPageThirdPartyURL),
++                              NEW_TAB_URL_VALID);
++    }
+     const GURL local_url(default_is_google
+                              ? chrome::ChromeUINewTabPageURLAsGURL()
+                              : GURL(chrome::kChromeUINewTabPageThirdPartyURL));

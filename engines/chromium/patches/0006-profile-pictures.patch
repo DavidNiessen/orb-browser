@@ -1,0 +1,33 @@
+From: DavidNiessen <68539499+DavidNiessen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 13:21:50 +0100
+Subject: [PATCH] Remove the download of profile pictures
+
+The browser downloads profile pictures from Google.
+
+Looked after by: DavidNiessen
+Origin: ungoogled-chromium 156.0.8078.79-1, patches/core/ungoogled-chromium/disable-profile-avatar-downloading.patch
+Licence: BSD-3-Clause, see NOTICE
+Could be offered to Chromium: No, Chromium is made to use this service.
+---
+diff --git a/chrome/browser/profiles/profile_avatar_downloader.cc b/chrome/browser/profiles/profile_avatar_downloader.cc
+index 4ef3697189bb1b723d4fab3a4b4555d73849f522..03f788f4ad48cdb4b49ba7e83561cf65d713e134 100644
+--- a/chrome/browser/profiles/profile_avatar_downloader.cc
++++ b/chrome/browser/profiles/profile_avatar_downloader.cc
+@@ -19,16 +19,13 @@
+ #include "ui/gfx/image/image.h"
+ 
+ namespace {
+-const char kHighResAvatarDownloadUrlPrefix[] =
+-    "https://www.gstatic.com/chrome/profile_avatars/";
+ }
+ 
+ ProfileAvatarDownloader::ProfileAvatarDownloader(size_t icon_index,
+                                                  FetchCompleteCallback callback)
+     : icon_index_(icon_index), callback_(std::move(callback)) {
+   DCHECK(!callback_.is_null());
+-  GURL url(std::string(kHighResAvatarDownloadUrlPrefix) +
+-           profiles::GetDefaultAvatarIconFileNameAtIndex(icon_index));
++  GURL url(std::string("about:blank"));
+   net::NetworkTrafficAnnotationTag traffic_annotation =
+       net::DefineNetworkTrafficAnnotation("profile_avatar", R"(
+         semantics {

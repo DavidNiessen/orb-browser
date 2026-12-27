@@ -1,0 +1,115 @@
+From: DavidNiessen <68539499+DavidNiessen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 13:49:23 +0100
+Subject: [PATCH] Stop unexpected requests to Google in the network layer
+
+An update of Chromium can bring a removed function back or add a new one. This
+second barrier in the network layer stops requests to Google that the browser
+makes by itself, unless they are on a short list. Pages the user opens are not
+affected. --enable-features=OrbReportOnly writes requests down without stopping
+them.
+
+Looked after by: DavidNiessen
+Origin: Orb
+Licence: MPL-2.0 for the added lines, Chromium's licence for the rest
+Could be offered to Chromium: No, but the idea of a list set by the embedder could be offered.
+---
+diff --git a/services/network/url_loader_factory.cc b/services/network/url_loader_factory.cc
+index 541b9e627d41503f8b17984e15a7e6359d0df1ea..de43ca2c88effdf6abfb4d825fd1a0ce4dbb3309 100644
+--- a/services/network/url_loader_factory.cc
++++ b/services/network/url_loader_factory.cc
+@@ -10,7 +10,10 @@
+ #include <utility>
+ 
+ #include "base/check_op.h"
++#include "base/containers/fixed_flat_set.h"
++#include "base/feature_list.h"
+ #include "base/functional/bind.h"
++#include "base/logging.h"
+ #include "base/metrics/histogram_functions.h"
+ #include "base/notreached.h"
+ #include "base/time/time.h"
+@@ -43,6 +46,60 @@ namespace network {
+ 
+ namespace {
+ 
++// Orb: writes down unexpected requests to Google without stopping them.
++BASE_FEATURE(kOrbReportOnly, base::FEATURE_DISABLED_BY_DEFAULT);
++
++// Orb: requests that the browser process may send to Google by itself.
++constexpr auto kAllowedAnnotations = base::MakeFixedFlatSet<int32_t>({
++    // The user installs from the Chrome Web Store.
++    5151071,   // extension_manifest_fetcher
++    18764319,  // webstore_installer
++    21145003,  // extension_crx_fetcher
++    24981637,  // cws_fetch_item_snippet
++    25921771,  // webstore_install_helper (icon in the install question)
++    // A website or a download asks for them, and the browser process only
++    // carries them out. They come from content/browser. Speech recognition and
++    // loading in advance are left out on purpose.
++    16469669,  // background_fetch_context
++    21498113,  // service_worker_script_load
++    35266994,  // early_hints_preload
++    56275203,  // save_file_manager
++    56351037,  // download_web_contents_frame
++    72087791,  // worker_script_load
++    79442849,  // sigined_exchange_cert_fetcher
++    95910019,  // drag_download_file
++    97307311,  // fedcm
++    102833563, // keepalive_fetch_retry
++    116443055, // renderer_initiated_download
++    129872904, // service_worker_navigation_preload
++    130931413, // service_worker_update_checker
++});
++
++constexpr const char* kGoogleDomains[] = {
++    "chrome.com",        "dns.google",           "doubleclick.net",
++    "ggpht.com",         "google-analytics.com", "google.com",
++    "googleapis.com",    "googleusercontent.com", "googlezip.net",
++    "gstatic.com",       "gvt1.com",             "gvt2.com",
++    "withgoogle.com",    "youtube.com",
++};
++
++bool IsUnexpectedGoogleRequest(
++    const OriginatingProcessId& process_id,
++    const ResourceRequest& request,
++    const net::MutableNetworkTrafficAnnotationTag& annotation) {
++  if (!process_id.is_browser() ||
++      request.mode == mojom::RequestMode::kNavigate ||
++      kAllowedAnnotations.contains(annotation.unique_id_hash_code)) {
++    return false;
++  }
++  for (const char* domain : kGoogleDomains) {
++    if (request.url.DomainIs(domain)) {
++      return true;
++    }
++  }
++  return false;
++}
++
+ // Helper function template to create ObserverWrapper instances.
+ // Encapsulates the logic of potentially moving a PendingRemote from
+ // TrustedParams based on a member pointer, or using a fallback pointer.
+@@ -273,6 +330,23 @@ void URLLoaderFactory::CreateLoaderAndStartWithSyncClient(
+     }
+   }
+ 
++  // Orb: the second barrier. It stops requests to Google that the browser makes
++  // by itself, in case a removed function comes back with an update. Pages the
++  // user opens are not affected.
++  if (IsUnexpectedGoogleRequest(params_->process_id, resource_request,
++                                traffic_annotation)) {
++    const bool report_only = base::FeatureList::IsEnabled(kOrbReportOnly);
++    LOG(ERROR) << "ORB " << (report_only ? "seen" : "blocked") << " annotation="
++               << traffic_annotation.unique_id_hash_code
++               << " host=" << resource_request.url.host();
++    if (!report_only) {
++      URLLoaderCompletionStatus status(net::ERR_BLOCKED_BY_CLIENT);
++      mojo::Remote<mojom::URLLoaderClient>(std::move(client))
++          ->OnComplete(status);
++      return;
++    }
++  }
++
+   if (exhausted) {
+     URLLoaderCompletionStatus status;
+     status.error_code = net::ERR_INSUFFICIENT_RESOURCES;

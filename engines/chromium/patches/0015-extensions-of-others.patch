@@ -1,0 +1,30 @@
+From: DavidNiessen <68539499+DavidNiessen@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 13:30:16 +0100
+Subject: [PATCH] Do not take over extensions from other programs or Google
+
+On Windows, Chromium reads which extensions other programs registered for Google
+Chrome, and asks Google about each one.
+
+Looked after by: DavidNiessen
+Origin: Orb
+Licence: MPL-2.0 for the added lines, Chromium's licence for the rest
+Could be offered to Chromium: Perhaps, for browsers other than Google Chrome.
+---
+diff --git a/chrome/browser/extensions/external_provider_impl.cc b/chrome/browser/extensions/external_provider_impl.cc
+index 1cf32e1b816acb5316337a7303fd905929d3335b..de736fc533f40cfdf7d656e94b384160cb9a10bb 100644
+--- a/chrome/browser/extensions/external_provider_impl.cc
++++ b/chrome/browser/extensions/external_provider_impl.cc
+@@ -823,6 +823,13 @@ void ExternalProviderImpl::CreateExternalProviders(
+     provider_list->push_back(std::move(recommended_provider));
+   }
+ 
++  // Orb: other programs and Google cannot add extensions. Chromium would read
++  // Google Chrome's registry entries and ask Google about each one, which also
++  // tells Google which programs are installed.
++  if ((true)) {
++    return;
++  }
++
+   // In tests don't install pre-installed apps.
+   // It would only slowdown tests and make them flaky.
+   if (base::CommandLine::ForCurrentProcess()->HasSwitch(
