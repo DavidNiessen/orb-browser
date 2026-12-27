@@ -14,11 +14,12 @@ async function connect(url) {
   await new Promise((r) => (ws.onopen = r));
   let last = 0;
   const waiting = new Map();
-  const on = {};
+  const on = new Map();
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data);
-    if (m.id) waiting.get(m.id)?.(m.result ?? { error: m.error });
-    else on[m.method]?.(m.params);
+    const handler = m.id ? waiting.get(m.id) : on.get(m.method);
+    if (typeof handler !== 'function') return;
+    handler(m.id ? (m.result ?? { error: m.error }) : m.params);
   };
   return {
     on,
@@ -122,7 +123,7 @@ async function connect(url) {
     ['Drag a tab', () => drag('.tw', 0, 160), 'drag'],
   ];
 
-  const complete = new Promise((r) => (browser.on['Tracing.tracingComplete'] = r));
+  const complete = new Promise((r) => browser.on.set('Tracing.tracingComplete', r));
   await browser.send('Tracing.start', {
     transferMode: 'ReturnAsStream',
     traceConfig: {

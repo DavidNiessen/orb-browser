@@ -115,30 +115,30 @@ Measured on a desktop computer with 8 cores, 16 threads, 64 GB of memory and an 
 
 **What follows from this:** manifest v2 can be part of Orb for now, at little cost. The barrier must tell the browser's own requests from those it makes for a website, so it needs tests with real websites and not only silent hours.
 
-**0.4 on Windows: open, only the laptop is missing.** A prototype of the window with the [confirmed look](product.md#principles-and-identity) runs as a web page around real tabs. On a desktop computer with a very strong graphics card, all movements but one are smooth at 120 Hz, even next to a very heavy page. The experiment asks for a mid-range laptop, so it is not passed yet.
+**0.4 on Windows: open, only the laptop is missing.** A prototype of the window with the [confirmed look](product.md#principles-and-identity) runs as a web page around real tabs. On a desktop computer with a very strong graphics card, all movements but one are smooth or nearly smooth at 120 Hz, even next to a very heavy page. The experiment asks for a mid-range laptop, so it is not passed yet.
 
 | Movement, 22 tabs open, heavy page in front | New frames per second | Longest gap | Frames missed at 120 Hz |
 |---|---|---|---|
-| Hide the sidebar | 341 | 7 ms | 0 of 81 |
-| Show the sidebar | 342 | 7 ms | 0 of 85 |
-| Hide it and turn back halfway | 342 | 6 ms | 0 of 123 |
-| Hidden sidebar comes back as a card, and leaves | 361 | 7 ms | 0 of 146 |
-| Open split view | 355 | 10 ms | 0 of 73 |
-| Close split view | 225 | 5 ms | 0 of 73 |
-| Open and close the command bar | 358 | 7 ms | 0 of 89 |
-| Change the space, and back | 365 | 5 ms | 0 of 162 |
-| Drag a tab | 334 | 28 ms | 6 of 177 |
-| Resize the sidebar | 74 | 31 ms | 57 of 187 |
+| Hide the sidebar | 349 | 6 ms | 0 of 83 |
+| Show the sidebar | 338 | 28 ms | 2 of 83 |
+| Hide it and turn back halfway | 353 | 7 ms | 0 of 123 |
+| Hidden sidebar comes back as a card, and leaves | 357 | 19 ms | 1 of 143 |
+| Open split view | 354 | 7 ms | 0 of 73 |
+| Close split view | 227 | 5 ms | 0 of 73 |
+| Open and close the command bar | 360 | 7 ms | 0 of 88 |
+| Change the space, and back | 366 | 6 ms | 0 of 158 |
+| Drag a tab | 338 | 18 ms | 5 of 179 |
+| Resize the sidebar | 76 | 27 ms | 53 of 188 |
 
-- **How it was measured:** three rounds on a computer whose screen shows 360 frames per second. Only frames that changed the window itself count, not those of the page inside it. The heavy page has 600 cards, draws in every frame and keeps its own thread half busy.
-- **First reaction:** the first changed frame followed 10 to 40 ms after the command. Going back to a space with many tabs took up to 65 ms.
+- **How it was measured:** three rounds on a computer whose screen shows 360 frames per second. Only frames that changed the window itself count, not those of the page inside it. Repeated runs differ a little: a single gap can appear in a movement that had none before. The heavy page has 600 cards, draws in every frame and keeps its own thread half busy.
+- **First reaction:** the first changed frame followed 7 to 42 ms after the command. Going back to a space with many tabs took up to 78 ms.
 - **What had to change in Chromium:** each time an embedded page was moved, the window waited for a new picture of it. Next to the heavy page, hiding the sidebar then showed only 144 frames per second and missed almost a third of the frames at 120 Hz. Now only a new size asks for a new picture, and the window does not wait for it. A second change gives the keyboard back to the window when the command bar opens.
 - **Resizing is the exception:** the window's page has to be laid out anew with every step, which the graphics process cannot do alone. A step takes about 10 ms. This test build runs extra checks that a finished version does not have, so the real value is lower, but not known.
 - **First movement of a new profile:** one gap of up to 50 ms, because the graphics driver prepares its effects then. After a restart it was gone.
 - **Fewer processor cores:** with 2 of 8 cores, all movements but dragging and resizing missed at most one frame.
 - **Not covered yet:** a mid-range laptop with built-in graphics, folders, pinned sites, tabs at the top, themes, and the place for extensions.
 
-**What follows from this:** a web page can be the window. Every movement that only shifts finished pictures is smooth, however busy the page is. Movements that change sizes need care: the page area takes on its new size once, at the start or at the end. The graphics effects should be prepared before the first movement, which belongs to the start experiment (0.5).
+**What follows from this:** on fast hardware, a web page can be the window. Movements that only shift finished pictures stay smooth next to a busy page. Movements that change sizes need care: the page area takes on its new size once, at the start or at the end. The graphics effects should be prepared before the first movement, which belongs to the start experiment (0.5).
 
 ## Phase 1: Foundation
 
