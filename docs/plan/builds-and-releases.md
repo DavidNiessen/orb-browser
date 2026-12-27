@@ -16,7 +16,7 @@ Alpha starts with Windows x64, macOS and Linux x64. ARM64 for Windows and Linux 
 
 **Decided on December 26, 2026:** every build after the proof phase runs in GitHub Actions on the free runners. No private computer, rented server or paid runner builds Orb. Chromium is too large for one such machine, so its build is divided into many jobs. [Builds on GitHub's free runners](builds-in-ci.md) describes how, how long it takes, and what does not fit.
 
-**The proof phase** begins on David's own computers ([order](roadmap.md#order-of-the-systems)), because experiments need many builds in a short time. A Chromium copy needs at least 100 GB of storage and 16 GB of memory, better more of both. These computers are never connected to the public repository, because code from strangers could then reach them.
+**The proof phase** begins on David's own computers ([order](roadmap.md#order-of-the-systems)), because experiments need many builds in a short time. A Chromium copy needs at least 100 GB of storage and 16 GB of memory, better more of both. The first full build on Windows took about 6 hours, and a small change takes under a minute ([measurements](roadmap.md#results-so-far)). These computers are never connected to the public repository, because code from strangers could then reach them.
 
 **Safety.** Every job gets a fresh machine that is deleted afterwards. Pull requests from outside get no secrets and cannot write anything that a release uses. Signing runs separately, and build scripts have no access to it.
 
