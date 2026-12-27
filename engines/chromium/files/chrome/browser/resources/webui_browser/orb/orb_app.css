@@ -150,6 +150,9 @@
  color: var(--soft);
 }
 
+.win button:disabled { opacity: .35;
+ pointer-events: none; }
+
 .win button:hover { background: var(--well);
  color: var(--ink); }
 

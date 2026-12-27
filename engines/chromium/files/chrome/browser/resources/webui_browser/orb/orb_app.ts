@@ -97,6 +97,8 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
       query: {state: true, type: String},
       choice: {state: true, type: Number},
       held: {state: true, type: String},
+      canBack: {state: true, type: Boolean},
+      canForward: {state: true, type: Boolean},
       settings: {state: true, type: Object},
     };
   }
@@ -116,6 +118,9 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
   accessor choice: number = 0;
   // The tab that is being dragged.
   accessor held: string = '';
+  // Whether the current tab has pages before and after this one.
+  accessor canBack: boolean = false;
+  accessor canForward: boolean = false;
   accessor settings: Settings = load();
 
   // The first of the two tabs in a split view, from left to right.
@@ -177,6 +182,8 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
              ['.orb', 'kToolbarAppMenuButtonElementId'],
              ['.shield', 'kLocationIconElementId'],
              ['.pages', 'kContentsContainerViewElementId'],
+             ['[data-way=back]', 'kToolbarBackButtonElementId'],
+             ['[data-way=forward]', 'kToolbarForwardButtonElementId'],
     ] as const) {
       tracker.startTracking(this.get_(selector), id);
     }
@@ -209,6 +216,9 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
       this.places_ = null;
     }
     this.placePill_(all.has('space') || !all.get('active'));
+    if (all.has('active') || all.has('tabs')) {
+      this.askHistory_();
+    }
     if (all.has('settings') || all.has('space')) {
       this.applyLook_();
     }
@@ -382,6 +392,29 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
 
   back() {
     this.webviews_.get(this.active)?.goBack();
+  }
+
+  forward() {
+    this.webviews_.get(this.active)?.goForward();
+  }
+
+  // The pages before or after this one, as a menu.
+  openHistory(e: Event, back: boolean) {
+    e.preventDefault();
+    this.browser_.handler.showBackForwardMenu(back);
+  }
+
+  private async askHistory_() {
+    const id = this.active;
+    const page = this.webviews_.get(id);
+    const [back, forward] = page ?
+        await Promise.all([page.canGoBack(), page.canGoForward()]) :
+        [false, false];
+    // Another tab may have been chosen in the meantime.
+    if (id === this.active) {
+      this.canBack = back;
+      this.canForward = forward;
+    }
   }
 
   siteControls() {

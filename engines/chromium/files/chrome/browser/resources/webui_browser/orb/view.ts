@@ -12,6 +12,8 @@ const svg = (d: string, size = 16) => html`<svg width="${size}" height="${size}"
 
 const CLOSE = svg('M5 5l8 8M13 5l-8 8');
 const PLUS = svg('M9 4v10M4 9h10');
+const BACK = svg('M11 4.5L6.5 9l4.5 4.5');
+const FORWARD = svg('M7 4.5L11.5 9 7 13.5');
 const SHIELD = svg(
     'M9 2.5l5.5 2v4.2c0 3.3-2.3 5.7-5.5 6.8-3.2-1.1-5.5-3.5-5.5-6.8V4.5z');
 const FRAME = 'M5.5 3h7a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z';
@@ -45,7 +47,16 @@ function sidebar(app: OrbAppElement) {
   return html`
 <aside class="side" aria-label="Sidebar" @pointerleave="${() => app.peek(false)}">
   <div class="win">
-    <button aria-label="Minimize" @click="${() => app.minimize()}">
+    <button class="tip start" data-tip="Back  Alt ←" aria-label="Back"
+        data-way="back" ?disabled="${!app.canBack}" @click="${() => app.back()}"
+        @contextmenu="${(e: Event) => app.openHistory(e, true)}">
+      ${BACK}</button>
+    <button class="tip start" data-tip="Forward  Alt →"
+        aria-label="Forward" data-way="forward" ?disabled="${!app.canForward}"
+        @click="${() => app.forward()}"
+        @contextmenu="${(e: Event) => app.openHistory(e, false)}">
+      ${FORWARD}</button>
+    <button class="push" aria-label="Minimize" @click="${() => app.minimize()}">
       ${svg('M5 9h8', 14)}</button>
     <button aria-label="Maximize" @click="${() => app.maximize()}">
       ${svg('M5 5h8v8H5z', 14)}</button>
