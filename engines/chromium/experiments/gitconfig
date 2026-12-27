@@ -1,0 +1,10 @@
+[core]
+	autocrlf = false
+	filemode = false
+	preloadindex = true
+	fscache = true
+	longpaths = true
+[branch]
+	autosetuprebase = always
+[advice]
+	detachedHead = false

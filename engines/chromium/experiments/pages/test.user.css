@@ -1,0 +1,8 @@
+/* ==UserStyle==
+@name           Orb test style
+@namespace      orb.test
+@version        1.0.0
+@description    Test
+@author         Orb
+==/UserStyle== */
+@-moz-document url-prefix("http://127.0.0.1:8123/page.html") { body { background: rgb(1, 2, 3) !important; color: rgb(250, 250, 200) !important; } }
