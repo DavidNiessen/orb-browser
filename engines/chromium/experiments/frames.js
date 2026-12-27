@@ -68,6 +68,8 @@ async function connect(url) {
     );
 
   await run(`window.app = document.querySelector('orb-app'); 1`);
+  const { gpu } = await browser.send('SystemInfo.getInfo');
+  console.log('Drawn by', gpu.auxAttributes.glRenderer || gpu.devices[0].deviceString);
   const tabs = Number(process.env.ORB_TABS || 20);
   for (let i = 0; i < tabs; i++) await run(`app.newTab('${site}${i % 2 ? 'page.html?' : 'ads.html?'}${i}')`);
   await run(`app.newTab('${site}busy.html')`);
@@ -90,7 +92,8 @@ async function connect(url) {
     // 125 steps per second, like an ordinary mouse. Timers are too coarse for that on Windows.
     const start = performance.now();
     for (let i = 1; i <= steps; i++) {
-      const part = Math.sin((i / steps) * Math.PI);
+      // There and back at an even pace. Slowing down would leave steps without a change.
+      const part = 1 - Math.abs((2 * i) / steps - 1);
       mouse('mouseMoved', x + dx * part, y + dy * part, 1);
       while (performance.now() < start + i * 8) await new Promise(setImmediate);
     }
