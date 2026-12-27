@@ -62,6 +62,7 @@ These settings apply without any action. Each can be loosened per site with one 
 - Reporting of visited or typed addresses for suggestions, spelling, translation or page ranking.
 - Advertising functions in the engine. Google has [retired Topics, Protected Audience and attribution reporting](https://privacysandbox.google.com/blog/update-on-plans-for-privacy-sandbox-technologies), and any remaining or new ones are removed.
 - Google's keys, updater and push connection.
+- Taking over extensions that other programs registered for Google Chrome. Chromium asks Google about each of them, which tells Google which of these programs are installed.
 
 ## Replacements
 
@@ -146,6 +147,7 @@ Orb does not take over ungoogled-chromium as a whole. That project replaces Goog
 ## Proving it
 
 - **Unexpected connections.** Every build runs through first start, an hour of idling, daily tasks and closing, while all traffic is recorded outside the browser. Any connection that is not on the list, or that contains something not on the list, fails the build. The same test runs with every switch off and must find no connection at all.
+- **Proof that the test sees something.** Every recording ends with a page that has to appear in it. A recording without that page counts as failed, not as silent.
 - **New engine versions** are compared with the previous one for new addresses, background services and website functions that help tracking, before they are merged.
 - **Protection.** Test pages check blocking, cookies, link cleaning, storage separation and fingerprinting on every build. The 200 most used sites are checked for breakage.
 - **Identifiers.** Two fresh installations must send the same content. A difference points to a hidden identifier.
