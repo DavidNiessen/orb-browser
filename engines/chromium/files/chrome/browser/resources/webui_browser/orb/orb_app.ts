@@ -488,7 +488,9 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
         await new Promise(requestAnimationFrame);
         continue;
       }
-      if (!this.command) {
+      // The browser may have opened the bar already, with the page's address in
+      // it. What is typed replaces that address.
+      if (!this.command || !this.typed_) {
         this.typed_ = true;
         this.openCommand(this.placeForTyping_());
         this.query = '';
