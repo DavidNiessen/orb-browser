@@ -4,11 +4,14 @@
 #   full     the first, complete build
 #   change   builds the source as it is now, for experiments
 #   small, headers  measure what a small change costs, on unchanged Chromium
-param([ValidateSet('prepare', 'full', 'small', 'headers', 'change')] [string] $What)
+# -Release builds like a finished browser, in a folder of its own. It needs the
+# normal "prepare" to have run once.
+param([ValidateSet('prepare', 'full', 'small', 'headers', 'change')] [string] $What, [switch] $Release)
 . "$PSScriptRoot\env.ps1"
 $ErrorActionPreference = 'Continue'
 $env:DEPOT_TOOLS_UPDATE = '0'
-$Out = "$Src\out\Orb"
+$Out = $Release ? "$Src\out\Release" : "$Src\out\Orb"
+$Settings = $Release ? 'release' : 'experiments'
 $Csv = "$Logs\measurements.csv"
 Set-Location $Src
 
@@ -55,16 +58,22 @@ $stop = "$Root\tmp\stop-sampling-$PID"
 
 switch ($What) {
     'prepare' {
-        Set-Location "$Root\chromium"
-        Invoke-Step 'hooks' { cmd /c "$Depot\gclient.bat" runhooks } 3
-        Set-Location $Src
+        if ($Release) {
+            $from = '--gs-url-base=chromium-optimization-profiles/pgo_profiles'
+            Invoke-Step 'pgo' { cmd /c "$Depot\vpython3.bat" tools/update_pgo_profiles.py --target=win64 update $from } 3
+            Invoke-Step 'pgo-v8' { cmd /c "$Depot\vpython3.bat" v8/tools/builtins-pgo/download_profiles.py download --depot-tools third_party/depot_tools --check-v8-revision } 3
+        } else {
+            Set-Location "$Root\chromium"
+            Invoke-Step 'hooks' { cmd /c "$Depot\gclient.bat" runhooks } 3
+            Set-Location $Src
+        }
         New-Item -ItemType Directory -Force $Out | Out-Null
-        Copy-Item "$Engine\args\experiments.gn" "$Out\args.gn"
+        Copy-Item "$Engine\args\$Settings.gn" "$Out\args.gn"
         Invoke-Step 'gn-gen' { cmd /c "$Depot\gn.bat" gen $Out }
         Write-Log 'DONE prepare'
     }
     'full' {
-        Measure-Build 'full'
+        Measure-Build ($Release ? 'full-release' : 'full')
         $size = (Get-ChildItem $Out -Recurse -File -Force | Measure-Object Length -Sum).Sum / 1GB
         Write-Log "SIZE out=$([math]::Round($size, 1)) GB, src incl. out=$([math]::Round((Get-ChildItem $Src -Recurse -File -Force | Measure-Object Length -Sum).Sum / 1GB, 1)) GB"
         Write-Log 'DONE full'
