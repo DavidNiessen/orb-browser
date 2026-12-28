@@ -12,7 +12,7 @@ The only place in this repository for Chromium. Its source is not copied here: t
 
 ## State
 
-These are the changes behind the experiments 0.1 to 0.4, not a finished browser. They were built and tested on Windows only. **Do not use the result for daily browsing yet:** with Google's services removed, it has no warnings about dangerous sites, no lists of revoked certificates, and no updates for itself or its extensions. Orb's replacements are planned, not built.
+These are the changes behind the experiments 0.1 to 0.5, not a finished browser. They were built and tested on Windows only. **Do not use the result for daily browsing yet:** with Google's services removed, it has no warnings about dangerous sites, no lists of revoked certificates, and no updates for itself or its extensions. Orb's replacements are planned, not built.
 
 ## Patches
 
@@ -53,6 +53,13 @@ cd engines/chromium/experiments
 ```
 
 Later changes to the source are built with `.\build.ps1 change`.
+
+These steps make a build for experiments, which is quick to change but slow to start. With `-Release`, they make one like a finished browser, in `out\Release`. Use it to measure speed. It needs the normal `prepare` to have run once, 15 GB more storage and another 4 hours:
+
+```powershell
+.\build.ps1 prepare -Release
+.\build.ps1 full -Release
+```
 
 ### Silence
 
@@ -101,4 +108,6 @@ It opens 22 tabs, with a deliberately heavy page in front, and runs every moveme
 }
 ```
 
-It starts both windows in turn, on an invisible desktop, with a profile that has been used before. From the moment a window appears, it types a digit into it every 10 ms. The digits end up in the address of a search, which shows how many of them arrived. The network is cut off meanwhile. `-Tabs 100` brings back 100 saved tabs at every start. The test build is split into hundreds of files, which makes it start much later than a finished browser: compare its two windows with each other, not with an installed browser.
+It starts both windows in turn, on an invisible desktop, with a profile that has been used before. From the moment a window appears, it types a digit into it every 10 ms. The digits end up in the address of a search, which shows how many of them arrived. The network is cut off meanwhile. `-Tabs 100` brings back 100 saved tabs at every start.
+
+To compare with Chrome, use the build in `C:\orb-build\chromium\src\out\Release` and [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/), which Google publishes for measurements. It runs from its own folder and leaves an installed Chrome alone. The build for experiments is split into hundreds of files and starts much later.
