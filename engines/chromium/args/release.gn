@@ -1,0 +1,9 @@
+# For measuring speed: Chromium's official settings for a finished browser, with
+# its profile-guided optimization, in one file instead of many libraries.
+# Every change to Chromium's C++ code links the whole browser again, which took
+# 10 minutes and 14 GB of memory on a computer with 16 threads.
+is_official_build = true
+symbol_level = 0
+blink_symbol_level = 0
+v8_symbol_level = 0
+target_cpu = "x64"

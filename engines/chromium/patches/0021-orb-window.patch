@@ -3,7 +3,9 @@ Date: Sun, 27 Dec 2026 19:00:00 +0100
 Subject: [PATCH] Draw the window with Orb's sidebar and page area
 
 Chromium has an experimental window that is made of a web page ("Webium"). This
-puts Orb's own page into it. The page itself is in files/, not in this patch.
+puts Orb's own page into it. The page itself is in files/, not in this patch, and so
+is the window without a title bar for Windows. A tab is only attached when it is
+shown for the first time, because attaching all saved tabs loads them at once.
 Switch it on with --enable-features=Webium,SurfaceEmbed.
 
 Looked after by: DavidNiessen
@@ -123,10 +125,10 @@ index 4e1db67f9fe07011166d2f96a2d54ea71378a9ea..2baeaeafe8ab36daadff215a32648f87
 -import './app.js';
 +import './orb/orb_app.js';
 diff --git a/chrome/browser/resources/webui_browser/webview.ts b/chrome/browser/resources/webui_browser/webview.ts
-index 9069a863f15b5b8b76370d52596e9af670c23b4b..f2f8464b079980b61da44362c4cc258306e9b44b 100644
+index 9069a863f15b5b8b76370d52596e9af670c23b4b..b101a2e7a4d7489fd2c3ea6b3905bd0d2d74a5c9 100644
 --- a/chrome/browser/resources/webui_browser/webview.ts
 +++ b/chrome/browser/resources/webui_browser/webview.ts
-@@ -101,6 +101,8 @@ export class TabWebviewElement extends WebviewElement {
+@@ -101,12 +101,20 @@ export class TabWebviewElement extends WebviewElement {
    }
  
    tabId: string;
@@ -134,8 +136,22 @@ index 9069a863f15b5b8b76370d52596e9af670c23b4b..f2f8464b079980b61da44362c4cc2583
 +  mayFocus: () => boolean = () => true;
    private guestHandler: GuestHandlerRemote = new GuestHandlerRemote();
  
-   constructor(tabId: string) {
-@@ -114,7 +116,7 @@ export class TabWebviewElement extends WebviewElement {
+-  constructor(tabId: string) {
++  private requested: boolean = false;
++
++  // Attaching a tab wakes its page. With `attach` set to false, that waits
++  // until attachTabContents() is called.
++  constructor(tabId: string, attach: boolean = true) {
+     super();
+     this.tabId = tabId;
+-    this.attachTabContents();
++    if (attach) {
++      this.attachTabContents();
++    }
+   }
+ 
+   setActive(active: boolean) {
+@@ -114,7 +122,7 @@ export class TabWebviewElement extends WebviewElement {
        this.classList.add('active');
        const content = this.shadowRoot.querySelector<HTMLElement>('.content');
        // The .content element might not be available during browser startup.
@@ -144,7 +160,7 @@ index 9069a863f15b5b8b76370d52596e9af670c23b4b..f2f8464b079980b61da44362c4cc2583
          content.focus();
        }
      } else {
-@@ -125,7 +127,8 @@ export class TabWebviewElement extends WebviewElement {
+@@ -125,7 +133,8 @@ export class TabWebviewElement extends WebviewElement {
    override updated(changedProperties: PropertyValues<this>) {
      super.updated(changedProperties);
      // Focus the content element when guestId is set and the tab is active.
@@ -154,7 +170,20 @@ index 9069a863f15b5b8b76370d52596e9af670c23b4b..f2f8464b079980b61da44362c4cc2583
        const content = this.shadowRoot.querySelector<HTMLElement>('.content');
        if (content) {
          content.focus();
-@@ -153,6 +156,11 @@ export class TabWebviewElement extends WebviewElement {
+@@ -142,7 +151,11 @@ export class TabWebviewElement extends WebviewElement {
+     return securityIcon;
+   }
+ 
+-  private attachTabContents() {
++  attachTabContents() {
++    if (this.requested) {
++      return;
++    }
++    this.requested = true;
+     browserProxyFactory.getInstance()
+         .handler
+         .getGuestIdForTabId(
+@@ -153,6 +166,11 @@ export class TabWebviewElement extends WebviewElement {
          });
    }
  
@@ -190,6 +219,21 @@ index 1eaf6b8cd2e1a8ca67d0cfd1ac696e0319b8c75c..434b0c86b8050150b202ec689c68eb31
      // chrome://webui_toolbar.top-chrome
      if (features::IsWebUIToolbarEnabled() ||
          base::FeatureList::IsEnabled(
+diff --git a/chrome/browser/ui/webui_browser/BUILD.gn b/chrome/browser/ui/webui_browser/BUILD.gn
+index db2aba2a3280ae9a95403afaeae4898e99dd702f..981e438432be1149f4d9448f5103100f11ba6eea 100644
+--- a/chrome/browser/ui/webui_browser/BUILD.gn
++++ b/chrome/browser/ui/webui_browser/BUILD.gn
+@@ -83,6 +83,10 @@ source_set("impl") {
+     sources += [ "webui_browser_window_mac.mm" ]
+   }
+ 
++  if (is_win) {
++    sources += [ "webui_browser_window_win.cc" ]
++  }
++
+   deps = [
+     ":browser_mojo_bindings",
+     ":webui_browser",
 diff --git a/chrome/browser/ui/webui_browser/browser.mojom b/chrome/browser/ui/webui_browser/browser.mojom
 index 7e0800ab6d0e1ceca02418e9edb59df211874235..fe33385b3367dda896b1688c85e4cf6af85beac0 100644
 --- a/chrome/browser/ui/webui_browser/browser.mojom
@@ -256,7 +300,7 @@ index 41a892307a449f4f1d01792fce83504d6ea818cc..9eeb49b2f2b36808afafcb406643d210
    static int GetTabStripInsetWidth();
  
 diff --git a/chrome/browser/ui/webui_browser/webui_browser_window.cc b/chrome/browser/ui/webui_browser/webui_browser_window.cc
-index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..1f8396cb3d6a45ab39e28530eee93b4ab8cb126d 100644
+index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..79165da1c79911db6498a17737595e9f7d364bae 100644
 --- a/chrome/browser/ui/webui_browser/webui_browser_window.cc
 +++ b/chrome/browser/ui/webui_browser/webui_browser_window.cc
 @@ -4,6 +4,8 @@
@@ -337,7 +381,7 @@ index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..1f8396cb3d6a45ab39e28530eee93b4a
    int command_id;
    if (!FindCommandIdForAccelerator(accelerator, &command_id)) {
      return content::KeyboardEventProcessingResult::NOT_HANDLED;
-@@ -1084,11 +1127,66 @@ WebUIBrowserWindow::PreHandleKeyboardEvent(
+@@ -1084,16 +1127,73 @@ WebUIBrowserWindow::PreHandleKeyboardEvent(
    return content::KeyboardEventProcessingResult::NOT_HANDLED_IS_SHORTCUT;
  }
  
@@ -404,7 +448,14 @@ index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..1f8396cb3d6a45ab39e28530eee93b4a
 +  return true;
  }
  
++#if !BUILDFLAG(IS_WIN)
  views::NativeWidget* WebUIBrowserWindow::CreateNativeWidget() {
+   return nullptr;
+ }
++#endif  // !BUILDFLAG(IS_WIN)
+ #endif
+ 
+ std::unique_ptr<FindBar> WebUIBrowserWindow::CreateFindBar() {
 diff --git a/chrome/browser/ui/webui_browser/webui_browser_window.h b/chrome/browser/ui/webui_browser/webui_browser_window.h
 index b7120f4f734f6fbb32d8fd4a4e830ba6c94aaf91..4ae3e1ab8e5db7ffafab082dc939d36500d7049e 100644
 --- a/chrome/browser/ui/webui_browser/webui_browser_window.h

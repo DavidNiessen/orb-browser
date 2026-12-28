@@ -25,8 +25,9 @@ public static class StartKeys {
     PostMessageW(w, 0x101, (IntPtr)vk, (IntPtr)(l | 0xC0000000L));
   }
 
-  // One digit every 10 ms, for `settle` ms after the window appeared. Then Enter.
-  public static string Type(string desktop, int pid, int settle) {
+  // One digit every 10 ms, counting up from `digit`, for `settle` ms after the
+  // window appeared. Then Enter.
+  public static string Type(string desktop, int pid, int settle, int digit) {
     timeBeginPeriod(1);
     var born = Process.GetProcessById(pid).StartTime.ToUniversalTime();
     Func<double> now = () => (DateTime.UtcNow - born).TotalMilliseconds;
@@ -51,7 +52,7 @@ public static class StartKeys {
     while (now() < shown + settle) {
       while (now() < shown + sent * 10) Thread.Sleep(1);
       if (sent == 0) first = now();
-      Key(win, 0x30 + sent % 10);
+      Key(win, 0x30 + (digit + sent) % 10);
       sent++;
     }
     Thread.Sleep(300);
