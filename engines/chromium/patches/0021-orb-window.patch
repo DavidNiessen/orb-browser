@@ -300,7 +300,7 @@ index 41a892307a449f4f1d01792fce83504d6ea818cc..9eeb49b2f2b36808afafcb406643d210
    static int GetTabStripInsetWidth();
  
 diff --git a/chrome/browser/ui/webui_browser/webui_browser_window.cc b/chrome/browser/ui/webui_browser/webui_browser_window.cc
-index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..79165da1c79911db6498a17737595e9f7d364bae 100644
+index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..9ab42b5da03abd058530d0e92154f5bfb1f8465d 100644
 --- a/chrome/browser/ui/webui_browser/webui_browser_window.cc
 +++ b/chrome/browser/ui/webui_browser/webui_browser_window.cc
 @@ -4,6 +4,8 @@
@@ -312,15 +312,16 @@ index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..79165da1c79911db6498a17737595e9f
  #include "base/check.h"
  #include "base/feature_list.h"
  #include "base/notimplemented.h"
-@@ -67,6 +69,7 @@
+@@ -67,6 +69,8 @@
  #include "ui/base/interaction/element_tracker.h"
  #include "ui/compositor/compositor.h"
  #include "ui/content_accelerators/accelerator_util.h"
 +#include "ui/events/keycodes/keyboard_codes.h"
++#include "ui/views/controls/webview/web_contents_set_background_color.h"
  #include "ui/views/controls/webview/webview.h"
  #include "ui/views/interaction/element_tracker_views.h"
  #include "ui/views/widget/widget.h"
-@@ -76,6 +79,26 @@ namespace {
+@@ -76,6 +80,26 @@ namespace {
  
  const char* const kWebUIBrowserWindowKey = "__WEBUI_BROWSER_WINDOW__";
  
@@ -347,7 +348,22 @@ index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..79165da1c79911db6498a17737595e9f
  // Copied from chrome/browser/ui/views/frame/browser_widget.cc.
  bool IsUsingLinuxSystemTheme(Profile* profile) {
  #if BUILDFLAG(IS_LINUX)
-@@ -1034,6 +1057,10 @@ void WebUIBrowserWindow::HandleDragEnded() {
+@@ -194,6 +218,14 @@ WebUIBrowserWindow::WebUIBrowserWindow(BrowserWindowInterface* browser)
+       std::make_unique<ui::ScopedUnownedUserData<ExtensionsContainer>>(
+           browser_->GetUnownedUserDataHost(), *extensions_container_);
+ 
++  // Orb: until its page has drawn something, the window keeps the color that
++  // Windows gave it. Otherwise it can turn white for a moment.
++  views::WebContentsSetBackgroundColor::CreateForWebContentsWithColor(
++      ui_web_contents,
++      GetColorProviderKey().color_mode == ui::ColorProviderKey::ColorMode::kDark
++          ? SkColorSetRGB(0x20, 0x20, 0x20)
++          : SK_ColorWHITE);
++
+   web_view->LoadInitialURL(GURL(chrome::kChromeUIWebuiBrowserURL));
+   web_view_ = widget_->SetClientContentsView(std::move(web_view));
+   // Set the ColorProviderSource after attaching to the WebView otherwise
+@@ -1034,6 +1066,10 @@ void WebUIBrowserWindow::HandleDragEnded() {
  content::KeyboardEventProcessingResult
  WebUIBrowserWindow::PreHandleKeyboardEvent(
      const input::NativeWebKeyboardEvent& event) {
@@ -358,7 +374,7 @@ index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..79165da1c79911db6498a17737595e9f
    if ((event.GetType() != blink::WebInputEvent::Type::kRawKeyDown) &&
        (event.GetType() != blink::WebInputEvent::Type::kKeyUp)) {
      return content::KeyboardEventProcessingResult::NOT_HANDLED;
-@@ -1062,6 +1089,22 @@ WebUIBrowserWindow::PreHandleKeyboardEvent(
+@@ -1062,6 +1098,22 @@ WebUIBrowserWindow::PreHandleKeyboardEvent(
      return content::KeyboardEventProcessingResult::NOT_HANDLED;
    }
  
@@ -381,7 +397,7 @@ index f83d1974094c169cf47d7e2a0cf175dfce7f34fb..79165da1c79911db6498a17737595e9f
    int command_id;
    if (!FindCommandIdForAccelerator(accelerator, &command_id)) {
      return content::KeyboardEventProcessingResult::NOT_HANDLED;
-@@ -1084,16 +1127,73 @@ WebUIBrowserWindow::PreHandleKeyboardEvent(
+@@ -1084,16 +1136,73 @@ WebUIBrowserWindow::PreHandleKeyboardEvent(
    return content::KeyboardEventProcessingResult::NOT_HANDLED_IS_SHORTCUT;
  }
  
