@@ -453,7 +453,9 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
     this.active = (found.find(t => t.isActive) || found[0])?.id || '';
     this.lastIn_[0] = this.active;
     this.showPages_();
-    if (!this.command && EMPTY.test(this.current?.url || '')) {
+    if (this.typed_ && this.command) {
+      this.command = this.placeForTyping_();
+    } else if (!this.command && EMPTY.test(this.current?.url || '')) {
       this.openCommand('here');
     }
   }
@@ -480,7 +482,7 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
       }
       if (!this.command) {
         this.typed_ = true;
-        this.openCommand('here');
+        this.openCommand(this.placeForTyping_());
         this.query = '';
       }
       const end = text.indexOf('\n');
@@ -494,6 +496,12 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
         }
       }
     }
+  }
+
+  // A page that came back from the last time must not be replaced.
+  private placeForTyping_(): 'here'|'new' {
+    const url = this.current?.url;
+    return !url || EMPTY.test(url) ? 'here' : 'new';
   }
 
   private add_(tab: Tab, index: number = this.tabs.length) {

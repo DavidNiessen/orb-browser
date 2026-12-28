@@ -1,5 +1,6 @@
 // Reads the results of one start from the running browser. Called by start.ps1.
-const [name, round, keysText] = process.argv.slice(2);
+const fs = require('fs');
+const [name, round, keysText, results] = process.argv.slice(2);
 const keys = JSON.parse(keysText);
 const sockets = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -26,16 +27,25 @@ async function connect(url) {
 (async () => {
   const get = async (path) => (await fetch(`http://127.0.0.1:9334/json/${path}`)).json();
   const result = { name, round: Number(round), ...keys };
-  // The digits end up in the address of the search that Enter started.
+  // The digits end up in the address of the search that Enter started. A tab that
+  // was brought back may still show the digits of an earlier start.
+  const earlier = (fs.existsSync(results) ? fs.readFileSync(results, 'utf8').split('\n') : [])
+    .filter(Boolean)
+    .map((line) => JSON.parse(line))
+    .filter((r) => r.name === name)
+    .map((r) => r.text);
   let targets;
   for (let i = 0; i < 20 && result.typed === undefined; i++) {
     targets = await get('list').catch(() => []);
-    const typed = targets.map((t) => decodeURIComponent(t.url).match(/\d*23456789\d*/)?.[0]).find(Boolean);
+    const typed = targets
+      .map((t) => decodeURIComponent(t.url).match(/\d*23456789\d*/)?.[0])
+      .find((text) => text && !earlier.includes(text));
     if (typed) {
+      result.text = typed;
       result.typed = typed.length;
       // The digits count up. Where one does not follow the other, some are missing.
       result.lost = [...typed].flatMap((d, i) => {
-        const missing = (Number(d) - (i ? Number(typed[i - 1]) + 1 : 0) + 10) % 10;
+        const missing = (Number(d) - (i ? Number(typed[i - 1]) + 1 : result.round) + 10) % 10;
         return missing ? [`${missing} before digit ${i + 1}`] : [];
       });
     } else await sleep(150);
