@@ -140,6 +140,29 @@ Measured on a desktop computer with 8 cores, 16 threads, 64 GB of memory and an 
 
 **What follows from this:** on fast hardware, a web page can be the window. Movements that only shift finished pictures stay smooth next to a busy page. Movements that change sizes need care: the page area takes on its new size once, at the start or at the end. The graphics effects should be prepared before the first movement, which belongs to the start experiment (0.5).
 
+**0.5 on Windows: passed on December 28, 2026.** The window from 0.4 accepts typing 0.20 seconds after the start and is complete after 0.48 seconds, about as fast as Chrome. This was measured with a version built like a finished browser, on the same desktop computer.
+
+| Middle value of 11 starts (9 with saved tabs), browser used before | Orb's window | Chromium's own window | Chrome |
+|---|---|---|---|
+| Window appears and accepts typing | 0.20 s | 0.24 s | 0.23 s |
+| Everything is drawn | 0.48 s | 0.47 s | 0.48 s |
+| With 100 saved tabs: window appears | 0.27 s | 0.25 s | 0.24 s |
+| With 100 saved tabs: everything is drawn | 0.47 s | 0.46 s | 0.46 s |
+
+- **How it was measured:** the three browsers took turns on an invisible desktop, without a network. Chrome was version 159 of [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/), which Google publishes for measurements. From the moment a window appeared, a digit was typed into it every 10 ms.
+- **Typing:** in the final measurement every digit arrived, also with 100 saved tabs. Chromium normally drops keys until a page has drawn its first picture. Orb now collects them and hands them to the command bar. With saved tabs, Chrome gives the keys to the page in front instead, so only Orb's typing could be checked there.
+- **Text was lost at first:** with 100 saved tabs, one start lost part of the text and one lost all of it. Two faults were found and fixed: the browser can ask for the address field by itself, which cleared the command bar, and it could open the bar before the first keys were handed over, which attached them to the old address. Both were shown directly in the window. That they caused those two starts is likely, but not proven. The second loss did not come back in 54 further starts, even before its fix, and the 9 starts of the final measurement lost nothing either.
+- **Saved tabs:** the window first connected all 100 tabs to their pages at once. That started 111 page processes, used 4.4 GB of memory and delayed the picture to 0.70 seconds. Now a tab is connected when it is shown for the first time, and 2 page processes start at first. Other pages then wake one after the other, as in Chrome.
+- **Title bar:** Windows drew a second title bar above the window, which the pictures of the page alone had not shown. It is gone, and the free areas of the sidebar move the window instead.
+- **What takes the time:** the window's page is ready after about 0.3 seconds. The rest is mostly the graphics driver, which needs about 0.25 seconds to start. Chrome waits for it too.
+- **The first starts are slower:** the graphics effects are prepared once and then saved. Without them, everything was drawn after 1 second, and in Chrome after 0.75 seconds.
+- **The page of the window** is one precompiled file inside the program, as [planned](performance.md#how-each-target-is-reached).
+- **0.4 again with this version:** resizing the sidebar, the weak point of the test build, missed no frame at 120 Hz in the second of two runs, on the invisible desktop. The other movements missed none either, except closing the split view (5 of 52, with one gap of 47 ms). In the first run, right after the first start, there were single gaps of up to 53 ms.
+- **Building it** took 4 hours and 41 hours of processor time, and 14 GB of storage. The last step, which optimizes the whole program, took 10 minutes with 16 threads and 13.6 GB of memory, without debug symbols. That is far less than the [45 GB that Chromium plans for it](builds-in-ci.md#the-largest-open-question).
+- **Not covered yet:** a mid-range laptop, the first start after switching the computer on, and Orb's own core in Rust, which will add work to the start. The planned comparison between [a core in a separate file and one inside the program](builds-in-ci.md) needs that core and is still open.
+
+**What follows from this:** a web page as the window does not make the start slower. The effects should be prepared during installation or the first run, so that the first starts are fast as well. A picture of the window from the last time can fill the moment until everything is drawn.
+
 ## Phase 1: Foundation
 
 | # | Work package | Depends on |

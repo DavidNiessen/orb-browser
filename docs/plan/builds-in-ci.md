@@ -69,7 +69,7 @@ flowchart LR
 
 ## The largest open question
 
-Chrome gets part of its speed from optimizing the whole program in the last step (ThinLTO). Chromium's own build files plan [45 GB of memory for it on Windows, 30 GB on Linux and 20 GB elsewhere](https://chromium.googlesource.com/chromium/src/+/master/build/toolchain/concurrent_links.gni). The free runners have 16 GB or less.
+Chrome gets part of its speed from optimizing the whole program in the last step (ThinLTO). Chromium's own build files plan [45 GB of memory for it on Windows, 30 GB on Linux and 20 GB elsewhere](https://chromium.googlesource.com/chromium/src/+/master/build/toolchain/concurrent_links.gni). The free runners have 16 GB or less. [Experiment 0.5](roadmap.md) measured 13.6 GB on a computer with 64 GB, with 16 threads and without debug symbols. That is close to the limit, so it still has to be tried on a runner.
 
 | Way | Speed of Orb | Risk |
 |---|---|---|
