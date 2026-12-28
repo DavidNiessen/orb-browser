@@ -9,11 +9,8 @@ say "Unpacking"
 unpack_source
 cd "$src"
 ninja=third_party/ninja/ninja
-# The files of the browser itself, without the tools that the build makes for
-# its own use. Every machine makes the same list and takes every n-th file.
-$ninja -C out/o -t inputs chrome | grep -E '^(\./)?obj/.*\.o$' | LC_ALL=C sort -u > $work/all.txt
-awk -v p="$part" -v n="$parts" 'NR % n == p % n' $work/all.txt > $work/mine.txt
-say "$(wc -l < $work/mine.txt) of $(wc -l < $work/all.txt) files"
+python3 "$here/split.py" out/o "$parts" "$part" > $work/mine.txt
+say "$(wc -l < $work/mine.txt) files"
 watch_memory
 # A job may run for 6 hours. It stops by itself before that and keeps its work.
 code=0

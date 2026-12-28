@@ -19,3 +19,16 @@ gclient runhooks > $work/hooks.log 2>&1 || { tail -50 $work/hooks.log; exit 1; }
 say "Packing $(du -sh . | cut -f1)"
 tar --exclude-vcs -cf - src | zstd -T0 -3 -q -o $work/source/source.tar.zst
 say "Packed: $(du -h $work/source/source.tar.zst | cut -f1)"
+
+# Two checks before eight machines start: is the work split well, and does the
+# cache return a file that was compiled before?
+install_ccache
+generate
+python3 "$here/split.py" "$out" 8
+file=obj/third_party/zlib/zlib/adler32.o
+for _ in 1 2; do
+  rm -f "$out/$file"
+  "$src/third_party/ninja/ninja" -C "$out" $file | tail -1
+done
+ccache --show-stats
+ccache --print-stats | grep -qE '^(direct|preprocessed)_cache_hit\s+[1-9]' || { echo "::error::The cache returned nothing."; exit 1; }

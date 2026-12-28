@@ -41,6 +41,10 @@ unpack_source() {
   zstd -dc -T0 "$work/source/source.tar.zst" | tar -xf - -C $work/c
   rm -r $work/source
   sudo "$src/build/install-build-deps.sh" --no-prompt --no-chromeos-fonts --no-arm > $work/deps.log 2>&1 || tail -30 $work/deps.log
+  generate
+}
+
+generate() {
   mkdir -p "$out"
   cp "$here/../args/linux-ci.gn" "$out/args.gn"
   (cd "$src" && buildtools/linux64/gn gen out/o)
