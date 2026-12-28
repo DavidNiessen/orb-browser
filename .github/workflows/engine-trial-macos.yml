@@ -1,0 +1,118 @@
+# Experiment 0.10 on macOS. See engine-trial.yml.
+# It runs only when its own branch is pushed, never for other changes.
+name: Engine trial on macOS
+
+on:
+  push:
+    branches: [test/engine-build-macos]
+    paths:
+      - .github/workflows/engine-trial-macos.yml
+      - engines/chromium/ci/macos.sh
+      - engines/chromium/ci/split.py
+      - engines/chromium/args/macos-ci.gn
+
+permissions: {}
+
+env:
+  WORK: /Users/runner/w
+
+concurrency:
+  group: engine-trial-macos
+  cancel-in-progress: true
+
+jobs:
+  source:
+    name: Source
+    runs-on: macos-26
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: mkdir -p "$WORK" && /bin/bash engines/chromium/ci/macos.sh source 5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: source
+          path: /Users/runner/w/source/source.tar.zst
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+
+  compile:
+    name: Compile part ${{ matrix.part }}
+    needs: source
+    runs-on: macos-26
+    timeout-minutes: 350
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: mkdir -p "$WORK"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: source
+        continue-on-error: true
+        with:
+          name: source
+          path: /Users/runner/w/source
+      # Several gigabytes at once sometimes break off, so there is a second try.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.source.outcome == 'failure'
+        with:
+          name: source
+          path: /Users/runner/w/source
+      - run: /bin/bash engines/chromium/ci/macos.sh compile "$PART" 5
+        env:
+          PART: ${{ matrix.part }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: part-${{ matrix.part }}
+          path: /Users/runner/w/part
+          compression-level: 0
+          retention-days: 3
+
+  finish:
+    name: Optimize, link and pack
+    needs: compile
+    runs-on: macos-26
+    timeout-minutes: 355
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: mkdir -p "$WORK"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: source
+        continue-on-error: true
+        with:
+          name: source
+          path: /Users/runner/w/source
+      # Several gigabytes at once sometimes break off, so there is a second try.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.source.outcome == 'failure'
+        with:
+          name: source
+          path: /Users/runner/w/source
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: part-*
+          path: /Users/runner/w/parts
+          merge-multiple: true
+      - run: /bin/bash engines/chromium/ci/macos.sh finish
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: result
+          path: /Users/runner/w/result
+          include-hidden-files: true
+          retention-days: 14
