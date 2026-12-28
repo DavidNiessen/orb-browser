@@ -32,7 +32,8 @@ def read(folder):
         if file in seen:
             continue
         seen.add(file)
-        with open(os.path.join(folder, file), encoding="utf8") as f:
+        # Some names in the source are not valid UTF-8. They pass through unchanged.
+        with open(os.path.join(folder, file), encoding="utf8", errors="surrogateescape") as f:
             text = f.read().replace("$\n", "")
         for line in text.split("\n"):
             if line.startswith(("subninja ", "include ")):
