@@ -31,7 +31,7 @@ Each patch states why it exists, who looks after it, where it comes from and und
 
 ## The window
 
-[`files/`](files/) holds the window for the experiment "Feel": the sidebar, the command bar and the page area, as a web page in Chromium's experimental web window. It is a prototype to measure movements, not the later interface, which gets its place in `ui/`. Start the browser with `--enable-features=Webium,SurfaceEmbed` to see it. Without this switch, Chromium's own window opens.
+[`files/`](files/) holds the window for the experiment "Feel": the sidebar, the command bar and the page area, as a web page in Chromium's experimental web window. On Windows it also removes the title bar, because the page has its own buttons. It is a prototype to measure movements, not the later interface, which gets its place in `ui/`. Start the browser with `--enable-features=Webium,SurfaceEmbed` to see it. Without this switch, Chromium's own window opens.
 
 The font is [Instrument Sans](https://github.com/Instrument/instrument-sans), licensed under the [SIL Open Font License](files/chrome/browser/resources/webui_browser/orb/OFL.txt).
 

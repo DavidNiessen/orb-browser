@@ -550,7 +550,6 @@ cr-tab-webview.shown { visibility: visible; }
  z-index: 4;
  background: rgb(20 10 5 / .18);
   animation: fade .12s;
- -webkit-app-region: no-drag;
 }
 
 .dark .veil { background: rgb(0 0 0 / .45); }

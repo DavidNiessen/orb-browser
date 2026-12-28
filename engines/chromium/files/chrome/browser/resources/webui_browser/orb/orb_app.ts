@@ -155,7 +155,15 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
     });
     this.dark_.addEventListener('change', () => this.applyLook_());
     const router = this.browser_.callbackRouter;
-    router.setFocusToLocationBar.addListener(() => this.openCommand('here'));
+    router.setFocusToLocationBar.addListener((byUser: boolean) => {
+      if (!this.command) {
+        this.openCommand('here');
+      } else if (byUser) {
+        this.get_<HTMLInputElement>('.cmd input').select();
+      }
+      // The browser also asks by itself while pages load. That must not touch
+      // what is being typed.
+    });
     router.onShortcut.addListener((code: number, ctrl: boolean) => {
       const key = {38: 'ArrowUp', 40: 'ArrowDown'}[code];
       this.shortcut_(key || String.fromCharCode(code), ctrl, !ctrl);
@@ -231,7 +239,7 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
     if (all.has('command') && this.command) {
       const input = this.get_<HTMLInputElement>('.cmd input');
       input.focus();
-      if (!this.typed_) {
+      if (!this.typed_ && !all.get('command')) {
         input.select();
       }
     }
@@ -508,7 +516,7 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
     if (this.webviews_.has(tab.id)) {
       return;
     }
-    const page = new TabWebviewElement(tab.id);
+    const page = new TabWebviewElement(tab.id, false);
     page.mayFocus = () => !this.command;
     this.webviews_.set(tab.id, page);
     this.spaceOf_.set(tab.id, this.space);
@@ -517,7 +525,9 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
   }
 
   // Shows the right pages. Only the page's visibility and place change, so a
-  // page that is already loaded is there in the next frame.
+  // page that is already loaded is there in the next frame. A page is attached
+  // when it is shown for the first time, otherwise all saved tabs would load at
+  // once.
   private showPages_() {
     if (this.second && !this.webviews_.has(this.second)) {
       this.second = '';
@@ -530,6 +540,9 @@ export class OrbAppElement extends CrLitElement implements TabStripObserver {
     this.root_.classList.toggle('empty', !this.active);
     for (const [id, page] of this.webviews_) {
       const shown = id === this.active || (split && id === this.second);
+      if (shown) {
+        page.attachTabContents();
+      }
       page.classList.toggle('shown', shown);
       page.classList.toggle('first', split && shown && id === this.left_);
       page.classList.toggle('second', split && shown && id !== this.left_);
