@@ -1,5 +1,5 @@
 #!/bin/bash
-# The build on GitHub's Macs: macos.sh source, compile <part> <parts> or finish.
+# The build on GitHub's Macs: macos.sh source, compile <part> <parts> <round> or finish.
 # See common.sh for the same steps on Linux. These machines have 3 processors,
 # 7 GB of memory and the old Bash 3.2.
 set -euo pipefail
@@ -56,6 +56,33 @@ generate() {
   mkdir -p "$out"
   cp "$here/../args/macos-ci.gn" "$out/args.gn"
   (cd "$src" && buildtools/mac/gn gen out/o)
+}
+
+# ccache also touches what it only reads, so new files are told by their number.
+list_cache() { (cd "$work" && find ccache -type f -print0 | xargs -0 stat -f '%i %N' | LC_ALL=C sort); }
+
+# Puts the parts of an earlier build or of the other machines into the cache.
+unpack_parts() {
+  local file
+  for file in "$work"/parts/cache-*.tar; do
+    [[ -e $file ]] || continue
+    gtar -xf "$file" -C "$work"
+    rm "$file"
+  done
+  mkdir -p "$CCACHE_DIR"
+  ccache --zero-stats > /dev/null
+  list_cache > "$work/before.txt"
+  say "In the cache: $(du -sh "$CCACHE_DIR" | cut -f1)"
+}
+
+# Packs only what this machine has added to the cache.
+pack_part() {
+  mkdir -p "$work/part"
+  cp "$out/.ninja_log" "$work/part/ninja-$1.log"
+  list_cache | LC_ALL=C comm -13 "$work/before.txt" - | cut -d' ' -f2- > "$work/new.txt"
+  gtar -cf "$work/part/cache-$1.tar" -C "$work" -T "$work/new.txt"
+  if [[ $code == 0 ]]; then echo "Every file of this part is compiled." > "$work/part/complete-$1.txt"; fi
+  say "Packed: $(du -h "$work/part/cache-$1.tar" | cut -f1)"
 }
 
 unpack_source() {
@@ -130,6 +157,7 @@ G
 compile_step() {
   prepare
   install_ccache
+  unpack_parts
   unpack_source
   # The list is too long for a command, so it becomes a target of its own.
   python3 "$here/split.py" "$out" "$2" "$1" > "$work/mine.txt"
@@ -137,22 +165,15 @@ compile_step() {
   printf 'include build.ninja\nbuild orb_part: phony %s\n' "$(tr '\n' ' ' < "$work/mine.txt")" > "$out/part.ninja"
   # Four at once instead of five, because of the small memory.
   run_ninja "${MINUTES:-290}" -j4 -f part.ninja orb_part
-  mkdir -p "$work/part"
-  cp "$out/.ninja_log" "$work/part/ninja-$1.log"
-  gtar -cf "$work/part/cache-$1.tar" -C "$work" ccache
-  say "Packed: $(du -h "$work/part/cache-$1.tar" | cut -f1)"
-  # The last machine compiles what is missing after the time was up.
+  pack_part "$1-$3"
+  # What is missing after the time was up is left to the next round.
   [[ $code == 0 || -n $time_up ]]
 }
 
 finish_step() {
   prepare
   install_ccache
-  for file in "$work"/parts/cache-*.tar; do
-    gtar -xf "$file" -C "$work"
-    rm "$file"
-  done
-  ccache --zero-stats > /dev/null
+  unpack_parts
   unpack_source
   run_ninja "${MINUTES:-315}" -j4 chrome
   echo "The longest steps, in seconds:"
@@ -167,7 +188,8 @@ finish_step() {
     hdiutil create -quiet -volname Chromium -srcfolder "$out/Chromium.app" -format ULFO "$work/result/chromium.dmg"
   fi
   ls -lh "$work/result"
-  return $code
+  pack_part last
+  return "$code"
 }
 
 step=$1
