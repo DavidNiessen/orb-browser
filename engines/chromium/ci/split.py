@@ -7,10 +7,10 @@ The name of a file decides which machine compiles it. When a new version adds or
 removes files, all others stay where they were, and kept parts still fit.
 
 A file can only be compiled after the build has made what it includes, and some
-of that is made by tools which the build compiles first. Two of these tools
-contain most of the browser, and only a few files wait for them. A machine that
-gets one such file compiles nearly everything, so they are left to the last
-machine, which has all the other files by then.
+of that is made by tools which the build compiles first. Some of these tools
+contain a large piece of the browser, and only a few files wait for them. Every
+machine that gets one such file compiles the whole piece again, so they are left
+to the last machine, which has all the other files by then.
 """
 
 import collections
@@ -86,8 +86,6 @@ def main():
         if not rule.endswith("link") or rule.endswith("alink") or not used_by[i]:
             continue
         size = objects(everything_for([i]))
-        if size < len(files) / 4:
-            continue
         found, todo = {i}, [i]
         while todo:
             for user in used_by[todo.pop()]:
@@ -95,7 +93,8 @@ def main():
                     found.add(user)
                     todo.append(user)
         waiting = {f for f in found if is_object[f]}
-        if not waiting:
+        # Worth it only when a large tool is made for the sake of a few files.
+        if not waiting or size < 100 * len(waiting):
             continue
         print(f"{name} needs {size} files, and {len(waiting)} files wait for it", file=sys.stderr)
         late |= waiting
