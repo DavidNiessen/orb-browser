@@ -1,7 +1,7 @@
 # Shared by the steps of the build on GitHub's runners. Linux only for now.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-version=$(tr -d '\r\n ' < "$here/../VERSION")
+version=${CHROMIUM_VERSION:-$(tr -d '\r\n ' < "$here/../VERSION")}
 work=/work
 src=$work/c/src
 out=$src/out/o
@@ -34,6 +34,19 @@ install_ccache() {
   echo "239cfd2344a3de92629c7a517fea55f6d81f72bfcfae16075e6415628a57202a  $work/ccache.tar.gz" | sha256sum --check --quiet
   tar -xzf $work/ccache.tar.gz -C $work/bin --strip-components=1 "$name/ccache"
   ccache --version | head -1
+}
+
+# Puts the parts of an earlier build or of the other machines into the cache.
+unpack_parts() {
+  local file
+  for file in "$1"/cache-*.tar; do
+    [[ -e $file ]] || continue
+    tar -xf "$file" -C $work
+    rm "$file"
+  done
+  mkdir -p $CCACHE_DIR
+  ccache --zero-stats > /dev/null
+  say "In the cache: $(du -sh $CCACHE_DIR | cut -f1)"
 }
 
 unpack_source() {

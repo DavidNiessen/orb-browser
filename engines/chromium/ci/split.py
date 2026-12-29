@@ -3,6 +3,9 @@
     split.py <build folder> <parts>          prints what each part has to do
     split.py <build folder> <parts> <part>   prints the files of one part
 
+The name of a file decides which machine compiles it. When a new version adds or
+removes files, all others stay where they were, and kept parts still fit.
+
 A file can only be compiled after the build has made what it includes, and some
 of that is made by tools which the build compiles first. Two of these tools
 contain most of the browser, and only a few files wait for them. A machine that
@@ -14,6 +17,7 @@ import collections
 import os
 import re
 import sys
+import zlib
 
 WORD = re.compile(r"(?:\$.|[^\s$])+")
 RULE = re.compile(r"build ((?:\$.|[^$:])*):\s*(.*)$")
@@ -96,7 +100,9 @@ def main():
         print(f"{name} needs {size} files, and {len(waiting)} files wait for it", file=sys.stderr)
         late |= waiting
     files = [i for i in files if i not in late]
-    shares = [files[n::parts] for n in range(parts)]
+    shares = [[] for _ in range(parts)]
+    for i in files:
+        shares[zlib.crc32(steps[i][1][0].encode("utf8", "surrogateescape")) % parts].append(i)
     if len(sys.argv) > 3:
         print("\n".join(steps[i][1][0] for i in shares[int(sys.argv[3]) - 1]))
         return

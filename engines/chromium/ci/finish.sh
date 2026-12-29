@@ -3,11 +3,8 @@
 source "$(dirname "$0")/common.sh"
 prepare
 install_ccache
-for file in $work/parts/cache-*.tar; do
-  tar -xf "$file" -C $work
-  rm "$file"
-done
-ccache --zero-stats > /dev/null
+unpack_parts $work/base
+unpack_parts $work/parts
 say "Unpacking"
 unpack_source
 cd "$src"

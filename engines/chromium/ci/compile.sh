@@ -5,6 +5,11 @@ part=$1
 parts=$2
 prepare
 install_ccache
+# With the parts of an earlier build, only what changed is compiled and kept.
+unpack_parts $work/base
+# ccache also touches what it only reads, so new files are told by their number.
+list_cache() { (cd $work && find ccache -type f -printf '%i %p\n' | LC_ALL=C sort); }
+list_cache > $work/before.txt
 say "Unpacking"
 unpack_source
 cd "$src"
@@ -22,7 +27,8 @@ report_memory
 ccache --show-stats --verbose
 mkdir -p $work/part
 cp out/o/.ninja_log "$work/part/ninja-$part.log"
-tar -cf "$work/part/cache-$part.tar" -C $work ccache
+list_cache | LC_ALL=C comm -13 $work/before.txt - | cut -d' ' -f2- > $work/new.txt
+tar -cf "$work/part/cache-$part.tar" -C $work -T $work/new.txt
 say "Packed: $(du -h "$work/part/cache-$part.tar" | cut -f1)"
 # 124: the time was up. The last machine compiles what is missing.
 ((code == 0 || code == 124))
