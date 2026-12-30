@@ -1,0 +1,381 @@
+# Experiment 0.10 on macOS. See engine-trial-linux.yml.
+name: Engine trial on macOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Another released version than the pinned one, to measure an update
+        type: string
+      parts_run:
+        description: Number of an earlier run of this workflow whose finished parts are used again
+        type: string
+      source_run:
+        description: Number of an earlier run of this workflow whose source is used again
+        type: string
+
+permissions: {}
+
+env:
+  WORK: /Users/runner/w
+  CHROMIUM_VERSION: ${{ inputs.version }}
+  PARTS_RUN: ${{ inputs.parts_run }}
+  SOURCE_RUN: ${{ inputs.source_run }}
+
+# Two builds of one system would only wait for the same machines.
+concurrency:
+  group: engine-trial-macos
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: Source
+    # With the source of an earlier run there is nothing to do, and no Mac to wait for.
+    runs-on: ${{ inputs.source_run && 'ubuntu-24.04' || 'macos-26' }}
+    timeout-minutes: 150
+    permissions:
+      contents: read
+      actions: read
+    outputs: &started
+      started: ${{ steps.start.outputs.started }}
+    steps: &source
+      - id: start
+        run: echo started=true >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: env.SOURCE_RUN == ''
+        run: mkdir -p "$WORK" && /bin/bash engines/chromium/ci/macos.sh source 5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.SOURCE_RUN == ''
+        with:
+          name: source
+          path: /Users/runner/w/source/source.tar.zst
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+
+  # Sometimes GitHub has no Mac for a job and gives up after 15 minutes. Without this,
+  # the whole build would wait for a person to start it again. Such a job never ran its
+  # first step. One that did and then failed is not tried again.
+  wait_source:
+    name: Wait before the second try of the source
+    needs: source
+    if: ${{ !cancelled() && needs.source.result != 'success' && needs.source.outputs.started != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - run: sleep 45m
+
+  source_2:
+    name: Source, second try
+    needs: wait_source
+    if: ${{ !cancelled() && needs.wait_source.result == 'success' }}
+    runs-on: macos-26
+    timeout-minutes: 150
+    permissions:
+      contents: read
+      actions: read
+    outputs: *started
+    steps: *source
+
+  ready:
+    name: Source is ready
+    needs: [source, source_2]
+    if: ${{ !cancelled() && (needs.source.result == 'success' || needs.source_2.result == 'success') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: "true"
+
+  compile:
+    name: Compile part ${{ matrix.part }}
+    needs: ready
+    if: ${{ !cancelled() && needs.ready.result == 'success' }}
+    runs-on: macos-26
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.PARTS_RUN != ''
+        with:
+          pattern: part-*
+          path: /Users/runner/w/base
+          merge-multiple: true
+          run-id: ${{ env.PARTS_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: source
+        continue-on-error: true
+        with:
+          name: source
+          path: /Users/runner/w/source
+          run-id: ${{ env.SOURCE_RUN || github.run_id }}
+          github-token: ${{ github.token }}
+      # Several gigabytes at once sometimes break off, so there is a second try.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.source.outcome == 'failure'
+        with:
+          name: source
+          path: /Users/runner/w/source
+          run-id: ${{ env.SOURCE_RUN || github.run_id }}
+          github-token: ${{ github.token }}
+      - run: /bin/bash engines/chromium/ci/macos.sh compile "$PART" 5 1
+        env:
+          PART: ${{ matrix.part }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: part-${{ matrix.part }}-1
+          path: /Users/runner/w/part
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: ignore
+
+  again:
+    name: Compile what is left of part ${{ matrix.part }}
+    needs: [ready, compile]
+    # A machine that was lost is made up for here.
+    if: ${{ !cancelled() && needs.ready.result == 'success' }}
+    runs-on: macos-26
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: part-*
+          path: /Users/runner/w/parts
+          merge-multiple: true
+      # The second round is only for parts that ran out of time in the first.
+      - id: left
+        run: if compgen -G "$WORK/parts/complete-$PART-*.txt" > /dev/null; then echo left=false; else echo left=true; fi | tee -a "$GITHUB_OUTPUT"
+        env:
+          PART: ${{ matrix.part }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.PARTS_RUN != ''
+        with:
+          pattern: part-*
+          path: /Users/runner/w/base
+          merge-multiple: true
+          run-id: ${{ env.PARTS_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: source
+        if: steps.left.outputs.left == 'true'
+        continue-on-error: true
+        with:
+          name: source
+          path: /Users/runner/w/source
+          run-id: ${{ env.SOURCE_RUN || github.run_id }}
+          github-token: ${{ github.token }}
+      # Several gigabytes at once sometimes break off, so there is a second try.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.source.outcome == 'failure'
+        with:
+          name: source
+          path: /Users/runner/w/source
+          run-id: ${{ env.SOURCE_RUN || github.run_id }}
+          github-token: ${{ github.token }}
+      - if: steps.left.outputs.left == 'true'
+        run: /bin/bash engines/chromium/ci/macos.sh compile "$PART" 5 2
+        env:
+          PART: ${{ matrix.part }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.left.outputs.left == 'true'
+        with:
+          name: part-${{ matrix.part }}-2
+          path: /Users/runner/w/part
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: ignore
+
+  rest:
+    name: Compile the rest of part ${{ matrix.part }}
+    needs: [ready, again]
+    # Macs are often not available for a while, so there is a third chance.
+    if: ${{ !cancelled() && needs.ready.result == 'success' }}
+    runs-on: macos-26
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: part-*
+          path: /Users/runner/w/parts
+          merge-multiple: true
+      # Only for parts that are still not complete.
+      - id: left
+        run: if compgen -G "$WORK/parts/complete-$PART-*.txt" > /dev/null; then echo left=false; else echo left=true; fi | tee -a "$GITHUB_OUTPUT"
+        env:
+          PART: ${{ matrix.part }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.PARTS_RUN != ''
+        with:
+          pattern: part-*
+          path: /Users/runner/w/base
+          merge-multiple: true
+          run-id: ${{ env.PARTS_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: source
+        if: steps.left.outputs.left == 'true'
+        continue-on-error: true
+        with:
+          name: source
+          path: /Users/runner/w/source
+          run-id: ${{ env.SOURCE_RUN || github.run_id }}
+          github-token: ${{ github.token }}
+      # Several gigabytes at once sometimes break off, so there is a second try.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.source.outcome == 'failure'
+        with:
+          name: source
+          path: /Users/runner/w/source
+          run-id: ${{ env.SOURCE_RUN || github.run_id }}
+          github-token: ${{ github.token }}
+      - if: steps.left.outputs.left == 'true'
+        run: /bin/bash engines/chromium/ci/macos.sh compile "$PART" 5 3
+        env:
+          PART: ${{ matrix.part }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.left.outputs.left == 'true'
+        with:
+          name: part-${{ matrix.part }}-3
+          path: /Users/runner/w/part
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: ignore
+
+  finish:
+    name: Optimize, link and pack
+    needs: [ready, rest]
+    # A machine that was lost is made up for here.
+    if: ${{ !cancelled() && needs.ready.result == 'success' }}
+    runs-on: macos-26
+    timeout-minutes: 355
+    permissions:
+      contents: read
+      actions: read
+    outputs: *started
+    steps: &finish
+      - id: start
+        run: echo started=true >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.PARTS_RUN != ''
+        with:
+          pattern: part-*
+          path: /Users/runner/w/base
+          merge-multiple: true
+          run-id: ${{ env.PARTS_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: part-*
+          path: /Users/runner/w/parts
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: source
+        continue-on-error: true
+        with:
+          name: source
+          path: /Users/runner/w/source
+          run-id: ${{ env.SOURCE_RUN || github.run_id }}
+          github-token: ${{ github.token }}
+      # Several gigabytes at once sometimes break off, so there is a second try.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.source.outcome == 'failure'
+        with:
+          name: source
+          path: /Users/runner/w/source
+          run-id: ${{ env.SOURCE_RUN || github.run_id }}
+          github-token: ${{ github.token }}
+      - run: /bin/bash engines/chromium/ci/macos.sh finish
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: part-last
+          path: /Users/runner/w/part
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: result
+          path: /Users/runner/w/result
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # The same for the last job, which has all the finished parts before it.
+  wait_2:
+    name: Wait before the second try
+    needs: [ready, finish]
+    if: ${{ !cancelled() && needs.ready.result == 'success' && needs.finish.outputs.started != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - run: sleep 45m
+
+  finish_2:
+    name: Optimize, link and pack, second try
+    needs: wait_2
+    if: ${{ !cancelled() && needs.wait_2.result == 'success' }}
+    runs-on: macos-26
+    timeout-minutes: 355
+    permissions:
+      contents: read
+      actions: read
+    outputs: *started
+    steps: *finish
+
+  wait_3:
+    name: Wait before the third try
+    needs: [wait_2, finish_2]
+    if: ${{ !cancelled() && needs.wait_2.result == 'success' && needs.finish_2.outputs.started != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - run: sleep 45m
+
+  finish_3:
+    name: Optimize, link and pack, third try
+    needs: wait_3
+    if: ${{ !cancelled() && needs.wait_3.result == 'success' }}
+    runs-on: macos-26
+    timeout-minutes: 355
+    permissions:
+      contents: read
+      actions: read
+    outputs: *started
+    steps: *finish

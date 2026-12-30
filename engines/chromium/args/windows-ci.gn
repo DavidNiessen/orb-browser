@@ -1,0 +1,10 @@
+# For the trial of building on GitHub's free runners, on Windows. See linux-ci.gn.
+is_official_build = true
+symbol_level = 0
+blink_symbol_level = 0
+v8_symbol_level = 0
+target_cpu = "x64"
+use_siso = false
+cc_wrapper = "ccache"
+# The cache cannot keep files that were compiled with Clang modules.
+use_clang_modules = false
