@@ -4,7 +4,7 @@
 # 7 GB of memory and the old Bash 3.2.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-version=$(tr -d '\r\n ' < "$here/../VERSION")
+version=${CHROMIUM_VERSION:-$(tr -d '\r\n ' < "$here/../VERSION")}
 work=$WORK
 src=$work/c/src
 out=$src/out/o
@@ -122,7 +122,7 @@ run_ninja() {
 source_step() {
   prepare
   cd "$work"
-  git clone -q --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git
+  python3 "$here/download.py" 5 depot_tools git clone --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git
   export PATH=$work/depot_tools:$PATH
   mkdir -p c source
   cat > c/.gclient <<G
@@ -130,8 +130,8 @@ solutions = [{"name": "src", "url": "https://chromium.googlesource.com/chromium/
 G
   cd c
   say "Fetching Chromium $version"
-  gclient sync --no-history --nohooks -j8 > "$work/sync.log" 2>&1 || { tail -50 "$work/sync.log"; exit 1; }
-  gclient runhooks > "$work/hooks.log" 2>&1 || { tail -50 "$work/hooks.log"; exit 1; }
+  python3 "$here/download.py" 30 src gclient sync --no-history --nohooks -j8
+  python3 "$here/download.py" 20 - gclient runhooks
   # V8's own profiles belong to an official build, but no hook fetches them.
   (cd src && vpython3 v8/tools/builtins-pgo/download_profiles.py download --depot-tools third_party/depot_tools --check-v8-revision)
 
