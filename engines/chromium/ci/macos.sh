@@ -61,10 +61,11 @@ generate() {
 # ccache also touches what it only reads, so new files are told by their number.
 list_cache() { (cd "$work" && find ccache -type f -print0 | xargs -0 stat -f '%i %N' | LC_ALL=C sort); }
 
-# Puts the parts of an earlier build or of the other machines into the cache.
+# Puts the parts of an earlier build into the cache, then those of the other
+# machines. Both have the same names, so each has its own folder.
 unpack_parts() {
   local file
-  for file in "$work"/parts/cache-*.tar; do
+  for file in "$work"/base/cache-*.tar "$work"/parts/cache-*.tar; do
     [[ -e $file ]] || continue
     gtar -xf "$file" -C "$work"
     rm "$file"

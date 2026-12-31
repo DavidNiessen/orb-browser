@@ -15,9 +15,11 @@ permissions: {}
 
 env:
   WORK: /Users/runner/w
+  # An update: another version than the pinned one.
+  CHROMIUM_VERSION: "156.0.8078.149"
   # Earlier runs whose source and parts are used again. Empty for a build from nothing.
   SOURCE_RUN: ""
-  PARTS_RUN: ""
+  PARTS_RUN: "52717547234"
 
 concurrency:
   group: engine-trial-macos
@@ -67,7 +69,7 @@ jobs:
         if: env.PARTS_RUN != ''
         with:
           pattern: part-*
-          path: /Users/runner/w/parts
+          path: /Users/runner/w/base
           merge-multiple: true
           run-id: ${{ env.PARTS_RUN }}
           github-token: ${{ github.token }}
@@ -131,7 +133,7 @@ jobs:
         if: env.PARTS_RUN != ''
         with:
           pattern: part-*
-          path: /Users/runner/w/parts
+          path: /Users/runner/w/base
           merge-multiple: true
           run-id: ${{ env.PARTS_RUN }}
           github-token: ${{ github.token }}
@@ -197,7 +199,7 @@ jobs:
         if: env.PARTS_RUN != ''
         with:
           pattern: part-*
-          path: /Users/runner/w/parts
+          path: /Users/runner/w/base
           merge-multiple: true
           run-id: ${{ env.PARTS_RUN }}
           github-token: ${{ github.token }}
@@ -241,7 +243,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    steps:
+    steps: &finish
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -249,7 +251,7 @@ jobs:
         if: env.PARTS_RUN != ''
         with:
           pattern: part-*
-          path: /Users/runner/w/parts
+          path: /Users/runner/w/base
           merge-multiple: true
           run-id: ${{ env.PARTS_RUN }}
           github-token: ${{ github.token }}
@@ -291,3 +293,45 @@ jobs:
           compression-level: 0
           retention-days: 14
           if-no-files-found: ignore
+
+  # Sometimes GitHub has no Mac for a job and cancels it after 15 minutes. Without
+  # this, all the finished parts would wait for a person to start it again.
+  wait_2:
+    name: Wait before the second try
+    needs: finish
+    if: ${{ !cancelled() && needs.finish.result == 'cancelled' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - run: sleep 45m
+
+  finish_2:
+    name: Optimize, link and pack, second try
+    needs: wait_2
+    if: ${{ !cancelled() && needs.wait_2.result == 'success' }}
+    runs-on: macos-26
+    timeout-minutes: 355
+    permissions:
+      contents: read
+      actions: read
+    steps: *finish
+
+  wait_3:
+    name: Wait before the third try
+    needs: finish_2
+    if: ${{ !cancelled() && needs.finish_2.result == 'cancelled' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - run: sleep 45m
+
+  finish_3:
+    name: Optimize, link and pack, third try
+    needs: wait_3
+    if: ${{ !cancelled() && needs.wait_3.result == 'success' }}
+    runs-on: macos-26
+    timeout-minutes: 355
+    permissions:
+      contents: read
+      actions: read
+    steps: *finish
