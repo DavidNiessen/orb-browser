@@ -85,12 +85,17 @@ async function measure(browser, name, benchmark, round) {
     const socket = new WebSocket(pages.find((p) => p.type === "page").webSocketDebuggerUrl);
     await new Promise((open, fail) => { socket.onopen = open; socket.onerror = fail; });
     let id = 0;
-    const waiting = new Map();
-    socket.onmessage = ({ data }) => { const m = JSON.parse(data); waiting.get(m.id)?.(m); };
     const evaluate = async (expression) => {
+      const wanted = ++id;
       const answer = await new Promise((resolve) => {
-        waiting.set(++id, resolve);
-        socket.send(JSON.stringify({ id, method: "Runtime.evaluate", params: { expression, returnByValue: true } }));
+        const listen = ({ data }) => {
+          const message = JSON.parse(data);
+          if (message.id !== wanted) return;
+          socket.removeEventListener("message", listen);
+          resolve(message);
+        };
+        socket.addEventListener("message", listen);
+        socket.send(JSON.stringify({ id: wanted, method: "Runtime.evaluate", params: { expression, returnByValue: true } }));
       });
       if (answer.result?.exceptionDetails) throw new Error(JSON.stringify(answer.result.exceptionDetails).slice(0, 500));
       return answer.result.result.value;
