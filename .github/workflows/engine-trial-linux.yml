@@ -1,0 +1,139 @@
+# Experiment 0.10: a complete Chromium on GitHub's free runners, for Linux.
+# Results and explanations: docs/plan/builds-in-ci.md.
+name: Engine trial on Linux
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Another released version than the pinned one, to measure an update
+        type: string
+      parts_run:
+        description: Number of an earlier run of this workflow whose finished parts are used again
+        type: string
+
+permissions: {}
+
+env:
+  CHROMIUM_VERSION: ${{ inputs.version }}
+  PARTS_RUN: ${{ inputs.parts_run }}
+
+# Two builds of one system would only wait for the same machines.
+concurrency:
+  group: engine-trial-linux
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: Source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash engines/chromium/ci/source.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: source
+          path: /work/source/source.tar.zst
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+
+  compile:
+    name: Compile part ${{ matrix.part }}
+    needs: source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo mkdir -p /work && sudo chown "$USER" /work
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: source
+        continue-on-error: true
+        with:
+          name: source
+          path: /work/source
+      # Several gigabytes at once sometimes break off, so there is a second try.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.source.outcome == 'failure'
+        with:
+          name: source
+          path: /work/source
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.PARTS_RUN != ''
+        with:
+          pattern: part-*
+          path: /work/base
+          merge-multiple: true
+          run-id: ${{ env.PARTS_RUN }}
+          github-token: ${{ github.token }}
+      - run: bash engines/chromium/ci/compile.sh "$PART" 8
+        env:
+          PART: ${{ matrix.part }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: part-${{ matrix.part }}
+          path: /work/part
+          compression-level: 0
+          retention-days: 3
+
+  finish:
+    name: Optimize, link and pack
+    needs: compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo mkdir -p /work && sudo chown "$USER" /work
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: source
+        continue-on-error: true
+        with:
+          name: source
+          path: /work/source
+      # Several gigabytes at once sometimes break off, so there is a second try.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.source.outcome == 'failure'
+        with:
+          name: source
+          path: /work/source
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: part-*
+          path: /work/parts
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.PARTS_RUN != ''
+        with:
+          pattern: part-*
+          path: /work/base
+          merge-multiple: true
+          run-id: ${{ env.PARTS_RUN }}
+          github-token: ${{ github.token }}
+      - run: bash engines/chromium/ci/finish.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: result
+          path: /work/result
+          include-hidden-files: true
+          retention-days: 14

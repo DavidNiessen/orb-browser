@@ -22,7 +22,7 @@ The decision is made before 1.0 with real numbers. If Orb stays on Extended Stab
 
 ### Response times
 
-Counted from the moment Chromium publishes the fix. The [trial of builds in CI](builds-in-ci.md#the-trial) has to show that the first target can be kept on every system.
+Counted from the moment Chromium publishes the fix. The [trial of builds in CI](builds-in-ci.md#until-a-security-update-reaches-users) measured how long the build takes on every system.
 
 | Severity | Target |
 |---|---|

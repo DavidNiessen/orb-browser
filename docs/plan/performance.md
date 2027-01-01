@@ -67,7 +67,7 @@ Compared with current Google Chrome on the same machine, with the same pages and
 | Before Alpha, Beta and 1.0 | All targets in absolute numbers, by hand with one script | One mid-range laptop per system | A miss stops the release |
 | Every release candidate | Endurance run of 72 hours in total, in parts of 5 hours that pass on profile and tabs | GitHub's runners | A miss stops the release |
 
-GitHub's machines vary too much for absolute times and have no real screen. They can show whether Orb is slower than Chrome or than yesterday, because both run in turn on the same machine. Milliseconds and 120 pictures a second need real computers ([what does not fit](builds-in-ci.md#what-does-not-fit)). Results are published as graphs on the project website.
+GitHub's machines vary too much for absolute times and have no real screen. They can show whether Orb is slower than Chrome or than yesterday, because both run in turn on the same machine. On macOS even that is uncertain: the [trial](builds-in-ci.md#the-trial) could not tell a difference of a few percent there. Milliseconds and 120 pictures a second need real computers ([what does not fit](builds-in-ci.md#what-does-not-fit)). Results are published as graphs on the project website.
 
 **Without analytics** Orb cannot count crashes on users' computers. Stability therefore rests on these tests, the nightly and beta channels, and crash reports that people choose to send.
 

@@ -5,9 +5,10 @@ The only place in this repository for Chromium. Its source is not copied here: t
 | Path | Content |
 |---|---|
 | [`VERSION`](VERSION) | The Chromium version the patches are made for |
-| [`args/`](args/) | Build settings |
+| [`args/`](args/) | Build settings. Those ending in `-ci` are for GitHub's runners |
 | [`patches/`](patches/) | Orb's changes to Chromium's files, applied in the order of their numbers |
 | [`files/`](files/) | Files of Orb's own that are built together with Chromium, at the place where they are copied to |
+| [`ci/`](ci/) | Scripts that build Chromium in many jobs on GitHub's runners, see [below](#builds-on-githubs-runners) |
 | [`experiments/`](experiments/) | Scripts that built and tested the browser for the [first experiments](../../docs/plan/roadmap.md#results-so-far) |
 
 ## State
@@ -111,3 +112,29 @@ It opens 22 tabs, with a deliberately heavy page in front, and runs every moveme
 It starts both windows in turn, on an invisible desktop, with a profile that has been used before. From the moment a window appears, it types a digit into it every 10 ms. The digits end up in the address of a search, which shows how many of them arrived. The network is cut off meanwhile. `-Tabs 100` brings back 100 saved tabs at every start.
 
 To compare with Chrome, use the build in `C:\orb-build\chromium\src\out\Release` and [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/), which Google publishes for measurements. It runs from its own folder and leaves an installed Chrome alone. The build for experiments is split into hundreds of files and starts much later.
+
+## Builds on GitHub's runners
+
+These workflows come from the [trial of builds in CI](../../docs/plan/builds-in-ci.md#the-trial). They build unchanged Chromium, still without Orb's patches, and are started by hand by someone who may write to this repository:
+
+```shell
+gh workflow run engine-trial-linux.yml      # about 5 hours
+gh workflow run engine-trial-windows.yml    # about 12 hours
+gh workflow run engine-trial-macos.yml      # as soon as there are free Macs
+```
+
+The finished package is the artifact `result` of the run and is kept for 14 days. The parts in between are kept for 3 days. Until then, another build can use them:
+
+| Setting | Meaning |
+|---|---|
+| `-f version=156.0.8078.149` | Another released version than the one in `VERSION` |
+| `-f parts_run=<number>` | Use the finished parts of an earlier run, as a security update would |
+| `-f source_run=<number>` | Windows and macOS: use the source of an earlier run and do not fetch it again |
+
+`engine-speed.yml` compares finished packages with Chrome on the same runner. It takes the numbers of the runs that built them:
+
+```shell
+gh workflow run engine-speed.yml -f linux_run=<number> -f windows_run=<number> -f macos_run=<number>
+```
+
+A build uses up to eight machines for hours. Start one only when its result is needed.

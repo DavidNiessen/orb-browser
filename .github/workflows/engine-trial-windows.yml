@@ -1,0 +1,249 @@
+# Experiment 0.10 on Windows. See engine-trial-linux.yml.
+name: Engine trial on Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Another released version than the pinned one, to measure an update
+        type: string
+      parts_run:
+        description: Number of an earlier run of this workflow whose finished parts are used again
+        type: string
+      source_run:
+        description: Number of an earlier run of this workflow whose source is used again
+        type: string
+
+permissions: {}
+
+env:
+  CHROMIUM_VERSION: ${{ inputs.version }}
+  PARTS_RUN: ${{ inputs.parts_run }}
+  SOURCE_RUN: ${{ inputs.source_run }}
+
+# Two builds of one system would only wait for the same machines.
+concurrency:
+  group: engine-trial-windows
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: Source
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      WORK: D:\w
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: env.SOURCE_RUN == ''
+        run: New-Item -ItemType Directory -Force $env:WORK | Out-Null; ./engines/chromium/ci/windows.ps1 source
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.SOURCE_RUN == ''
+        with:
+          name: source
+          path: D:\w\source\source.tar.zst
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+
+  compile:
+    name: Compile part ${{ matrix.part }}
+    needs: source
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      WORK: D:\w
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.PARTS_RUN != ''
+        with:
+          pattern: part-*
+          path: D:\w\base
+          merge-multiple: true
+          run-id: ${{ env.PARTS_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: source
+        continue-on-error: true
+        with:
+          name: source
+          path: D:\w\source
+          run-id: ${{ env.SOURCE_RUN || github.run_id }}
+          github-token: ${{ github.token }}
+      # Several gigabytes at once sometimes break off, so there is a second try.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.source.outcome == 'failure'
+        with:
+          name: source
+          path: D:\w\source
+          run-id: ${{ env.SOURCE_RUN || github.run_id }}
+          github-token: ${{ github.token }}
+      - run: ./engines/chromium/ci/windows.ps1 compile -Part $env:PART -Parts 8 -Round 1
+        env:
+          PART: ${{ matrix.part }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: part-${{ matrix.part }}-1
+          path: D:\w\part
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: ignore
+
+  again:
+    name: Compile what is left of part ${{ matrix.part }}
+    needs: [source, compile]
+    # A machine that was lost is made up for here.
+    if: ${{ !cancelled() && needs.source.result == 'success' }}
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      WORK: D:\w
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: part-*
+          path: D:\w\parts
+          merge-multiple: true
+      # The second round is only for parts that ran out of time in the first.
+      - id: left
+        run: '"left=$(-not (Test-Path "$env:WORK\parts\complete-$env:PART-*.txt"))".ToLower() >> $env:GITHUB_OUTPUT'
+        env:
+          PART: ${{ matrix.part }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.PARTS_RUN != ''
+        with:
+          pattern: part-*
+          path: D:\w\base
+          merge-multiple: true
+          run-id: ${{ env.PARTS_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: source
+        if: steps.left.outputs.left == 'true'
+        continue-on-error: true
+        with:
+          name: source
+          path: D:\w\source
+          run-id: ${{ env.SOURCE_RUN || github.run_id }}
+          github-token: ${{ github.token }}
+      # Several gigabytes at once sometimes break off, so there is a second try.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.source.outcome == 'failure'
+        with:
+          name: source
+          path: D:\w\source
+          run-id: ${{ env.SOURCE_RUN || github.run_id }}
+          github-token: ${{ github.token }}
+      - if: steps.left.outputs.left == 'true'
+        run: ./engines/chromium/ci/windows.ps1 compile -Part $env:PART -Parts 8 -Round 2
+        env:
+          PART: ${{ matrix.part }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.left.outputs.left == 'true'
+        with:
+          name: part-${{ matrix.part }}-2
+          path: D:\w\part
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: ignore
+
+  finish:
+    name: Optimize, link and pack
+    needs: [source, again]
+    # A machine that was lost is made up for here.
+    if: ${{ !cancelled() && needs.source.result == 'success' }}
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      WORK: D:\w
+    timeout-minutes: 355
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.PARTS_RUN != ''
+        with:
+          pattern: part-*
+          path: D:\w\base
+          merge-multiple: true
+          run-id: ${{ env.PARTS_RUN }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: part-*
+          path: D:\w\parts
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        id: source
+        continue-on-error: true
+        with:
+          name: source
+          path: D:\w\source
+          run-id: ${{ env.SOURCE_RUN || github.run_id }}
+          github-token: ${{ github.token }}
+      # Several gigabytes at once sometimes break off, so there is a second try.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.source.outcome == 'failure'
+        with:
+          name: source
+          path: D:\w\source
+          run-id: ${{ env.SOURCE_RUN || github.run_id }}
+          github-token: ${{ github.token }}
+      - run: ./engines/chromium/ci/windows.ps1 finish -Minutes 300
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: part-last
+          path: D:\w\part
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: result
+          path: D:\w\result
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: ignore

@@ -1,0 +1,192 @@
+# Experiment 0.10: is the browser from GitHub's free runners as fast as Chrome?
+# The numbers are those of the runs that built it. A system without one is left out.
+name: Engine speed
+
+on:
+  workflow_dispatch:
+    inputs:
+      linux_run:
+        description: Run of "Engine trial on Linux"
+        type: string
+      windows_run:
+        description: Run of "Engine trial on Windows"
+        type: string
+      macos_run:
+        description: Run of "Engine trial on macOS"
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: engine-speed
+  cancel-in-progress: false
+
+jobs:
+  linux:
+    name: Compare with Chrome on Linux
+    if: inputs.linux_run != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo mkdir -p /work/result /work/bench && sudo chown -R "$USER" /work
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: result
+          path: /work/built
+          run-id: ${{ inputs.linux_run }}
+          github-token: ${{ github.token }}
+      - name: Install both browsers
+        run: |
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -qy xvfb imagemagick /work/built/*.deb > /dev/null
+          chromium-browser-unstable --version
+          # The newest version of this line that Google publishes for measurements.
+          curl -sSfL -o /work/chrome.zip https://storage.googleapis.com/chrome-for-testing-public/156.0.8078.80/linux64/chrome-linux64.zip
+          unzip -q /work/chrome.zip -d /work
+          # The package sets up the helper of the sandbox. Without a package it is done by hand.
+          sudo chown root:root /work/chrome-linux64/chrome_sandbox
+          sudo chmod 4755 /work/chrome-linux64/chrome_sandbox
+          sudo mv /work/chrome-linux64/chrome_sandbox /work/chrome-linux64/chrome-sandbox
+          /work/chrome-linux64/chrome --version
+          node --version
+      - name: Get the benchmarks
+        run: |
+          get() {
+            git init -q "/work/bench/$1"
+            git -C "/work/bench/$1" fetch -q --depth 1 "https://github.com/WebKit/$2" "$3"
+            git -C "/work/bench/$1" checkout -q FETCH_HEAD
+          }
+          get speedometer Speedometer 1386415be8fef2f6b6bbdbe1828872471c5d802a
+          get jetstream JetStream 06785cf861ac44855f168cbbe829278c2802e6de
+      - name: Measure
+        run: xvfb-run -a -s "-screen 0 1280x960x24" node engines/chromium/ci/speed.mjs /work/bench /work/result chrome=/work/chrome-linux64/chrome built=/usr/bin/chromium-browser-unstable
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: speed-linux
+          path: /work/result
+          retention-days: 14
+
+  windows:
+    name: Compare with Chrome on Windows
+    if: inputs.windows_run != ''
+    runs-on: windows-2025
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: result
+          path: D:\w\built
+          run-id: ${{ inputs.windows_run }}
+          github-token: ${{ github.token }}
+      - name: Install both browsers
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force D:\w\result, D:\w\bench | Out-Null
+          $setup = Start-Process D:\w\built\mini_installer.exe '--verbose-logging --do-not-launch-chrome' -Wait -PassThru
+          "The installer ended with code $($setup.ExitCode)"
+          $built = "$env:LOCALAPPDATA\Chromium\Application\chrome.exe"
+          if (-not (Test-Path $built)) { throw 'The installer did not install the browser.' }
+          "Built: $((Get-Item $built).VersionInfo.ProductVersion)"
+          # The newest version of this line that Google publishes for measurements.
+          Invoke-WebRequest https://storage.googleapis.com/chrome-for-testing-public/156.0.8078.80/win64/chrome-win64.zip -OutFile D:\w\chrome.zip
+          Expand-Archive D:\w\chrome.zip D:\w
+          # The installer allows this for the sandbox. Without one it is done by hand.
+          icacls D:\w\chrome-win64 /grant '*S-1-15-2-2:(OI)(CI)(RX)' /q
+          "Chrome: $((Get-Item D:\w\chrome-win64\chrome.exe).VersionInfo.ProductVersion)"
+          node --version
+      - name: Get the benchmarks
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Get-Benchmark($name, $repository, $commit) {
+            git init -q "D:\w\bench\$name"
+            git -C "D:\w\bench\$name" config core.autocrlf false
+            git -C "D:\w\bench\$name" fetch -q --depth 1 "https://github.com/WebKit/$repository" $commit
+            git -C "D:\w\bench\$name" checkout -q FETCH_HEAD
+            if ($LASTEXITCODE) { throw "Could not get $name." }
+          }
+          Get-Benchmark speedometer Speedometer 1386415be8fef2f6b6bbdbe1828872471c5d802a
+          Get-Benchmark jetstream JetStream 06785cf861ac44855f168cbbe829278c2802e6de
+      - name: Measure
+        run: node engines/chromium/ci/speed.mjs D:\w\bench D:\w\result chrome=D:\w\chrome-win64\chrome.exe "built=$env:LOCALAPPDATA\Chromium\Application\chrome.exe"
+      - name: Remove the built browser again
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Get-ChildItem "$env:LOCALAPPDATA\Chromium\Application\*\Installer\setup.exe" | Select-Object -First 1
+          Start-Process $setup.FullName '--uninstall --force-uninstall --verbose-logging' -Wait
+          if (Test-Path "$env:LOCALAPPDATA\Chromium\Application\chrome.exe") { throw 'The browser is still there.' }
+          'The browser is removed.'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: speed-windows
+          path: D:\w\result
+          retention-days: 14
+
+  macos:
+    name: Compare with Chrome on macOS
+    if: inputs.macos_run != ''
+    runs-on: macos-26
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: read
+    env:
+      WORK: /Users/runner/w
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: result
+          path: /Users/runner/w/built
+          run-id: ${{ inputs.macos_run }}
+          github-token: ${{ github.token }}
+      - name: Install both browsers
+        run: |
+          mkdir -p "$WORK/result" "$WORK/bench" "$WORK/mount"
+          hdiutil attach -quiet -nobrowse -mountpoint "$WORK/mount" "$WORK/built/chromium.dmg"
+          ditto "$WORK/mount/Chromium.app" /Applications/Chromium.app
+          hdiutil detach -quiet "$WORK/mount"
+          /Applications/Chromium.app/Contents/MacOS/Chromium --version
+          # The newest version of this line that Google publishes for measurements.
+          curl -sSfL -o "$WORK/chrome.zip" https://storage.googleapis.com/chrome-for-testing-public/156.0.8078.80/mac-arm64/chrome-mac-arm64.zip
+          ditto -xk "$WORK/chrome.zip" "$WORK"
+          "$WORK/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing" --version
+          node --version
+      - name: Get the benchmarks
+        run: |
+          get() {
+            git init -q "$WORK/bench/$1"
+            git -C "$WORK/bench/$1" fetch -q --depth 1 "https://github.com/WebKit/$2" "$3"
+            git -C "$WORK/bench/$1" checkout -q FETCH_HEAD
+          }
+          get speedometer Speedometer 1386415be8fef2f6b6bbdbe1828872471c5d802a
+          get jetstream JetStream 06785cf861ac44855f168cbbe829278c2802e6de
+      - name: Measure
+        run: >
+          node engines/chromium/ci/speed.mjs "$WORK/bench" "$WORK/result"
+          "chrome=$WORK/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+          built=/Applications/Chromium.app/Contents/MacOS/Chromium
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: speed-macos
+          path: /Users/runner/w/result
+          retention-days: 14

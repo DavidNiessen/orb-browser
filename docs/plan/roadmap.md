@@ -70,7 +70,7 @@ Measured on a desktop computer with 8 cores, 16 threads, 64 GB of memory and an 
 
 - **Storage:** 47 GB for the source with its tools and the finished build, of which the build is 21 GB.
 - **Settings:** optimized, few debug symbols, and divided into many libraries (`is_component_build`). This suits experiments, because a small change links only the libraries it touches. The largest link step, `chrome.dll`, took 12 seconds and 5.4 GB of memory.
-- **Not measured:** a version as it would be released. It is linked as a whole and optimized once more, which needs far more memory ([the largest open question](builds-in-ci.md#the-largest-open-question)).
+- **Not measured:** a version as it would be released. It is linked as a whole and optimized once more, which needs far more memory. Experiment 0.10 measured it ([result](builds-in-ci.md#the-largest-open-question)).
 
 **What follows from this:** a full build fits into a night, and most tries in the next experiments take less than a minute to build. Orb's changes should stay in files of their own and leave widely used headers alone. That keeps these times short, and it also makes the move to a new Chromium version easier.
 
@@ -163,6 +163,19 @@ Measured on a desktop computer with 8 cores, 16 threads, 64 GB of memory and an 
 - **Not covered yet:** a mid-range laptop, the first start after switching the computer on, and Orb's own core in Rust, which will add work to the start. The planned comparison between [a core in a separate file and one inside the program](builds-in-ci.md) needs that core and is still open.
 
 **What follows from this:** a web page as the window does not make the start slower. The effects should be prepared during installation or the first run, so that the first starts are fast as well. A picture of the window from the last time can fill the moment until everything is drawn.
+
+**0.10: passed on Linux and Windows on December 31, 2026. Not passed yet on macOS.** GitHub's free runners build an installable Chromium for all three systems, divided into many jobs. The last step, which optimizes the whole program, was the largest open question. It fits into the memory of the free machines on every system.
+
+| | Linux | Windows | macOS |
+|---|---|---|---|
+| Complete build | 5 hours, to 5 hours 16 minutes | 12 hours 13 minutes | 17 hours, and 5 hours in which no Mac was free |
+| Security update | 4 hours 8 minutes | 10 hours 55 minutes | 8 hours 40 minutes, and 21 hours of waiting |
+
+- **The weak point is macOS.** Often no free Mac is available, and GitHub then cancels the job after 15 minutes. The last job of both the build and the update had to be started again by a person. The build now tries again by itself, and has to show that this is enough.
+- **Kept parts help less than hoped.** Only 53% to 63% of an update could be taken from the build before.
+- **Speed:** within 2% of Chrome on Linux and Windows, as planned. GitHub's Macs are too uneven to tell, so macOS has to be measured on a real Mac.
+
+How it was measured, all numbers and the failures are in [Builds in CI](builds-in-ci.md#the-trial).
 
 ## Phase 1: Foundation
 
