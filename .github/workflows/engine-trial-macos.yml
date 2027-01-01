@@ -1,5 +1,4 @@
-# Experiment 0.10 on macOS. See engine-trial.yml.
-# It runs only when its own branch is pushed, never for other changes.
+# Experiment 0.10 on macOS. See engine-trial-linux.yml.
 name: Engine trial on macOS
 
 on:
@@ -7,20 +6,16 @@ on:
     branches: [test/engine-build-macos]
     paths:
       - .github/workflows/engine-trial-macos.yml
-      - engines/chromium/ci/macos.sh
-      - engines/chromium/ci/download.py
-      - engines/chromium/args/macos-ci.gn
 
 permissions: {}
 
 env:
   WORK: /Users/runner/w
-  # An update: another version than the pinned one.
-  CHROMIUM_VERSION: "156.0.8078.149"
-  # Earlier runs whose source and parts are used again. Empty for a build from nothing.
+  CHROMIUM_VERSION: ""
+  PARTS_RUN: ""
   SOURCE_RUN: ""
-  PARTS_RUN: "52717547234"
 
+# Two builds of one system would only wait for the same machines.
 concurrency:
   group: engine-trial-macos
   cancel-in-progress: true
@@ -28,13 +23,17 @@ concurrency:
 jobs:
   source:
     name: Source
-    # With SOURCE_RUN there is nothing to do, and no Mac to wait for. Then: ubuntu-24.04.
+    # With the source of an earlier run there is nothing to do, and no Mac to wait for.
     runs-on: macos-26
     timeout-minutes: 150
     permissions:
       contents: read
       actions: read
-    steps:
+    outputs: &started
+      started: ${{ steps.start.outputs.started }}
+    steps: &source
+      - id: start
+        run: echo started=true >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -49,9 +48,43 @@ jobs:
           retention-days: 3
           if-no-files-found: error
 
+  # Sometimes GitHub has no Mac for a job and gives up after 15 minutes. Without this,
+  # the whole build would wait for a person to start it again. Such a job never ran its
+  # first step. One that did and then failed is not tried again.
+  wait_source:
+    name: Wait before the second try of the source
+    needs: source
+    if: ${{ !cancelled() && needs.source.result != 'success' && needs.source.outputs.started != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - run: sleep 45m
+
+  source_2:
+    name: Source, second try
+    needs: wait_source
+    if: ${{ !cancelled() && needs.wait_source.result == 'success' }}
+    runs-on: macos-26
+    timeout-minutes: 150
+    permissions:
+      contents: read
+      actions: read
+    outputs: *started
+    steps: *source
+
+  ready:
+    name: Source is ready
+    needs: [source, source_2]
+    if: ${{ !cancelled() && (needs.source.result == 'success' || needs.source_2.result == 'success') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: "true"
+
   compile:
     name: Compile part ${{ matrix.part }}
-    needs: source
+    needs: ready
+    if: ${{ !cancelled() && needs.ready.result == 'success' }}
     runs-on: macos-26
     timeout-minutes: 350
     permissions:
@@ -103,9 +136,9 @@ jobs:
 
   again:
     name: Compile what is left of part ${{ matrix.part }}
-    needs: [source, compile]
+    needs: [ready, compile]
     # A machine that was lost is made up for here.
-    if: ${{ !cancelled() && needs.source.result == 'success' }}
+    if: ${{ !cancelled() && needs.ready.result == 'success' }}
     runs-on: macos-26
     timeout-minutes: 350
     permissions:
@@ -169,9 +202,9 @@ jobs:
 
   rest:
     name: Compile the rest of part ${{ matrix.part }}
-    needs: [source, again]
+    needs: [ready, again]
     # Macs are often not available for a while, so there is a third chance.
-    if: ${{ !cancelled() && needs.source.result == 'success' }}
+    if: ${{ !cancelled() && needs.ready.result == 'success' }}
     runs-on: macos-26
     timeout-minutes: 350
     permissions:
@@ -235,15 +268,18 @@ jobs:
 
   finish:
     name: Optimize, link and pack
-    needs: [source, rest]
+    needs: [ready, rest]
     # A machine that was lost is made up for here.
-    if: ${{ !cancelled() && needs.source.result == 'success' }}
+    if: ${{ !cancelled() && needs.ready.result == 'success' }}
     runs-on: macos-26
     timeout-minutes: 355
     permissions:
       contents: read
       actions: read
+    outputs: *started
     steps: &finish
+      - id: start
+        run: echo started=true >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -294,12 +330,11 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # Sometimes GitHub has no Mac for a job and cancels it after 15 minutes. Without
-  # this, all the finished parts would wait for a person to start it again.
+  # The same for the last job, which has all the finished parts before it.
   wait_2:
     name: Wait before the second try
-    needs: finish
-    if: ${{ !cancelled() && needs.finish.result == 'cancelled' }}
+    needs: [ready, finish]
+    if: ${{ !cancelled() && needs.ready.result == 'success' && needs.finish.outputs.started != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -314,12 +349,13 @@ jobs:
     permissions:
       contents: read
       actions: read
+    outputs: *started
     steps: *finish
 
   wait_3:
     name: Wait before the third try
-    needs: finish_2
-    if: ${{ !cancelled() && needs.finish_2.result == 'cancelled' }}
+    needs: [wait_2, finish_2]
+    if: ${{ !cancelled() && needs.wait_2.result == 'success' && needs.finish_2.outputs.started != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -334,4 +370,5 @@ jobs:
     permissions:
       contents: read
       actions: read
+    outputs: *started
     steps: *finish
